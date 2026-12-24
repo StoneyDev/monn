@@ -19,6 +19,7 @@ const _kItemGroupGap = 14.0;
 const _kCategoryGap = 5.0;
 const _kSourceGap = 1.0;
 const _kMinBlockHeight = 22.0;
+const _kMinCategoryHeight = 32.0;
 const _kIncomeLabelHeight = 28.0;
 const _kProportionalHeight = 230.0;
 const _kLabelPadding = 9.0;
@@ -65,29 +66,35 @@ class SankeyDiagram extends StatelessWidget {
             textScaler: textScaler,
           );
           final itemHeights = <ExpenseCategoryItem, double>{};
-          for (final item in categories.expand((c) => c.nonEmptyItems)) {
-            textPainter
-              ..text = TextSpan(
-                text: item.amount.simpleCurrency(locale),
-                style: labelStyle.copyWith(fontWeight: FontWeight.w700),
-              )
-              ..layout();
-            final amountWidth = math.min(
-              textPainter.width,
-              layout.amountMaxWidth,
+          for (final category in categories) {
+            final items = category.nonEmptyItems;
+            final minItemHeight = textScaler.scale(
+              math.max(_kMinBlockHeight, _kMinCategoryHeight / items.length),
             );
-            textPainter
-              ..text = TextSpan(text: item.name, style: labelStyle)
-              ..layout(
-                maxWidth: math.max(
-                  1,
-                  layout.subLabelWidth - amountWidth - _kAmountSpacing,
-                ),
+            for (final item in items) {
+              textPainter
+                ..text = TextSpan(
+                  text: item.amount.simpleCurrency(locale),
+                  style: labelStyle.copyWith(fontWeight: FontWeight.w700),
+                )
+                ..layout();
+              final amountWidth = math.min(
+                textPainter.width,
+                layout.amountMaxWidth,
               );
-            itemHeights[item] = math.max(
-              math.max(textScaler.scale(_kMinBlockHeight), textPainter.height),
-              item.amount * pixelsPerAmount,
-            );
+              textPainter
+                ..text = TextSpan(text: item.name, style: labelStyle)
+                ..layout(
+                  maxWidth: math.max(
+                    1,
+                    layout.subLabelWidth - amountWidth - _kAmountSpacing,
+                  ),
+                );
+              itemHeights[item] = math.max(
+                math.max(minItemHeight, textPainter.height),
+                item.amount * pixelsPerAmount,
+              );
+            }
           }
           textPainter.dispose();
           var positions = _calculatePositions(
@@ -322,16 +329,15 @@ class _SankeyLabels extends StatelessWidget {
                     letterSpacing: -.2,
                   ),
                 ),
-                if (pos.category.nonEmptyItems.length > 1)
-                  Text(
-                    pos.category.total.simpleCurrency(locale),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: labelStyle.copyWith(
-                      fontSize: 12,
-                      color: labelStyle.color?.withValues(alpha: .7),
-                    ),
+                Text(
+                  pos.category.total.simpleCurrency(locale),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: labelStyle.copyWith(
+                    fontSize: 12,
+                    color: labelStyle.color?.withValues(alpha: .7),
                   ),
+                ),
               ],
             ),
           ),
