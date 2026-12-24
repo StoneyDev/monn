@@ -104,8 +104,8 @@ class SankeyDiagram extends StatelessWidget {
           );
 
           if (constraints.hasBoundedHeight &&
-              positions.height < constraints.maxHeight * 0.92) {
-            final extraHeight = constraints.maxHeight * 0.92 - positions.height;
+              positions.height < constraints.maxHeight) {
+            final extraHeight = constraints.maxHeight - positions.height;
             itemHeights.updateAll(
               (item, height) =>
                   height + extraHeight * item.amount / budget.totalExpenses,
