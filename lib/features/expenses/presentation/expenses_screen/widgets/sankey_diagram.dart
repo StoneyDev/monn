@@ -11,6 +11,8 @@ import 'package:monn/shared/extensions/double_ui.dart';
 import 'package:monn/shared/local/database.dart';
 
 const _kHorizontalPadding = 16.0;
+const _kFontSize = 12.5;
+const _kLineHeight = 1.2;
 const _kBlockWidth = 8.0;
 const _kBlockRadius = 4.0;
 const _kFlowInset = 3.0;
@@ -19,7 +21,6 @@ const _kItemGroupGap = 14.0;
 const _kCategoryGap = 5.0;
 const _kSourceGap = 1.0;
 const _kMinBlockHeight = 22.0;
-const _kMinCategoryHeight = 32.0;
 const _kIncomeLabelHeight = 28.0;
 const _kProportionalHeight = 230.0;
 const _kLabelPadding = 9.0;
@@ -51,14 +52,17 @@ class SankeyDiagram extends StatelessWidget {
           final layout = _SankeyLayout(width: constraints.maxWidth);
           final theme = Theme.of(context);
           final labelStyle = theme.textTheme.labelMedium!.copyWith(
-            fontSize: 13,
-            height: 1.2,
+            fontSize: _kFontSize,
+            height: _kLineHeight,
             letterSpacing: 0,
             fontWeight: FontWeight.w500,
             color: theme.colorScheme.onSurface,
           );
           final textScaler = MediaQuery.textScalerOf(context);
           final incomeLabelHeight = textScaler.scale(_kIncomeLabelHeight);
+          // Category labels take two lines: the name and the total.
+          final minCategoryHeight =
+              2 * _kLineHeight * textScaler.scale(_kFontSize);
           final locale = context.locale.toString();
           final pixelsPerAmount = _kProportionalHeight / budget.totalExpenses;
           final textPainter = TextPainter(
@@ -68,8 +72,9 @@ class SankeyDiagram extends StatelessWidget {
           final itemHeights = <ExpenseCategoryItem, double>{};
           for (final category in categories) {
             final items = category.nonEmptyItems;
-            final minItemHeight = textScaler.scale(
-              math.max(_kMinBlockHeight, _kMinCategoryHeight / items.length),
+            final minItemHeight = math.max(
+              textScaler.scale(_kMinBlockHeight),
+              minCategoryHeight / items.length,
             );
             for (final item in items) {
               textPainter
@@ -256,7 +261,7 @@ class _SankeyLayout {
   double get incomeBlockX => _kHorizontalPadding;
   double get catBlockX => width * 0.34;
   double get catLabelX => incomeBlockX + _kBlockWidth + _kFlowInset;
-  double get subBlockX => width * 0.54;
+  double get subBlockX => width * 0.52;
   double get subLabelX => subBlockX + _kBlockWidth + _kLabelPadding;
   double get subLabelWidth =>
       math.max(0, width - subLabelX - _kHorizontalPadding);
@@ -316,29 +321,21 @@ class _SankeyLabels extends StatelessWidget {
             width: layout.catBlockX - layout.catLabelX - _kLabelPadding,
             top: pos.top,
             height: pos.height,
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              crossAxisAlignment: CrossAxisAlignment.end,
-              children: [
-                Text(
-                  pos.category.name,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: amountStyle.copyWith(
-                    fontSize: 12.5,
-                    letterSpacing: -.2,
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: Alignment.centerRight,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  Text(pos.category.name, style: amountStyle),
+                  Text(
+                    pos.category.total.simpleCurrency(locale),
+                    style: labelStyle.copyWith(
+                      color: labelStyle.color?.withValues(alpha: .7),
+                    ),
                   ),
-                ),
-                Text(
-                  pos.category.total.simpleCurrency(locale),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: labelStyle.copyWith(
-                    fontSize: 12,
-                    color: labelStyle.color?.withValues(alpha: .7),
-                  ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         for (final pos in positions.subItems)
