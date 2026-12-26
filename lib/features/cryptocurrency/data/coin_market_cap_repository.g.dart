@@ -97,4 +97,4 @@ final class GetCryptoPriceMarketProvider
 }
 
 String _$getCryptoPriceMarketHash() =>
-    r'59918e2eea5ce21c922d3d613e86335965fdb39c';
+    r'0919d72d864b77afcd8217b4767c8ccaf653bc04';

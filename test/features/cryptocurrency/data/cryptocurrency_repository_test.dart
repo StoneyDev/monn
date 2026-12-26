@@ -216,55 +216,59 @@ END;
   });
 
   group('watchPayoutReportCrypto', () {
-    test('should return the total amount invested', () async {
-      // Arrange
-      const finalAmount = 193742.07;
-      final cryptocurrencies = [
-        const CryptocurrencyEntry(
-          id: 1,
-          type: 'bitcoin',
-          totalCrypto: 1.722,
-          priceMarket: 98512.66,
-        ),
-        const CryptocurrencyEntry(
-          id: 2,
-          type: 'ethereum',
-          totalCrypto: 7.407,
-          priceMarket: 3254.12,
-        ),
-      ];
+    test(
+      'should value cryptos in euros when the euro price is known',
+      () async {
+        // Arrange
+        const finalAmount = 173000.0;
+        final cryptocurrencies = [
+          const CryptocurrencyEntry(
+            id: 1,
+            type: 'bitcoin',
+            totalCrypto: 2,
+            priceMarket: 98512.66,
+            priceMarketEur: 84000,
+          ),
+          const CryptocurrencyEntry(
+            id: 2,
+            type: 'ethereum',
+            totalCrypto: 2,
+            priceMarket: 2500,
+          ),
+        ];
 
-      final repository = MockCryptocurrencyRepository();
-      final container = createContainer(
-        overrides: [
-          cryptocurrencyRepositoryProvider.overrideWithValue(repository),
-        ],
-      );
+        final repository = MockCryptocurrencyRepository();
+        final container = createContainer(
+          overrides: [
+            cryptocurrencyRepositoryProvider.overrideWithValue(repository),
+          ],
+        );
 
-      when(
-        repository.watchCryptocurrencies(),
-      ).thenAnswer((_) => Stream.value(cryptocurrencies));
+        when(
+          repository.watchCryptocurrencies(),
+        ).thenAnswer((_) => Stream.value(cryptocurrencies));
 
-      // Act
-      final listener = MockListener<AsyncValue<PayoutReportData>>();
-      container.listen(
-        watchPayoutReportCryptoProvider,
-        listener.call,
-        fireImmediately: true,
-      );
+        // Act
+        final listener = MockListener<AsyncValue<PayoutReportData>>();
+        container.listen(
+          watchPayoutReportCryptoProvider,
+          listener.call,
+          fireImmediately: true,
+        );
 
-      final results = await container.read(
-        watchPayoutReportCryptoProvider.future,
-      );
+        final results = await container.read(
+          watchPayoutReportCryptoProvider.future,
+        );
 
-      // Assert
-      verifyInOrder([
-        listener(null, const AsyncLoading()),
-        listener(const AsyncLoading(), AsyncData(results)),
-      ]);
-      verifyNoMoreInteractions(listener);
-      expect(results.finalAmount, finalAmount);
-    });
+        // Assert
+        verifyInOrder([
+          listener(null, const AsyncLoading()),
+          listener(const AsyncLoading(), AsyncData(results)),
+        ]);
+        verifyNoMoreInteractions(listener);
+        expect(results.finalAmount, finalAmount);
+      },
+    );
   });
 }
 

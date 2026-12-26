@@ -20,7 +20,7 @@ abstract class CoinMarketCapCrypto with _$CoinMarketCapCrypto {
     required String name,
     required String symbol,
     required String slug,
-    required Quote quote,
+    required Map<String, Quote> quote,
   }) = _CoinMarketCapCrypto;
 
   factory CoinMarketCapCrypto.fromJson(Map<String, Object?> json) =>
@@ -29,17 +29,8 @@ abstract class CoinMarketCapCrypto with _$CoinMarketCapCrypto {
 
 @freezed
 abstract class Quote with _$Quote {
-  const factory Quote({@JsonKey(name: 'USD') required PriceUsd priceUsd}) =
+  const factory Quote({required double price, required String lastUpdated}) =
       _Quote;
 
   factory Quote.fromJson(Map<String, Object?> json) => _$QuoteFromJson(json);
-}
-
-@freezed
-abstract class PriceUsd with _$PriceUsd {
-  const factory PriceUsd({required double price, required String lastUpdated}) =
-      _PriceUsd;
-
-  factory PriceUsd.fromJson(Map<String, Object?> json) =>
-      _$PriceUsdFromJson(json);
 }

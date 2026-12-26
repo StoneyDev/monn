@@ -28,7 +28,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase(super.e);
 
   @override
-  int get schemaVersion => 5;
+  int get schemaVersion => 6;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -65,6 +65,12 @@ class AppDatabase extends _$AppDatabase {
       },
       from4To5: (m, schema) async {
         await m.createTable(schema.ctoEntries);
+      },
+      from5To6: (m, schema) async {
+        await m.addColumn(
+          schema.cryptocurrencyEntries,
+          schema.cryptocurrencyEntries.priceMarketEur,
+        );
       },
     ),
     beforeOpen: (_) async {

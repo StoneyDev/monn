@@ -292,7 +292,7 @@ as Map<String, CoinMarketCapCrypto>,
 /// @nodoc
 mixin _$CoinMarketCapCrypto {
 
- int get id; String get name; String get symbol; String get slug; Quote get quote;
+ int get id; String get name; String get symbol; String get slug; Map<String, Quote> get quote;
 /// Create a copy of CoinMarketCapCrypto
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -306,14 +306,14 @@ $CoinMarketCapCryptoCopyWith<CoinMarketCapCrypto> get copyWith => _$CoinMarketCa
 @override
 bool operator ==(Object other) {
   final _this = this as CoinMarketCapCrypto;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is CoinMarketCapCrypto&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.name, _this.name) || other.name == _this.name)&&(identical(other.symbol, _this.symbol) || other.symbol == _this.symbol)&&(identical(other.slug, _this.slug) || other.slug == _this.slug)&&(identical(other.quote, _this.quote) || other.quote == _this.quote));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is CoinMarketCapCrypto&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.name, _this.name) || other.name == _this.name)&&(identical(other.symbol, _this.symbol) || other.symbol == _this.symbol)&&(identical(other.slug, _this.slug) || other.slug == _this.slug)&&const DeepCollectionEquality().equals(other.quote, _this.quote));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as CoinMarketCapCrypto;
-  return Object.hash(runtimeType,_this.id,_this.name,_this.symbol,_this.slug,_this.quote);
+  return Object.hash(runtimeType,_this.id,_this.name,_this.symbol,_this.slug,const DeepCollectionEquality().hash(_this.quote));
 }
 
 @override
@@ -330,11 +330,11 @@ abstract mixin class $CoinMarketCapCryptoCopyWith<$Res>  {
   factory $CoinMarketCapCryptoCopyWith(CoinMarketCapCrypto value, $Res Function(CoinMarketCapCrypto) _then) = _$CoinMarketCapCryptoCopyWithImpl;
 @useResult
 $Res call({
- int id, String name, String symbol, String slug, Quote quote
+ int id, String name, String symbol, String slug, Map<String, Quote> quote
 });
 
 
-$QuoteCopyWith<$Res> get quote;
+
 
 }
 /// @nodoc
@@ -354,19 +354,10 @@ as int,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nu
 as String,symbol: null == symbol ? _self.symbol : symbol // ignore: cast_nullable_to_non_nullable
 as String,slug: null == slug ? _self.slug : slug // ignore: cast_nullable_to_non_nullable
 as String,quote: null == quote ? _self.quote : quote // ignore: cast_nullable_to_non_nullable
-as Quote,
+as Map<String, Quote>,
   ));
 }
-/// Create a copy of CoinMarketCapCrypto
-/// with the given fields replaced by the non-null parameter values.
-@override
-@pragma('vm:prefer-inline')
-$QuoteCopyWith<$Res> get quote {
-  
-  return $QuoteCopyWith<$Res>(_self.quote, (value) {
-    return _then(_self.copyWith(quote: value));
-  });
-}
+
 }
 
 
@@ -448,7 +439,7 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int id,  String name,  String symbol,  String slug,  Quote quote)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int id,  String name,  String symbol,  String slug,  Map<String, Quote> quote)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _CoinMarketCapCrypto() when $default != null:
 return $default(_that.id,_that.name,_that.symbol,_that.slug,_that.quote);case _:
@@ -469,7 +460,7 @@ return $default(_that.id,_that.name,_that.symbol,_that.slug,_that.quote);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int id,  String name,  String symbol,  String slug,  Quote quote)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int id,  String name,  String symbol,  String slug,  Map<String, Quote> quote)  $default,) {final _that = this;
 switch (_that) {
 case _CoinMarketCapCrypto():
 return $default(_that.id,_that.name,_that.symbol,_that.slug,_that.quote);case _:
@@ -489,7 +480,7 @@ return $default(_that.id,_that.name,_that.symbol,_that.slug,_that.quote);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int id,  String name,  String symbol,  String slug,  Quote quote)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int id,  String name,  String symbol,  String slug,  Map<String, Quote> quote)?  $default,) {final _that = this;
 switch (_that) {
 case _CoinMarketCapCrypto() when $default != null:
 return $default(_that.id,_that.name,_that.symbol,_that.slug,_that.quote);case _:
@@ -504,14 +495,20 @@ return $default(_that.id,_that.name,_that.symbol,_that.slug,_that.quote);case _:
 @JsonSerializable()
 
 class _CoinMarketCapCrypto implements CoinMarketCapCrypto {
-  const _CoinMarketCapCrypto({required this.id, required this.name, required this.symbol, required this.slug, required this.quote});
+  const _CoinMarketCapCrypto({required this.id, required this.name, required this.symbol, required this.slug, required  Map<String, Quote> quote}): _quote = quote;
   factory _CoinMarketCapCrypto.fromJson(Map<String, dynamic> json) => _$CoinMarketCapCryptoFromJson(json);
 
 @override final  int id;
 @override final  String name;
 @override final  String symbol;
 @override final  String slug;
-@override final  Quote quote;
+ final  Map<String, Quote> _quote;
+@override Map<String, Quote> get quote {
+  if (_quote is EqualUnmodifiableMapView) return _quote;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableMapView(_quote);
+}
+
 
 /// Create a copy of CoinMarketCapCrypto
 /// with the given fields replaced by the non-null parameter values.
@@ -526,13 +523,13 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _CoinMarketCapCrypto&&(identical(other.id, id) || other.id == id)&&(identical(other.name, name) || other.name == name)&&(identical(other.symbol, symbol) || other.symbol == symbol)&&(identical(other.slug, slug) || other.slug == slug)&&(identical(other.quote, quote) || other.quote == quote));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _CoinMarketCapCrypto&&(identical(other.id, id) || other.id == id)&&(identical(other.name, name) || other.name == name)&&(identical(other.symbol, symbol) || other.symbol == symbol)&&(identical(other.slug, slug) || other.slug == slug)&&const DeepCollectionEquality().equals(other.quote, _quote));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,id,name,symbol,slug,quote);
+    return Object.hash(runtimeType,id,name,symbol,slug,const DeepCollectionEquality().hash(_quote));
 }
 
 @override
@@ -548,11 +545,11 @@ abstract mixin class _$CoinMarketCapCryptoCopyWith<$Res> implements $CoinMarketC
   factory _$CoinMarketCapCryptoCopyWith(_CoinMarketCapCrypto value, $Res Function(_CoinMarketCapCrypto) _then) = __$CoinMarketCapCryptoCopyWithImpl;
 @override @useResult
 $Res call({
- int id, String name, String symbol, String slug, Quote quote
+ int id, String name, String symbol, String slug, Map<String, Quote> quote
 });
 
 
-@override $QuoteCopyWith<$Res> get quote;
+
 
 }
 /// @nodoc
@@ -571,28 +568,19 @@ id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as int,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
 as String,symbol: null == symbol ? _self.symbol : symbol // ignore: cast_nullable_to_non_nullable
 as String,slug: null == slug ? _self.slug : slug // ignore: cast_nullable_to_non_nullable
-as String,quote: null == quote ? _self.quote : quote // ignore: cast_nullable_to_non_nullable
-as Quote,
+as String,quote: null == quote ? _self._quote : quote // ignore: cast_nullable_to_non_nullable
+as Map<String, Quote>,
   ));
 }
 
-/// Create a copy of CoinMarketCapCrypto
-/// with the given fields replaced by the non-null parameter values.
-@override
-@pragma('vm:prefer-inline')
-$QuoteCopyWith<$Res> get quote {
-  
-  return $QuoteCopyWith<$Res>(_self.quote, (value) {
-    return _then(_self.copyWith(quote: value));
-  });
-}
+
 }
 
 
 /// @nodoc
 mixin _$Quote {
 
-@JsonKey(name: 'USD') PriceUsd get priceUsd;
+ double get price; String get lastUpdated;
 /// Create a copy of Quote
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -606,20 +594,20 @@ $QuoteCopyWith<Quote> get copyWith => _$QuoteCopyWithImpl<Quote>(this as Quote, 
 @override
 bool operator ==(Object other) {
   final _this = this as Quote;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is Quote&&(identical(other.priceUsd, _this.priceUsd) || other.priceUsd == _this.priceUsd));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is Quote&&(identical(other.price, _this.price) || other.price == _this.price)&&(identical(other.lastUpdated, _this.lastUpdated) || other.lastUpdated == _this.lastUpdated));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as Quote;
-  return Object.hash(runtimeType,_this.priceUsd);
+  return Object.hash(runtimeType,_this.price,_this.lastUpdated);
 }
 
 @override
 String toString() {
   final _this = this as Quote;
-  return 'Quote(priceUsd: ${_this.priceUsd})';
+  return 'Quote(price: ${_this.price}, lastUpdated: ${_this.lastUpdated})';
 }
 
 
@@ -630,11 +618,11 @@ abstract mixin class $QuoteCopyWith<$Res>  {
   factory $QuoteCopyWith(Quote value, $Res Function(Quote) _then) = _$QuoteCopyWithImpl;
 @useResult
 $Res call({
-@JsonKey(name: 'USD') PriceUsd priceUsd
+ double price, String lastUpdated
 });
 
 
-$PriceUsdCopyWith<$Res> get priceUsd;
+
 
 }
 /// @nodoc
@@ -647,22 +635,14 @@ class _$QuoteCopyWithImpl<$Res>
 
 /// Create a copy of Quote
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? priceUsd = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? price = null,Object? lastUpdated = null,}) {
   return _then(Quote(
-priceUsd: null == priceUsd ? _self.priceUsd : priceUsd // ignore: cast_nullable_to_non_nullable
-as PriceUsd,
+price: null == price ? _self.price : price // ignore: cast_nullable_to_non_nullable
+as double,lastUpdated: null == lastUpdated ? _self.lastUpdated : lastUpdated // ignore: cast_nullable_to_non_nullable
+as String,
   ));
 }
-/// Create a copy of Quote
-/// with the given fields replaced by the non-null parameter values.
-@override
-@pragma('vm:prefer-inline')
-$PriceUsdCopyWith<$Res> get priceUsd {
-  
-  return $PriceUsdCopyWith<$Res>(_self.priceUsd, (value) {
-    return _then(_self.copyWith(priceUsd: value));
-  });
-}
+
 }
 
 
@@ -744,289 +724,9 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(name: 'USD')  PriceUsd priceUsd)?  $default,{required TResult orElse(),}) {final _that = this;
-switch (_that) {
-case _Quote() when $default != null:
-return $default(_that.priceUsd);case _:
-  return orElse();
-
-}
-}
-/// A `switch`-like method, using callbacks.
-///
-/// As opposed to `map`, this offers destructuring.
-/// It is equivalent to doing:
-/// ```dart
-/// switch (sealedClass) {
-///   case Subclass(:final field):
-///     return ...;
-///   case Subclass2(:final field2):
-///     return ...;
-/// }
-/// ```
-
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(name: 'USD')  PriceUsd priceUsd)  $default,) {final _that = this;
-switch (_that) {
-case _Quote():
-return $default(_that.priceUsd);case _:
-  throw StateError('Unexpected subclass');
-
-}
-}
-/// A variant of `when` that fallback to returning `null`
-///
-/// It is equivalent to doing:
-/// ```dart
-/// switch (sealedClass) {
-///   case Subclass(:final field):
-///     return ...;
-///   case _:
-///     return null;
-/// }
-/// ```
-
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(name: 'USD')  PriceUsd priceUsd)?  $default,) {final _that = this;
-switch (_that) {
-case _Quote() when $default != null:
-return $default(_that.priceUsd);case _:
-  return null;
-
-}
-}
-
-}
-
-/// @nodoc
-@JsonSerializable()
-
-class _Quote implements Quote {
-  const _Quote({@JsonKey(name: 'USD') required this.priceUsd});
-  factory _Quote.fromJson(Map<String, dynamic> json) => _$QuoteFromJson(json);
-
-@override@JsonKey(name: 'USD') final  PriceUsd priceUsd;
-
-/// Create a copy of Quote
-/// with the given fields replaced by the non-null parameter values.
-@override @JsonKey(includeFromJson: false, includeToJson: false)
-@pragma('vm:prefer-inline')
-_$QuoteCopyWith<_Quote> get copyWith => __$QuoteCopyWithImpl<_Quote>(this, _$identity);
-
-@override
-Map<String, dynamic> toJson() {
-  return _$QuoteToJson(this, );
-}
-
-@override
-bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _Quote&&(identical(other.priceUsd, priceUsd) || other.priceUsd == priceUsd));
-}
-
-@JsonKey(includeFromJson: false, includeToJson: false)
-@override
-int get hashCode {
-    return Object.hash(runtimeType,priceUsd);
-}
-
-@override
-String toString() {
-    return 'Quote(priceUsd: $priceUsd)';
-}
-
-
-}
-
-/// @nodoc
-abstract mixin class _$QuoteCopyWith<$Res> implements $QuoteCopyWith<$Res> {
-  factory _$QuoteCopyWith(_Quote value, $Res Function(_Quote) _then) = __$QuoteCopyWithImpl;
-@override @useResult
-$Res call({
-@JsonKey(name: 'USD') PriceUsd priceUsd
-});
-
-
-@override $PriceUsdCopyWith<$Res> get priceUsd;
-
-}
-/// @nodoc
-class __$QuoteCopyWithImpl<$Res>
-    implements _$QuoteCopyWith<$Res> {
-  __$QuoteCopyWithImpl(this._self, this._then);
-
-  final _Quote _self;
-  final $Res Function(_Quote) _then;
-
-/// Create a copy of Quote
-/// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? priceUsd = null,}) {
-  return _then(_Quote(
-priceUsd: null == priceUsd ? _self.priceUsd : priceUsd // ignore: cast_nullable_to_non_nullable
-as PriceUsd,
-  ));
-}
-
-/// Create a copy of Quote
-/// with the given fields replaced by the non-null parameter values.
-@override
-@pragma('vm:prefer-inline')
-$PriceUsdCopyWith<$Res> get priceUsd {
-  
-  return $PriceUsdCopyWith<$Res>(_self.priceUsd, (value) {
-    return _then(_self.copyWith(priceUsd: value));
-  });
-}
-}
-
-
-/// @nodoc
-mixin _$PriceUsd {
-
- double get price; String get lastUpdated;
-/// Create a copy of PriceUsd
-/// with the given fields replaced by the non-null parameter values.
-@JsonKey(includeFromJson: false, includeToJson: false)
-@pragma('vm:prefer-inline')
-$PriceUsdCopyWith<PriceUsd> get copyWith => _$PriceUsdCopyWithImpl<PriceUsd>(this as PriceUsd, _$identity);
-
-  /// Serializes this PriceUsd to a JSON map.
-  Map<String, dynamic> toJson();
-
-
-@override
-bool operator ==(Object other) {
-  final _this = this as PriceUsd;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is PriceUsd&&(identical(other.price, _this.price) || other.price == _this.price)&&(identical(other.lastUpdated, _this.lastUpdated) || other.lastUpdated == _this.lastUpdated));
-}
-
-@JsonKey(includeFromJson: false, includeToJson: false)
-@override
-int get hashCode {
-  final _this = this as PriceUsd;
-  return Object.hash(runtimeType,_this.price,_this.lastUpdated);
-}
-
-@override
-String toString() {
-  final _this = this as PriceUsd;
-  return 'PriceUsd(price: ${_this.price}, lastUpdated: ${_this.lastUpdated})';
-}
-
-
-}
-
-/// @nodoc
-abstract mixin class $PriceUsdCopyWith<$Res>  {
-  factory $PriceUsdCopyWith(PriceUsd value, $Res Function(PriceUsd) _then) = _$PriceUsdCopyWithImpl;
-@useResult
-$Res call({
- double price, String lastUpdated
-});
-
-
-
-
-}
-/// @nodoc
-class _$PriceUsdCopyWithImpl<$Res>
-    implements $PriceUsdCopyWith<$Res> {
-  _$PriceUsdCopyWithImpl(this._self, this._then);
-
-  final PriceUsd _self;
-  final $Res Function(PriceUsd) _then;
-
-/// Create a copy of PriceUsd
-/// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? price = null,Object? lastUpdated = null,}) {
-  return _then(PriceUsd(
-price: null == price ? _self.price : price // ignore: cast_nullable_to_non_nullable
-as double,lastUpdated: null == lastUpdated ? _self.lastUpdated : lastUpdated // ignore: cast_nullable_to_non_nullable
-as String,
-  ));
-}
-
-}
-
-
-/// Adds pattern-matching-related methods to [PriceUsd].
-extension PriceUsdPatterns on PriceUsd {
-/// A variant of `map` that fallback to returning `orElse`.
-///
-/// It is equivalent to doing:
-/// ```dart
-/// switch (sealedClass) {
-///   case final Subclass value:
-///     return ...;
-///   case _:
-///     return orElse();
-/// }
-/// ```
-
-@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _PriceUsd value)?  $default,{required TResult orElse(),}){
-final _that = this;
-switch (_that) {
-case _PriceUsd() when $default != null:
-return $default(_that);case _:
-  return orElse();
-
-}
-}
-/// A `switch`-like method, using callbacks.
-///
-/// Callbacks receives the raw object, upcasted.
-/// It is equivalent to doing:
-/// ```dart
-/// switch (sealedClass) {
-///   case final Subclass value:
-///     return ...;
-///   case final Subclass2 value:
-///     return ...;
-/// }
-/// ```
-
-@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _PriceUsd value)  $default,){
-final _that = this;
-switch (_that) {
-case _PriceUsd():
-return $default(_that);case _:
-  throw StateError('Unexpected subclass');
-
-}
-}
-/// A variant of `map` that fallback to returning `null`.
-///
-/// It is equivalent to doing:
-/// ```dart
-/// switch (sealedClass) {
-///   case final Subclass value:
-///     return ...;
-///   case _:
-///     return null;
-/// }
-/// ```
-
-@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _PriceUsd value)?  $default,){
-final _that = this;
-switch (_that) {
-case _PriceUsd() when $default != null:
-return $default(_that);case _:
-  return null;
-
-}
-}
-/// A variant of `when` that fallback to an `orElse` callback.
-///
-/// It is equivalent to doing:
-/// ```dart
-/// switch (sealedClass) {
-///   case Subclass(:final field):
-///     return ...;
-///   case _:
-///     return orElse();
-/// }
-/// ```
-
 @optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( double price,  String lastUpdated)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
-case _PriceUsd() when $default != null:
+case _Quote() when $default != null:
 return $default(_that.price,_that.lastUpdated);case _:
   return orElse();
 
@@ -1047,7 +747,7 @@ return $default(_that.price,_that.lastUpdated);case _:
 
 @optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( double price,  String lastUpdated)  $default,) {final _that = this;
 switch (_that) {
-case _PriceUsd():
+case _Quote():
 return $default(_that.price,_that.lastUpdated);case _:
   throw StateError('Unexpected subclass');
 
@@ -1067,7 +767,7 @@ return $default(_that.price,_that.lastUpdated);case _:
 
 @optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( double price,  String lastUpdated)?  $default,) {final _that = this;
 switch (_that) {
-case _PriceUsd() when $default != null:
+case _Quote() when $default != null:
 return $default(_that.price,_that.lastUpdated);case _:
   return null;
 
@@ -1079,27 +779,27 @@ return $default(_that.price,_that.lastUpdated);case _:
 /// @nodoc
 @JsonSerializable()
 
-class _PriceUsd implements PriceUsd {
-  const _PriceUsd({required this.price, required this.lastUpdated});
-  factory _PriceUsd.fromJson(Map<String, dynamic> json) => _$PriceUsdFromJson(json);
+class _Quote implements Quote {
+  const _Quote({required this.price, required this.lastUpdated});
+  factory _Quote.fromJson(Map<String, dynamic> json) => _$QuoteFromJson(json);
 
 @override final  double price;
 @override final  String lastUpdated;
 
-/// Create a copy of PriceUsd
+/// Create a copy of Quote
 /// with the given fields replaced by the non-null parameter values.
 @override @JsonKey(includeFromJson: false, includeToJson: false)
 @pragma('vm:prefer-inline')
-_$PriceUsdCopyWith<_PriceUsd> get copyWith => __$PriceUsdCopyWithImpl<_PriceUsd>(this, _$identity);
+_$QuoteCopyWith<_Quote> get copyWith => __$QuoteCopyWithImpl<_Quote>(this, _$identity);
 
 @override
 Map<String, dynamic> toJson() {
-  return _$PriceUsdToJson(this, );
+  return _$QuoteToJson(this, );
 }
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _PriceUsd&&(identical(other.price, price) || other.price == price)&&(identical(other.lastUpdated, lastUpdated) || other.lastUpdated == lastUpdated));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _Quote&&(identical(other.price, price) || other.price == price)&&(identical(other.lastUpdated, lastUpdated) || other.lastUpdated == lastUpdated));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -1110,15 +810,15 @@ int get hashCode {
 
 @override
 String toString() {
-    return 'PriceUsd(price: $price, lastUpdated: $lastUpdated)';
+    return 'Quote(price: $price, lastUpdated: $lastUpdated)';
 }
 
 
 }
 
 /// @nodoc
-abstract mixin class _$PriceUsdCopyWith<$Res> implements $PriceUsdCopyWith<$Res> {
-  factory _$PriceUsdCopyWith(_PriceUsd value, $Res Function(_PriceUsd) _then) = __$PriceUsdCopyWithImpl;
+abstract mixin class _$QuoteCopyWith<$Res> implements $QuoteCopyWith<$Res> {
+  factory _$QuoteCopyWith(_Quote value, $Res Function(_Quote) _then) = __$QuoteCopyWithImpl;
 @override @useResult
 $Res call({
  double price, String lastUpdated
@@ -1129,17 +829,17 @@ $Res call({
 
 }
 /// @nodoc
-class __$PriceUsdCopyWithImpl<$Res>
-    implements _$PriceUsdCopyWith<$Res> {
-  __$PriceUsdCopyWithImpl(this._self, this._then);
+class __$QuoteCopyWithImpl<$Res>
+    implements _$QuoteCopyWith<$Res> {
+  __$QuoteCopyWithImpl(this._self, this._then);
 
-  final _PriceUsd _self;
-  final $Res Function(_PriceUsd) _then;
+  final _Quote _self;
+  final $Res Function(_Quote) _then;
 
-/// Create a copy of PriceUsd
+/// Create a copy of Quote
 /// with the given fields replaced by the non-null parameter values.
 @override @pragma('vm:prefer-inline') $Res call({Object? price = null,Object? lastUpdated = null,}) {
-  return _then(_PriceUsd(
+  return _then(_Quote(
 price: null == price ? _self.price : price // ignore: cast_nullable_to_non_nullable
 as double,lastUpdated: null == lastUpdated ? _self.lastUpdated : lastUpdated // ignore: cast_nullable_to_non_nullable
 as String,

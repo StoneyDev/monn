@@ -2,7 +2,6 @@ import 'package:dio/dio.dart';
 import 'package:drift/drift.dart' show Value;
 import 'package:monn/features/cryptocurrency/data/coin_market_cap_api.dart';
 import 'package:monn/features/cryptocurrency/data/cryptocurrency_repository.dart';
-import 'package:monn/features/cryptocurrency/domain/coin_market_cap.dart';
 import 'package:monn/features/cryptocurrency/domain/cryptocurrency.dart';
 import 'package:monn/shared/extensions/string_ui.dart';
 import 'package:monn/shared/local/database.dart';
@@ -16,10 +15,16 @@ class CoinMarketCapRepository {
 
   final CoinMarketCapApi _api;
 
-  Future<List<CoinMarketCapCrypto>> getCryptoPriceMarket(String slug) async {
-    final response = await _api.getCryptoPriceMarket(slug);
-    final cryptocurrencies = response.data.entries.map((e) => e.value).toList();
-    return cryptocurrencies;
+  // One currency per request: the free plan rejects multiple conversions.
+  Future<Map<String, double>> getCryptoPriceMarket(
+    String slug, {
+    required String currency,
+  }) async {
+    final response = await _api.getCryptoPriceMarket(slug, currency);
+    return {
+      for (final crypto in response.data.values)
+        crypto.slug: crypto.quote[currency]!.price,
+    };
   }
 }
 
@@ -52,38 +57,44 @@ Future<List<CryptocurrencyEntry>> getCryptoPriceMarket(Ref ref) async {
   );
 
   final lastCryptoUpdate = prefs.getString('lastCryptoUpdate');
-  final lastUpdate = lastCryptoUpdate != null
-      ? DateTime.parse(lastCryptoUpdate).add(const Duration(minutes: 30))
-      : now.subtract(const Duration(hours: 1));
+  final isFresh =
+      lastCryptoUpdate != null &&
+      now.difference(DateTime.parse(lastCryptoUpdate)).inMinutes < 30;
 
-  var cryptoMarket = <CoinMarketCapCrypto>[];
+  final cryptocurrencies = [
+    for (final type in CryptoType.values)
+      await cryptoRepository.getOrCreateCryptocurrency(type),
+  ];
 
-  if (now.isAfter(lastUpdate)) {
-    cryptoMarket = await repository.getCryptoPriceMarket(
-      CryptoType.values.map((e) => e.name.toKebabCase()).join(','),
+  // Entries saved before the euro price existed need it without waiting.
+  if (isFresh && cryptocurrencies.every((e) => e.priceMarketEur != null)) {
+    return cryptocurrencies;
+  }
+
+  final slugs = CryptoType.values.map((e) => e.name.toKebabCase()).join(',');
+  final usdPrices = await repository.getCryptoPriceMarket(
+    slugs,
+    currency: 'USD',
+  );
+  final eurPrices = await repository.getCryptoPriceMarket(
+    slugs,
+    currency: 'EUR',
+  );
+  await prefs.setString('lastCryptoUpdate', now.toIso8601String());
+
+  final updatedCryptocurrencies = <CryptocurrencyEntry>[];
+
+  for (final crypto in cryptocurrencies) {
+    final slug = crypto.cryptoType.name.toKebabCase();
+    final companion = CryptocurrencyEntriesCompanion(
+      type: Value(crypto.type),
+      priceMarket: Value(usdPrices[slug]!),
+      priceMarketEur: Value(eurPrices[slug]),
+      lastUpdate: Value(now),
     );
-    await prefs.setString('lastCryptoUpdate', now.toIso8601String());
+    await cryptoRepository.editCryptocurrency(companion);
+    updatedCryptocurrencies.add(crypto.copyWithCompanion(companion));
   }
 
-  final cryptocurrencies = <CryptocurrencyEntry>[];
-  final cryptoMarketMap = {for (final e in cryptoMarket) e.slug: e};
-
-  for (final cryptoType in CryptoType.values) {
-    final crypto = await cryptoRepository.getOrCreateCryptocurrency(cryptoType);
-
-    if (cryptoMarket.isNotEmpty) {
-      final market = cryptoMarketMap[cryptoType.name.toKebabCase()];
-      final companion = CryptocurrencyEntriesCompanion(
-        type: Value(crypto.type),
-        priceMarket: Value(market!.quote.priceUsd.price),
-        lastUpdate: Value(now),
-      );
-      await cryptoRepository.editCryptocurrency(companion);
-      cryptocurrencies.add(crypto.copyWithCompanion(companion));
-    } else {
-      cryptocurrencies.add(crypto);
-    }
-  }
-
-  return cryptocurrencies;
+  return updatedCryptocurrencies;
 }
