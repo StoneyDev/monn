@@ -57,7 +57,7 @@ void main() {
     });
   });
 
-  group('getSaving', () {
+  group('watchSaving', () {
     test(
       'should return Savings with the identical type passed in parameter',
       () async {
@@ -71,19 +71,19 @@ void main() {
         );
 
         when(
-          repository.getSavings(any),
-        ).thenAnswer((_) => Future.value(saving));
+          repository.watchSaving(any),
+        ).thenAnswer((_) => Stream.value(saving));
 
         // Act
         final listener = MockListener<AsyncValue<SavingsEntry?>>();
         container.listen(
-          getSavingsProvider(type: savingType),
+          watchSavingProvider(type: savingType),
           listener.call,
           fireImmediately: true,
         );
 
         final result = await container.read(
-          getSavingsProvider(type: savingType).future,
+          watchSavingProvider(type: savingType).future,
         );
 
         // Assert

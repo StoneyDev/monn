@@ -276,12 +276,23 @@ class CryptoFormController extends _$CryptoFormController {
 - Use `keepAlive: true` to prevent premature disposal
 - Use Dart 3 records (not Freezed) for simpler state
 - Combine form state + update + submit in ONE controller
-- Are manually invalidated after successful submit
+- Are invalidated before opening their form (add **and** edit) and after a successful submit
 
 **CRITICAL PATTERN**: After ANY async operation (`await`), check `if (!ref.mounted) return;` before accessing `ref` or `state`. This prevents errors when the provider disposes during the async gap.
 
+**Reset the Form Before Opening It:**
+Leaving a form without submitting keeps its state, including the edited row's
+`id`. Always reset it before opening, otherwise the next "add" overwrites that row:
+
+```dart
+onPressed: () async {
+  ref.invalidate(cashFormControllerProvider);
+  await context.push<void>(const AddCashScreen());
+},
+```
+
 **Manual Provider Invalidation After Submit:**
-Since form controllers use `keepAlive: true`, they must be manually invalidated after successful submission:
+Since form controllers use `keepAlive: true`, they must also be invalidated after successful submission. Report failures with `context.showSaveError()`:
 
 ```dart
 MonnButton(
@@ -293,7 +304,8 @@ MonnButton(
         .read(cashFormControllerProvider.notifier)
         .submit();
 
-    if (!context.mounted || !success) return;
+    if (!context.mounted) return;
+    if (!success) return context.showSaveError();
 
     ref.invalidate(cashFormControllerProvider);
     Navigator.pop(context);
@@ -315,7 +327,8 @@ onTap: () {
     AmountScreen(
       onSubmit: () async {
         final success = await formNotifier.submit();
-        if (!context.mounted || !success) return;
+        if (!context.mounted) return;
+        if (!success) return context.showSaveError();
         Navigator.pop(context);
       },
     ),
@@ -339,7 +352,7 @@ ref
 - ❌ Don't invalidate providers in `dispose()` method - `ref` is unsafe when widget is unmounting
 - ❌ Don't use Freezed for form state - use Dart 3 records instead
 - ✅ DO use `@Riverpod(keepAlive: true)` for form controllers
-- ✅ DO manually invalidate providers after successful submit operations
+- ✅ DO invalidate form controllers before opening a form and after a successful submit
 - ✅ DO capture notifiers before navigation when using callbacks
 - ✅ DO check `ref.mounted` after every async gap
 
@@ -436,7 +449,8 @@ MonnButton(
       .read(cryptoFormControllerProvider.notifier)
       .submit();
 
-    if (!context.mounted || !success) return;
+    if (!context.mounted) return;
+    if (!success) return context.showSaveError();
 
     ref.invalidate(cryptoFormControllerProvider);
     Navigator.pop(context);
@@ -472,11 +486,10 @@ Translation files: `assets/translations/en.json`, `assets/translations/fr.json`
 ### Shared Code
 
 **Extensions** (`lib/shared/extensions/`):
-- `context_ui.dart` - `context.push()`, `context.isDarkTheme()`, keyboard helpers
+- `context_ui.dart` - `context.push()`, `context.isDarkTheme`, `context.showSaveError()`
 - `double_ui.dart` - Currency and decimal formatting
 - `date_ui.dart` - Date formatting and calculations
 - `string_ui.dart` - Case conversions (kebab, snake)
-- `ref_ui.dart` - `ref.cacheFor()` provider lifecycle management
 
 Feature-specific UI extensions stay in their presentation feature:
 - `dashboard/presentation/dashboard_screen/savings_type_ui.dart` - savings routes and icons

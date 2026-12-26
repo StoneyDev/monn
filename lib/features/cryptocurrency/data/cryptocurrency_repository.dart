@@ -39,31 +39,8 @@ class CryptocurrencyRepository {
     );
   }
 
-  Future<CryptocurrencyEntry> getOrCreateCryptocurrency(CryptoType type) {
-    return _getOrCreateCryptocurrency(type);
-  }
-
-  Future<void> editCryptocurrency({
-    required CryptocurrencyEntriesCompanion crypto,
-    double? transactionAmount,
-    DateTime? transactionDate,
-  }) async {
-    await _db.transaction(() async {
-      final writtenCrypto = await _upsertCryptocurrencyByType(crypto);
-
-      if (transactionAmount != null && transactionDate != null) {
-        await _db
-            .into(_db.cryptocurrencyTransactionEntries)
-            .insert(
-              CryptocurrencyTransactionEntriesCompanion(
-                cryptocurrencyId: Value(writtenCrypto.id),
-                amount: Value(transactionAmount),
-                date: Value(transactionDate),
-              ),
-            );
-      }
-    });
-  }
+  Future<void> editCryptocurrency(CryptocurrencyEntriesCompanion crypto) =>
+      _db.transaction(() => _upsertCryptocurrencyByType(crypto));
 
   Future<void> recordTransaction({
     required CryptoType type,
@@ -72,7 +49,7 @@ class CryptocurrencyRepository {
     double? investedFiatAmount,
   }) async {
     await _db.transaction(() async {
-      final current = await _getOrCreateCryptocurrency(type);
+      final current = await getOrCreateCryptocurrency(type);
       final writtenCrypto = await _upsertCryptocurrencyByType(
         CryptocurrencyEntriesCompanion(
           type: Value(type.name),
@@ -101,9 +78,7 @@ class CryptocurrencyRepository {
     });
   }
 
-  Future<CryptocurrencyEntry> _getOrCreateCryptocurrency(
-    CryptoType type,
-  ) async {
+  Future<CryptocurrencyEntry> getOrCreateCryptocurrency(CryptoType type) async {
     final crypto = await (_db.select(
       _db.cryptocurrencyEntries,
     )..where((t) => t.type.equals(type.name))).getSingleOrNull();
@@ -144,12 +119,6 @@ CryptocurrencyRepository cryptocurrencyRepository(Ref ref) {
     ref.watch(appDatabaseProvider),
     ref.watch(savingsRepositoryProvider),
   );
-}
-
-@riverpod
-Stream<List<CryptocurrencyEntry>> watchCryptocurrencies(Ref ref) {
-  final repository = ref.watch(cryptocurrencyRepositoryProvider);
-  return repository.watchCryptocurrencies();
 }
 
 @riverpod

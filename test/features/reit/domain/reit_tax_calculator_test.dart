@@ -3,107 +3,6 @@ import 'package:monn/features/reit/domain/reit_tax_calculator.dart';
 
 void main() {
   group('ReitTaxCalculator', () {
-    group('getTMI', () {
-      test('should return 0% for income <= 0', () {
-        // Arrange
-        const income = 0.0;
-        const negativeIncome = -100.0;
-
-        // Act
-        final result = ReitTaxCalculator.getTMI(income);
-        final resultNegative = ReitTaxCalculator.getTMI(negativeIncome);
-
-        // Assert
-        expect(result, 0);
-        expect(resultNegative, 0);
-      });
-
-      test('should return 0% for income in first bracket (<= 11600)', () {
-        // Arrange
-        const lowIncome = 5000.0;
-        const bracketLimit = 11600.0;
-
-        // Act
-        final resultLow = ReitTaxCalculator.getTMI(lowIncome);
-        final resultLimit = ReitTaxCalculator.getTMI(bracketLimit);
-
-        // Assert
-        expect(resultLow, 0);
-        expect(resultLimit, 0);
-      });
-
-      test(
-        'should return 11% for income in second bracket (11601 - 29579)',
-        () {
-          // Arrange
-          const bracketStart = 11601.0;
-          const midBracket = 20000.0;
-          const bracketEnd = 29579.0;
-
-          // Act
-          final resultStart = ReitTaxCalculator.getTMI(bracketStart);
-          final resultMid = ReitTaxCalculator.getTMI(midBracket);
-          final resultEnd = ReitTaxCalculator.getTMI(bracketEnd);
-
-          // Assert
-          expect(resultStart, 0.11);
-          expect(resultMid, 0.11);
-          expect(resultEnd, 0.11);
-        },
-      );
-
-      test('should return 30% for income in third bracket (29580 - 84577)', () {
-        // Arrange
-        const bracketStart = 29580.0;
-        const midBracket = 50000.0;
-        const bracketEnd = 84577.0;
-
-        // Act
-        final resultStart = ReitTaxCalculator.getTMI(bracketStart);
-        final resultMid = ReitTaxCalculator.getTMI(midBracket);
-        final resultEnd = ReitTaxCalculator.getTMI(bracketEnd);
-
-        // Assert
-        expect(resultStart, 0.30);
-        expect(resultMid, 0.30);
-        expect(resultEnd, 0.30);
-      });
-
-      test(
-        'should return 41% for income in fourth bracket (84578 - 181917)',
-        () {
-          // Arrange
-          const bracketStart = 84578.0;
-          const midBracket = 100000.0;
-          const bracketEnd = 181917.0;
-
-          // Act
-          final resultStart = ReitTaxCalculator.getTMI(bracketStart);
-          final resultMid = ReitTaxCalculator.getTMI(midBracket);
-          final resultEnd = ReitTaxCalculator.getTMI(bracketEnd);
-
-          // Assert
-          expect(resultStart, 0.41);
-          expect(resultMid, 0.41);
-          expect(resultEnd, 0.41);
-        },
-      );
-
-      test('should return 45% for income above 181917', () {
-        // Arrange
-        const aboveBracket = 181918.0;
-        const highIncome = 500000.0;
-
-        // Act
-        final resultAbove = ReitTaxCalculator.getTMI(aboveBracket);
-        final resultHigh = ReitTaxCalculator.getTMI(highIncome);
-
-        // Assert
-        expect(resultAbove, 0.45);
-        expect(resultHigh, 0.45);
-      });
-    });
-
     group('calculate', () {
       group('edge cases', () {
         test('should handle zero freelance revenue', () {
@@ -119,10 +18,10 @@ void main() {
 
           // Assert
           expect(result.reitDividends, 1000);
-          expect(result.reitSocialCharges, closeTo(186, 0.01));
+          expect(result.reitSocialCharges, closeTo(172, 0.01));
           expect(result.reitIncomeTax, 0);
-          expect(result.reitTotalTax, closeTo(186, 0.01));
-          expect(result.reitNetAfterTax, closeTo(814, 0.01));
+          expect(result.reitTotalTax, closeTo(172, 0.01));
+          expect(result.reitNetAfterTax, closeTo(828, 0.01));
         });
 
         test('should handle zero REIT dividends', () {
@@ -142,7 +41,6 @@ void main() {
           expect(result.reitIncomeTax, 0);
           expect(result.reitTotalTax, 0);
           expect(result.reitNetAfterTax, 0);
-          expect(result.effectiveTaxRate, 0);
         });
 
         test('should handle zero for both inputs', () {
@@ -159,17 +57,15 @@ void main() {
           // Assert
           expect(result.reitDividends, 0);
           expect(result.reitTotalTax, 0);
-          expect(result.effectiveTaxRate, 0);
-          expect(result.tmi, 0);
         });
       });
 
       group('freelance abatement', () {
         test('should apply 34% abatement to freelance revenue', () {
           // Arrange
-          // 50000 * (1 - 0.34) = 33000 net imposable freelance
-          // TMI should be 30% (33000 is in 29580-84577 bracket)
-          const freelanceRevenue = 50000.0;
+          // 120000 * (1 - 0.34) = 79200 net imposable freelance (30% bracket)
+          // Without the abatement, 120000 would be in the 41% bracket
+          const freelanceRevenue = 120000.0;
           const reitDividends = 1000.0;
 
           // Act
@@ -179,16 +75,16 @@ void main() {
           );
 
           // Assert
-          expect(result.tmi, 0.30);
+          expect(result.reitIncomeTax, closeTo(300, 0.01));
         });
       });
 
       group('social charges', () {
-        test('should apply 18.6% social charges on REIT dividends', () {
+        test('should apply 17.2% social charges on REIT dividends', () {
           // Arrange
           const freelanceRevenue = 50000.0;
           const reitDividends = 10000.0;
-          const expectedSocialCharges = 1860.0; // 10000 * 0.186
+          const expectedSocialCharges = 1720.0; // 10000 * 0.172
 
           // Act
           final result = ReitTaxCalculator.calculate(
@@ -222,15 +118,15 @@ void main() {
 
           // Assert
           expect(result.reitIncomeTax, closeTo(expectedIncomeTax, 50));
-          expect(result.tmi, 0.30);
         });
 
         test('should handle bracket crossing correctly', () {
           // Arrange
-          // Freelance: 45000 * 0.66 = 29700 net imposable (in 30% bracket)
-          // With REIT 50000: 79700 total (still in 30% bracket)
-          const freelanceRevenue = 45000.0;
-          const reitDividends = 50000.0;
+          // Freelance: 100000 * 0.66 = 66000 + REIT 20000 = 86000
+          // 18577 in the 30% bracket (up to 84577) and 1423 in the 41% bracket
+          const freelanceRevenue = 100000.0;
+          const reitDividends = 20000.0;
+          const expectedIncomeTax = 18577 * 0.30 + 1423 * 0.41;
 
           // Act
           final result = ReitTaxCalculator.calculate(
@@ -239,8 +135,7 @@ void main() {
           );
 
           // Assert
-          expect(result.tmi, 0.30);
-          expect(result.reitIncomeTax, greaterThan(0));
+          expect(result.reitIncomeTax, closeTo(expectedIncomeTax, 0.01));
         });
       });
 
@@ -280,65 +175,13 @@ void main() {
         });
       });
 
-      group('effective tax rate', () {
-        test('should calculate effective tax rate correctly', () {
-          // Arrange
-          const freelanceRevenue = 60000.0;
-          const reitDividends = 10000.0;
-
-          // Act
-          final result = ReitTaxCalculator.calculate(
-            freelanceAnnualRevenue: freelanceRevenue,
-            reitDividends: reitDividends,
-          );
-
-          // Assert
-          final expectedRate = result.reitTotalTax / result.reitDividends;
-          expect(result.effectiveTaxRate, closeTo(expectedRate, 0.0001));
-        });
-
-        test('should return 0 effective rate when no dividends', () {
-          // Arrange
-          const freelanceRevenue = 60000.0;
-          const reitDividends = 0.0;
-
-          // Act
-          final result = ReitTaxCalculator.calculate(
-            freelanceAnnualRevenue: freelanceRevenue,
-            reitDividends: reitDividends,
-          );
-
-          // Assert
-          expect(result.effectiveTaxRate, 0);
-        });
-      });
-
-      group('TMI in result', () {
-        test('should return TMI based on total income', () {
-          // Arrange
-          // Freelance: 100000 * 0.66 = 66000 + REIT 20000 = 86000
-          // 86000 is in 41% bracket (84578 - 181917)
-          const freelanceRevenue = 100000.0;
-          const reitDividends = 20000.0;
-
-          // Act
-          final result = ReitTaxCalculator.calculate(
-            freelanceAnnualRevenue: freelanceRevenue,
-            reitDividends: reitDividends,
-          );
-
-          // Assert
-          expect(result.tmi, 0.41);
-        });
-      });
-
       group('realistic scenarios', () {
         test('low income freelance with small REIT investment', () {
           // Arrange
           // 30000 * 0.66 = 19800 + 500 = 20300 (11% bracket)
           const freelanceRevenue = 30000.0;
           const reitDividends = 500.0;
-          const expectedSocialCharges = 93.0; // 500 * 0.186
+          const expectedSocialCharges = 86.0; // 500 * 0.172
 
           // Act
           final result = ReitTaxCalculator.calculate(
@@ -347,7 +190,6 @@ void main() {
           );
 
           // Assert
-          expect(result.tmi, 0.11);
           expect(result.reitSocialCharges, closeTo(expectedSocialCharges, 0.5));
           expect(result.reitNetAfterTax, greaterThan(0));
         });
@@ -357,7 +199,7 @@ void main() {
           // 70000 * 0.66 = 46200 + 3000 = 49200 (30% bracket)
           const freelanceRevenue = 70000.0;
           const reitDividends = 3000.0;
-          const expectedSocialCharges = 558.0; // 3000 * 0.186
+          const expectedSocialCharges = 516.0; // 3000 * 0.172
 
           // Act
           final result = ReitTaxCalculator.calculate(
@@ -366,7 +208,6 @@ void main() {
           );
 
           // Assert
-          expect(result.tmi, 0.30);
           expect(result.reitSocialCharges, closeTo(expectedSocialCharges, 0.5));
         });
 
@@ -375,7 +216,7 @@ void main() {
           // 150000 * 0.66 = 99000 + 20000 = 119000 (41% bracket)
           const freelanceRevenue = 150000.0;
           const reitDividends = 20000.0;
-          const expectedSocialCharges = 3720.0; // 20000 * 0.186
+          const expectedSocialCharges = 3440.0; // 20000 * 0.172
 
           // Act
           final result = ReitTaxCalculator.calculate(
@@ -384,10 +225,7 @@ void main() {
           );
 
           // Assert
-          expect(result.tmi, 0.41);
           expect(result.reitSocialCharges, closeTo(expectedSocialCharges, 0.5));
-          // Effective rate should be > 18.6% (social charges alone)
-          expect(result.effectiveTaxRate, greaterThan(0.186));
         });
       });
     });
@@ -400,8 +238,6 @@ void main() {
         const reitSocialCharges = 1720.0;
         const reitTotalTax = 4720.0;
         const reitNetAfterTax = 5280.0;
-        const effectiveTaxRate = 0.472;
-        const tmi = 0.30;
 
         // Act
         const result = ReitTaxResult(
@@ -410,8 +246,6 @@ void main() {
           reitSocialCharges: reitSocialCharges,
           reitTotalTax: reitTotalTax,
           reitNetAfterTax: reitNetAfterTax,
-          effectiveTaxRate: effectiveTaxRate,
-          tmi: tmi,
         );
 
         // Assert
@@ -420,8 +254,6 @@ void main() {
         expect(result.reitSocialCharges, reitSocialCharges);
         expect(result.reitTotalTax, reitTotalTax);
         expect(result.reitNetAfterTax, reitNetAfterTax);
-        expect(result.effectiveTaxRate, effectiveTaxRate);
-        expect(result.tmi, tmi);
       });
 
       test('should support equality comparison', () {
@@ -432,8 +264,6 @@ void main() {
           reitSocialCharges: 172,
           reitTotalTax: 472,
           reitNetAfterTax: 528,
-          effectiveTaxRate: 0.472,
-          tmi: 0.30,
         );
 
         const result2 = ReitTaxResult(
@@ -442,8 +272,6 @@ void main() {
           reitSocialCharges: 172,
           reitTotalTax: 472,
           reitNetAfterTax: 528,
-          effectiveTaxRate: 0.472,
-          tmi: 0.30,
         );
 
         // Act & Assert
@@ -452,23 +280,12 @@ void main() {
     });
 
     group('constants', () {
-      test('social charges rate should be 18.6%', () {
+      test('social charges rate should be 17.2%', () {
         // Arrange
-        const expectedRate = 0.186;
+        const expectedRate = 0.172;
 
         // Act
         const rate = ReitTaxCalculator.socialChargesRate;
-
-        // Assert
-        expect(rate, expectedRate);
-      });
-
-      test('freelance abatement rate should be 34%', () {
-        // Arrange
-        const expectedRate = 0.34;
-
-        // Act
-        const rate = ReitTaxCalculator.freelanceAbatementRate;
 
         // Assert
         expect(rate, expectedRate);

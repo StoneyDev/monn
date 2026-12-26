@@ -120,7 +120,8 @@ class SavingsBookScreen extends ConsumerWidget {
                                       .notifier,
                                 )
                                 .submit();
-                            if (!context.mounted || !success) return;
+                            if (!context.mounted) return;
+                            if (!success) return context.showSaveError();
 
                             ref.invalidate(
                               savingsBookInterestFormControllerProvider,

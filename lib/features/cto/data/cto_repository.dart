@@ -126,7 +126,7 @@ Future<void> refreshCtoPrices(Ref ref) async {
 Stream<PayoutReportData> watchPayoutReportCto(Ref ref) async* {
   final repository = ref.watch(ctoRepositoryProvider);
   final startAmount = await ref.watch(
-    getSavingsProvider(
+    watchSavingProvider(
       type: .cto,
     ).selectAsync((savings) => savings?.startAmount ?? 0),
   );

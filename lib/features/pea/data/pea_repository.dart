@@ -38,7 +38,7 @@ Future<PeaEntry?> getPea(Ref ref) {
 Future<PayoutReportData> getPayoutReportPea(Ref ref) async {
   final data = await Future.wait([
     ref.watch(
-      getSavingsProvider(
+      watchSavingProvider(
         type: SavingsType.pea,
       ).selectAsync((data) => data?.startAmount ?? 0.0),
     ),

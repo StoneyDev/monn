@@ -44,53 +44,40 @@ class CrowdfundingFormController extends _$CrowdfundingFormController {
   Future<bool> submit() async {
     final repository = ref.read(crowdfundingRepositoryProvider);
 
-    final platformName = state.platformName;
-    final receivedAt = state.receivedAt;
-    final brutProfit = double.parse(state.brutProfit);
+    final result = await AsyncValue.guard(() {
+      final brutProfit = double.parse(state.brutProfit);
+      final isLoss = brutProfit.isNegative;
+      final taxPercentage = isLoss || state.taxPercentage == null
+          ? null
+          : double.parse(state.taxPercentage!);
+      final taxProfit = taxPercentage == null
+          ? null
+          : _round(brutProfit * taxPercentage / 100);
 
-    late CrowdfundingEntriesCompanion companion;
-
-    if (brutProfit.isNegative) {
-      companion = CrowdfundingEntriesCompanion(
-        id: state.id != null ? Value(state.id!) : const Value.absent(),
-        platformName: Value(platformName),
-        receivedAt: Value(receivedAt),
-        brutProfit: Value(brutProfit),
+      return repository.editCrowdfunding(
+        CrowdfundingEntriesCompanion(
+          id: .absentIfNull(state.id),
+          platformName: Value(state.platformName),
+          receivedAt: Value(state.receivedAt),
+          brutProfit: Value(brutProfit),
+          // Explicit nulls clear the values of a gain edited into a loss.
+          taxPercentage: Value(taxPercentage),
+          taxProfit: Value(taxProfit),
+          netProfit: Value(
+            isLoss
+                ? null
+                : taxProfit == null
+                ? brutProfit
+                : _round(brutProfit - taxProfit),
+          ),
+        ),
       );
-    } else if (state.taxPercentage == null) {
-      companion = CrowdfundingEntriesCompanion(
-        id: state.id != null ? Value(state.id!) : const Value.absent(),
-        platformName: Value(platformName),
-        receivedAt: Value(receivedAt),
-        brutProfit: Value(brutProfit),
-        netProfit: Value(brutProfit),
-      );
-    } else {
-      final taxPercentage = double.parse(state.taxPercentage!);
-      final taxProfit = double.parse(
-        (brutProfit * (taxPercentage / 100)).toStringAsFixed(2),
-      );
-      final netProfit = double.parse(
-        (brutProfit - taxProfit).toStringAsFixed(2),
-      );
-
-      companion = CrowdfundingEntriesCompanion(
-        id: state.id != null ? Value(state.id!) : const Value.absent(),
-        platformName: Value(platformName),
-        receivedAt: Value(receivedAt),
-        taxPercentage: Value(taxPercentage),
-        taxProfit: Value(taxProfit),
-        brutProfit: Value(brutProfit),
-        netProfit: Value(netProfit),
-      );
-    }
-
-    final result = await AsyncValue.guard(
-      () => repository.editCrowdfunding(companion),
-    );
+    });
 
     if (!ref.mounted) return false;
 
     return !result.hasError;
   }
+
+  double _round(double value) => double.parse(value.toStringAsFixed(2));
 }

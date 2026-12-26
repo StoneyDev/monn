@@ -1,11 +1,11 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter/services.dart';
 import 'package:monn/generated/locale_keys.g.dart';
 import 'package:monn/utils/app_colors.dart';
 import 'package:monn/utils/global_theme_data.dart';
 
-class MonnFieldNumber<T> extends ConsumerWidget {
+class MonnFieldNumber<T> extends StatelessWidget {
   const MonnFieldNumber({
     required this.label,
     this.initialValue,
@@ -27,7 +27,7 @@ class MonnFieldNumber<T> extends ConsumerWidget {
   final TextInputAction? textInputAction;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
@@ -46,9 +46,7 @@ class MonnFieldNumber<T> extends ConsumerWidget {
         TextFormField(
           initialValue: initialValue,
           autofocus: autofocus,
-          autovalidateMode: required
-              ? AutovalidateMode.onUserInteraction
-              : null,
+          autovalidateMode: AutovalidateMode.onUserInteraction,
           textInputAction: textInputAction,
           decoration: GlobalThemeData.inputDecoration(context).copyWith(
             suffix: suffix != null
@@ -64,23 +62,32 @@ class MonnFieldNumber<T> extends ConsumerWidget {
             signed: true,
             decimal: T == double,
           ),
-          validator: required
-              ? (value) {
-                  final amount = double.tryParse(value ?? '');
+          // French keyboards type a comma as the decimal separator.
+          inputFormatters: [
+            TextInputFormatter.withFunction(
+              (_, value) =>
+                  value.copyWith(text: value.text.replaceAll(',', '.')),
+            ),
+          ],
+          validator: (value) {
+            if (value == null || value.isEmpty) {
+              return required ? context.tr(LocaleKeys.input_error_empty) : null;
+            }
 
-                  if (value == null || value.isEmpty) {
-                    return context.tr(LocaleKeys.input_error_empty);
-                  } else if (amount == null) {
-                    return context.tr(LocaleKeys.input_error_wrong_data);
-                  } else if (amount <= 0 && !amount.isNegative) {
-                    return context.tr(LocaleKeys.input_error_superior);
-                  } else if (amount > 100 && suffix == '%') {
-                    return context.tr(LocaleKeys.input_error_wrong_percentage);
-                  }
+            final amount = T == int
+                ? int.tryParse(value)
+                : double.tryParse(value);
 
-                  return null;
-                }
-              : null,
+            if (amount == null) {
+              return context.tr(LocaleKeys.input_error_wrong_data);
+            } else if (amount == 0 && required) {
+              return context.tr(LocaleKeys.input_error_superior);
+            } else if (amount > 100 && suffix == '%') {
+              return context.tr(LocaleKeys.input_error_wrong_percentage);
+            }
+
+            return null;
+          },
           onChanged: onChanged,
           style: Theme.of(
             context,

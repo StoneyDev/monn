@@ -35,24 +35,6 @@ class BudgetFormController extends _$BudgetFormController {
         .read(expensesRepositoryProvider)
         .getOrCreateBudget();
 
-    if (!ref.mounted) {
-      return (
-        freelanceIncome: 0.0,
-        rent: 0.0,
-        electricity: 0.0,
-        gas: 0.0,
-        water: 0.0,
-        internet: 0.0,
-        homeInsurance: 0.0,
-        publicTransport: 0.0,
-        groceries: 0.0,
-        restaurants: 0.0,
-        healthInsurance: 0.0,
-        phone: 0.0,
-        ai: 0.0,
-      );
-    }
-
     return (
       freelanceIncome: budget.freelanceIncome,
       rent: budget.rent,

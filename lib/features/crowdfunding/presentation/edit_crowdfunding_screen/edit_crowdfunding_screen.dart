@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:iconoir_flutter/iconoir_flutter.dart' as iconoir;
 import 'package:monn/features/crowdfunding/presentation/edit_crowdfunding_screen/controllers/crowdfunding_form_controller.dart';
 import 'package:monn/generated/locale_keys.g.dart';
+import 'package:monn/shared/extensions/context_ui.dart';
 import 'package:monn/shared/local/database.dart';
 import 'package:monn/shared/widgets/fields/monn_field_date.dart';
 import 'package:monn/shared/widgets/fields/monn_field_number.dart';
@@ -173,7 +174,8 @@ class _EditCrowdfundingScreenState
                   .read(crowdfundingFormControllerProvider.notifier)
                   .submit();
 
-              if (!context.mounted || !success) return;
+              if (!context.mounted) return;
+              if (!success) return context.showSaveError();
 
               ref.invalidate(crowdfundingFormControllerProvider);
               Navigator.pop(context);

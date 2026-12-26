@@ -34,7 +34,7 @@ final class BudgetFormControllerProvider
 }
 
 String _$budgetFormControllerHash() =>
-    r'09daf854d09af071a0648d4f8f422fe8292b00b0';
+    r'3c19979ee4356cc097b29a748e88bab65a2dbe0a';
 
 abstract class _$BudgetFormController extends $AsyncNotifier<BudgetForm> {
   FutureOr<BudgetForm> build();
