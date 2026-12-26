@@ -1,12 +1,11 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:monn/generated/locale_keys.g.dart';
 import 'package:monn/shared/extensions/date_ui.dart';
 import 'package:monn/utils/app_colors.dart';
 import 'package:monn/utils/global_theme_data.dart';
 
-class MonnFieldDate extends ConsumerStatefulWidget {
+class MonnFieldDate extends StatefulWidget {
   const MonnFieldDate({
     required this.label,
     required this.onChanged,
@@ -21,25 +20,11 @@ class MonnFieldDate extends ConsumerStatefulWidget {
   final void Function(DateTime) onChanged;
 
   @override
-  ConsumerState<MonnFieldDate> createState() => _MoonFieldDateState();
+  State<MonnFieldDate> createState() => _MonnFieldDateState();
 }
 
-class _MoonFieldDateState extends ConsumerState<MonnFieldDate> {
-  late final TextEditingController _controller;
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    _controller = TextEditingController(
-      text: widget.initialValue?.slashFormat(context.locale.toString()),
-    );
-  }
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
+class _MonnFieldDateState extends State<MonnFieldDate> {
+  late DateTime? _date = widget.initialValue;
 
   @override
   Widget build(BuildContext context) {
@@ -60,7 +45,8 @@ class _MoonFieldDateState extends ConsumerState<MonnFieldDate> {
           ),
         ),
         TextFormField(
-          controller: _controller,
+          key: ValueKey((locale, _date)),
+          initialValue: _date?.slashFormat(locale),
           autovalidateMode: widget.required
               ? AutovalidateMode.onUserInteraction
               : null,
@@ -68,20 +54,17 @@ class _MoonFieldDateState extends ConsumerState<MonnFieldDate> {
           decoration: GlobalThemeData.inputDecoration(context),
           onTap: () async {
             final now = DateTime.now();
-            final result = await showDatePicker(
+            final date = await showDatePicker(
               context: context,
               firstDate: DateTime(1970),
-              initialDate: _controller.text.isEmpty
-                  ? now
-                  : DateFormat.yMd(locale).parse(_controller.text),
+              initialDate: _date ?? now,
               locale: context.locale,
               lastDate: DateTime(now.year + 2),
             );
+            if (!mounted || date == null) return;
 
-            if (result != null) {
-              _controller.text = result.slashFormat(locale);
-              widget.onChanged(result);
-            }
+            setState(() => _date = date);
+            widget.onChanged(date);
           },
           validator: widget.required
               ? (value) {

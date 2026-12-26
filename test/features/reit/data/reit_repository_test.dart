@@ -225,8 +225,8 @@ END;
       when(repository.watchReits()).thenAnswer((_) => Stream.value(reits));
 
       when(
-        savingRepository.getSavings(any),
-      ).thenAnswer((_) => Future.value(savings));
+        savingRepository.watchSaving(any),
+      ).thenAnswer((_) => Stream.value(savings));
 
       // Act
       final listener = MockListener<AsyncValue<PayoutReportData>>();

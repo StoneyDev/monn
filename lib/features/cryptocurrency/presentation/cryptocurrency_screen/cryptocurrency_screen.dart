@@ -1,18 +1,16 @@
 // ignore_for_file: lines_longer_than_80_chars
 
-import 'package:drift/drift.dart' show Value;
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_riverpod/legacy.dart';
-import 'package:monn/features/amount/presentation/amount_screen.dart';
 import 'package:monn/features/cryptocurrency/data/coin_market_cap_repository.dart';
+import 'package:monn/features/cryptocurrency/data/cryptocurrency_repository.dart';
 import 'package:monn/features/cryptocurrency/domain/cryptocurrency.dart';
 import 'package:monn/features/cryptocurrency/presentation/crypto_page_screen/crypto_page_screen.dart';
 import 'package:monn/features/cryptocurrency/presentation/cryptocurrency_screen/controllers/crypto_chart_provider.dart';
 import 'package:monn/features/cryptocurrency/presentation/cryptocurrency_ui.dart';
 import 'package:monn/features/portfolio/data/savings_repository.dart';
-import 'package:monn/features/portfolio/presentation/controllers/edit_savings_controller.dart';
+import 'package:monn/features/portfolio/presentation/start_amount_screen.dart';
 import 'package:monn/generated/locale_keys.g.dart';
 import 'package:monn/shared/domain/savings.dart';
 import 'package:monn/shared/extensions/context_ui.dart';
@@ -30,8 +28,6 @@ import 'package:monn/shared/widgets/monn_tile.dart';
 import 'package:monn/utils/app_colors.dart';
 import 'package:monn/utils/formula.dart';
 
-final _startAmountProvider = StateProvider<String>((_) => '');
-
 class CryptocurrencyScreen extends ConsumerWidget {
   const CryptocurrencyScreen({super.key});
 
@@ -40,9 +36,14 @@ class CryptocurrencyScreen extends ConsumerWidget {
     final locale = context.locale.toString();
     final chart = ref.watch(watchCryptoChartProvider);
     final cryptoData = ref.watch(
-      getSavingsProvider(
+      watchSavingProvider(
         type: SavingsType.cryptocurrency,
       ).select((value) => value.value),
+    );
+    final finalAmount = ref.watch(
+      watchPayoutReportCryptoProvider.select(
+        (report) => report.value?.finalAmount ?? 0,
+      ),
     );
     final cryptocurrencies = ref.watch(getCryptoPriceMarketProvider);
 
@@ -64,41 +65,14 @@ class CryptocurrencyScreen extends ConsumerWidget {
                     onTap: () => ScaffoldMessenger.of(context).showSnackBar(
                       MonnSnackBar.info(
                         message:
-                            '${context.tr(LocaleKeys.common_total_amount_invested)}: ${cryptoData?.startAmount?.simpleCurrency(locale)}',
+                            '${context.tr(LocaleKeys.common_total_amount_invested)}: ${(cryptoData?.startAmount ?? 0).simpleCurrency(locale)}',
                       ),
                     ),
                     onLongPress: () => context.push<void>(
                       fullscreenDialog: true,
-                      AmountScreen(
+                      StartAmountScreen(
+                        type: .cryptocurrency,
                         initialValue: cryptoData?.startAmount ?? 0,
-                        onSubmit: () async {
-                          final newValue = ref.read(_startAmountProvider);
-                          final newSaving = SavingsEntriesCompanion(
-                            id: cryptoData != null
-                                ? Value(cryptoData.id)
-                                : const Value.absent(),
-                            type: Value(SavingsType.cryptocurrency.name),
-                            startAmount: Value(double.parse(newValue)),
-                          );
-
-                          final success = await ref
-                              .read(editSavingsControllerProvider.notifier)
-                              .submit(newSaving);
-                          if (!context.mounted || !success) return;
-
-                          ref
-                            ..invalidate(_startAmountProvider)
-                            ..invalidate(
-                              getSavingsProvider(
-                                type: SavingsType.cryptocurrency,
-                              ),
-                            )
-                            ..invalidate(watchCryptoChartProvider);
-                          Navigator.pop(context);
-                        },
-                        onChanged: (newAmount) =>
-                            ref.read(_startAmountProvider.notifier).state =
-                                newAmount,
                       ),
                     ),
                   ),
@@ -129,7 +103,7 @@ class CryptocurrencyScreen extends ConsumerWidget {
                       MonnLine(
                         title: context.tr(LocaleKeys.common_rate_of_return),
                         value: Text(
-                          '${totalReturnRate(initialValue: cryptoData?.startAmount ?? 0, finalValue: chart.value?.totalAmount ?? 0).abs().toStringAsFixed(2)}%',
+                          '${totalReturnRate(initialValue: cryptoData?.startAmount ?? 0, finalValue: finalAmount).toStringAsFixed(2)}%',
                           textAlign: TextAlign.right,
                         ),
                       ),
@@ -139,7 +113,7 @@ class CryptocurrencyScreen extends ConsumerWidget {
                           context.tr(
                             LocaleKeys.common_per_year,
                             args: [
-                              '${annualGrowthRate(initialValue: cryptoData?.startAmount ?? 0, duration: DateTime(2022, 04, 24).numberYears(), finalValue: chart.value?.totalAmount ?? 0).toStringAsFixed(2)}%',
+                              '${annualGrowthRate(initialValue: cryptoData?.startAmount ?? 0, duration: DateTime(2022, 04, 24).numberYears(), finalValue: finalAmount).toStringAsFixed(2)}%',
                             ],
                           ),
                           textAlign: TextAlign.right,

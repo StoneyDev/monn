@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:monn/features/expenses/presentation/edit_budget_screen/controllers/budget_form_controller.dart';
 import 'package:monn/generated/locale_keys.g.dart';
+import 'package:monn/shared/extensions/context_ui.dart';
 import 'package:monn/shared/widgets/fields/monn_field_number.dart';
 import 'package:monn/shared/widgets/monn_app_bar.dart';
 import 'package:monn/shared/widgets/monn_button.dart';
@@ -22,6 +23,7 @@ class _EditBudgetScreenState extends ConsumerState<EditBudgetScreen> {
   @override
   Widget build(BuildContext context) {
     final formState = ref.watch(budgetFormControllerProvider);
+    final notifier = ref.read(budgetFormControllerProvider.notifier);
 
     return Scaffold(
       appBar: MonnAppBar(title: context.tr(LocaleKeys.expenses_edit_budget)),
@@ -30,212 +32,110 @@ class _EditBudgetScreenState extends ConsumerState<EditBudgetScreen> {
           padding: const EdgeInsets.fromLTRB(16, 16, 16, 48),
           child: Form(
             key: formKey,
-            child: Builder(
-              builder: (context) {
-                final notifier = ref.read(
-                  budgetFormControllerProvider.notifier,
-                );
-                final form = value;
-
-                final sectionStyle = Theme.of(context).textTheme.titleSmall
-                    ?.copyWith(
-                      color: AppColors.lightGray,
-                      fontWeight: FontWeight.w600,
-                      letterSpacing: 1.2,
-                    );
-
-                return Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  spacing: 24,
-                  children: [
-                    // Revenue
-                    Padding(
-                      padding: const EdgeInsets.only(top: 8),
-                      child: Text(
-                        context.tr(LocaleKeys.expenses_revenue).toUpperCase(),
-                        style: sectionStyle,
-                      ),
-                    ),
-                    MonnFieldNumber<double>(
+            child: Column(
+              spacing: 24,
+              children: [
+                _BudgetSection(
+                  title: context.tr(LocaleKeys.expenses_revenue),
+                  fields: [
+                    _BudgetField(
                       label: context.tr(LocaleKeys.expenses_freelance),
-                      initialValue: form.freelanceIncome == 0
-                          ? null
-                          : form.freelanceIncome.toString(),
-                      suffix: '€',
-                      required: true,
-                      onChanged: (v) => notifier.set(
-                        freelanceIncome: double.tryParse(v) ?? 0,
-                      ),
-                    ),
-
-                    // Housing
-                    Padding(
-                      padding: const EdgeInsets.only(top: 8),
-                      child: Text(
-                        context.tr(LocaleKeys.expenses_housing).toUpperCase(),
-                        style: sectionStyle,
-                      ),
-                    ),
-                    MonnFieldNumber<double>(
-                      label: context.tr(LocaleKeys.expenses_rent),
-                      initialValue: form.rent == 0
-                          ? null
-                          : form.rent.toString(),
-                      suffix: '€',
-                      required: true,
-                      onChanged: (v) =>
-                          notifier.set(rent: double.tryParse(v) ?? 0),
-                    ),
-                    MonnFieldNumber<double>(
-                      label: context.tr(LocaleKeys.expenses_electricity),
-                      initialValue: form.electricity == 0
-                          ? null
-                          : form.electricity.toString(),
-                      suffix: '€',
-                      required: true,
-                      onChanged: (v) =>
-                          notifier.set(electricity: double.tryParse(v) ?? 0),
-                    ),
-                    MonnFieldNumber<double>(
-                      label: context.tr(LocaleKeys.expenses_gas),
-                      initialValue: form.gas == 0 ? null : form.gas.toString(),
-                      suffix: '€',
-                      required: true,
-                      onChanged: (v) =>
-                          notifier.set(gas: double.tryParse(v) ?? 0),
-                    ),
-                    MonnFieldNumber<double>(
-                      label: context.tr(LocaleKeys.expenses_water),
-                      initialValue: form.water == 0
-                          ? null
-                          : form.water.toString(),
-                      suffix: '€',
-                      required: true,
-                      onChanged: (v) =>
-                          notifier.set(water: double.tryParse(v) ?? 0),
-                    ),
-                    MonnFieldNumber<double>(
-                      label: context.tr(LocaleKeys.expenses_internet),
-                      initialValue: form.internet == 0
-                          ? null
-                          : form.internet.toString(),
-                      suffix: '€',
-                      required: true,
-                      onChanged: (v) =>
-                          notifier.set(internet: double.tryParse(v) ?? 0),
-                    ),
-                    MonnFieldNumber<double>(
-                      label: context.tr(LocaleKeys.expenses_home_insurance),
-                      initialValue: form.homeInsurance == 0
-                          ? null
-                          : form.homeInsurance.toString(),
-                      suffix: '€',
-                      required: true,
-                      onChanged: (v) =>
-                          notifier.set(homeInsurance: double.tryParse(v) ?? 0),
-                    ),
-
-                    // Transport
-                    Padding(
-                      padding: const EdgeInsets.only(top: 8),
-                      child: Text(
-                        context.tr(LocaleKeys.expenses_transport).toUpperCase(),
-                        style: sectionStyle,
-                      ),
-                    ),
-                    MonnFieldNumber<double>(
-                      label: context.tr(LocaleKeys.expenses_public_transport),
-                      initialValue: form.publicTransport == 0
-                          ? null
-                          : form.publicTransport.toString(),
-                      suffix: '€',
-                      required: true,
-                      onChanged: (v) => notifier.set(
-                        publicTransport: double.tryParse(v) ?? 0,
-                      ),
-                    ),
-
-                    // Food
-                    Padding(
-                      padding: const EdgeInsets.only(top: 8),
-                      child: Text(
-                        context.tr(LocaleKeys.expenses_food).toUpperCase(),
-                        style: sectionStyle,
-                      ),
-                    ),
-                    MonnFieldNumber<double>(
-                      label: context.tr(LocaleKeys.expenses_groceries),
-                      initialValue: form.groceries == 0
-                          ? null
-                          : form.groceries.toString(),
-                      suffix: '€',
-                      required: true,
-                      onChanged: (v) =>
-                          notifier.set(groceries: double.tryParse(v) ?? 0),
-                    ),
-                    MonnFieldNumber<double>(
-                      label: context.tr(LocaleKeys.expenses_restaurants),
-                      initialValue: form.restaurants == 0
-                          ? null
-                          : form.restaurants.toString(),
-                      suffix: '€',
-                      required: true,
-                      onChanged: (v) =>
-                          notifier.set(restaurants: double.tryParse(v) ?? 0),
-                    ),
-
-                    // Health
-                    Padding(
-                      padding: const EdgeInsets.only(top: 8),
-                      child: Text(
-                        context.tr(LocaleKeys.expenses_health).toUpperCase(),
-                        style: sectionStyle,
-                      ),
-                    ),
-                    MonnFieldNumber<double>(
-                      label: context.tr(LocaleKeys.expenses_health_insurance),
-                      initialValue: form.healthInsurance == 0
-                          ? null
-                          : form.healthInsurance.toString(),
-                      suffix: '€',
-                      required: true,
-                      onChanged: (v) => notifier.set(
-                        healthInsurance: double.tryParse(v) ?? 0,
-                      ),
-                    ),
-
-                    // Subscriptions
-                    Padding(
-                      padding: const EdgeInsets.only(top: 8),
-                      child: Text(
-                        context
-                            .tr(LocaleKeys.expenses_subscriptions)
-                            .toUpperCase(),
-                        style: sectionStyle,
-                      ),
-                    ),
-                    MonnFieldNumber<double>(
-                      label: context.tr(LocaleKeys.expenses_phone),
-                      initialValue: form.phone == 0
-                          ? null
-                          : form.phone.toString(),
-                      suffix: '€',
-                      required: true,
-                      onChanged: (v) =>
-                          notifier.set(phone: double.tryParse(v) ?? 0),
-                    ),
-                    MonnFieldNumber<double>(
-                      label: context.tr(LocaleKeys.expenses_ai),
-                      initialValue: form.ai == 0 ? null : form.ai.toString(),
-                      suffix: '€',
-                      required: true,
-                      textInputAction: TextInputAction.done,
-                      onChanged: (v) =>
-                          notifier.set(ai: double.tryParse(v) ?? 0),
+                      value: value.freelanceIncome,
+                      onChanged: (amount) =>
+                          notifier.set(freelanceIncome: amount),
                     ),
                   ],
-                );
-              },
+                ),
+                _BudgetSection(
+                  title: context.tr(LocaleKeys.expenses_housing),
+                  fields: [
+                    _BudgetField(
+                      label: context.tr(LocaleKeys.expenses_rent),
+                      value: value.rent,
+                      onChanged: (amount) => notifier.set(rent: amount),
+                    ),
+                    _BudgetField(
+                      label: context.tr(LocaleKeys.expenses_electricity),
+                      value: value.electricity,
+                      onChanged: (amount) => notifier.set(electricity: amount),
+                    ),
+                    _BudgetField(
+                      label: context.tr(LocaleKeys.expenses_gas),
+                      value: value.gas,
+                      onChanged: (amount) => notifier.set(gas: amount),
+                    ),
+                    _BudgetField(
+                      label: context.tr(LocaleKeys.expenses_water),
+                      value: value.water,
+                      onChanged: (amount) => notifier.set(water: amount),
+                    ),
+                    _BudgetField(
+                      label: context.tr(LocaleKeys.expenses_internet),
+                      value: value.internet,
+                      onChanged: (amount) => notifier.set(internet: amount),
+                    ),
+                    _BudgetField(
+                      label: context.tr(LocaleKeys.expenses_home_insurance),
+                      value: value.homeInsurance,
+                      onChanged: (amount) =>
+                          notifier.set(homeInsurance: amount),
+                    ),
+                  ],
+                ),
+                _BudgetSection(
+                  title: context.tr(LocaleKeys.expenses_transport),
+                  fields: [
+                    _BudgetField(
+                      label: context.tr(LocaleKeys.expenses_public_transport),
+                      value: value.publicTransport,
+                      onChanged: (amount) =>
+                          notifier.set(publicTransport: amount),
+                    ),
+                  ],
+                ),
+                _BudgetSection(
+                  title: context.tr(LocaleKeys.expenses_food),
+                  fields: [
+                    _BudgetField(
+                      label: context.tr(LocaleKeys.expenses_groceries),
+                      value: value.groceries,
+                      onChanged: (amount) => notifier.set(groceries: amount),
+                    ),
+                    _BudgetField(
+                      label: context.tr(LocaleKeys.expenses_restaurants),
+                      value: value.restaurants,
+                      onChanged: (amount) => notifier.set(restaurants: amount),
+                    ),
+                  ],
+                ),
+                _BudgetSection(
+                  title: context.tr(LocaleKeys.expenses_health),
+                  fields: [
+                    _BudgetField(
+                      label: context.tr(LocaleKeys.expenses_health_insurance),
+                      value: value.healthInsurance,
+                      onChanged: (amount) =>
+                          notifier.set(healthInsurance: amount),
+                    ),
+                  ],
+                ),
+                _BudgetSection(
+                  title: context.tr(LocaleKeys.expenses_subscriptions),
+                  fields: [
+                    _BudgetField(
+                      label: context.tr(LocaleKeys.expenses_phone),
+                      value: value.phone,
+                      onChanged: (amount) => notifier.set(phone: amount),
+                    ),
+                    _BudgetField(
+                      label: context.tr(LocaleKeys.expenses_ai),
+                      value: value.ai,
+                      textInputAction: .done,
+                      onChanged: (amount) => notifier.set(ai: amount),
+                    ),
+                  ],
+                ),
+              ],
             ),
           ),
         ),
@@ -265,9 +165,60 @@ class _EditBudgetScreenState extends ConsumerState<EditBudgetScreen> {
         .read(budgetFormControllerProvider.notifier)
         .submit();
 
-    if (!mounted || !success) return;
+    if (!mounted) return;
+    if (!success) return context.showSaveError();
 
     ref.invalidate(budgetFormControllerProvider);
     Navigator.pop(context);
   }
+}
+
+class _BudgetSection extends StatelessWidget {
+  const _BudgetSection({required this.title, required this.fields});
+
+  final String title;
+  final List<_BudgetField> fields;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const .only(top: 8),
+    child: Column(
+      crossAxisAlignment: .stretch,
+      spacing: 24,
+      children: [
+        Text(
+          title.toUpperCase(),
+          style: Theme.of(context).textTheme.titleSmall?.copyWith(
+            color: AppColors.lightGray,
+            fontWeight: .w600,
+            letterSpacing: 1.2,
+          ),
+        ),
+        ...fields,
+      ],
+    ),
+  );
+}
+
+class _BudgetField extends StatelessWidget {
+  const _BudgetField({
+    required this.label,
+    required this.value,
+    required this.onChanged,
+    this.textInputAction,
+  });
+
+  final String label;
+  final double value;
+  final ValueChanged<double> onChanged;
+  final TextInputAction? textInputAction;
+
+  @override
+  Widget build(BuildContext context) => MonnFieldNumber<double>(
+    label: label,
+    initialValue: value == 0 ? null : '$value',
+    suffix: '€',
+    textInputAction: textInputAction,
+    onChanged: (amount) => onChanged(double.tryParse(amount) ?? 0),
+  );
 }

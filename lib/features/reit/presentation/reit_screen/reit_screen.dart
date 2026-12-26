@@ -27,7 +27,9 @@ class ReitScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final locale = context.locale.toString();
     final savingsReit = ref.watch(
-      getSavingsProvider(type: SavingsType.reit).select((value) => value.value),
+      watchSavingProvider(
+        type: SavingsType.reit,
+      ).select((value) => value.value),
     );
     final reits = ref.watch(watchReitsProvider);
     final finalAmount = ref.watch(
@@ -239,15 +241,8 @@ class ReitScreen extends ConsumerWidget {
                         MonnBottomSheet.warningDialog(
                           context: dialog,
                           title: item.reit.name,
-                          onConfirm: () async {
-                            await ref.read(
-                              deleteReitProvider(item.reit.id).future,
-                            );
-                            if (!context.mounted) return;
-                            ref
-                              ..invalidate(getSavingsProvider(type: .reit))
-                              ..invalidate(watchPayoutReportReitProvider);
-                          },
+                          onConfirm: () =>
+                              ref.read(deleteReitProvider(item.reit.id).future),
                         ),
                       ],
                     ),

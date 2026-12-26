@@ -38,35 +38,30 @@ void main() {
   });
 
   group('editCryptocurrency', () {
-    test('attaches transactions to the updated crypto row', () async {
+    test('should update only the row of the given type', () async {
       // Arrange
       final db = AppDatabase(NativeDatabase.memory());
       addTearDown(db.close);
       final repository = CryptocurrencyRepository(db, SavingsRepository(db));
-      final transactionDate = DateTime(2026, 1, 2);
       final (:bitcoinId, :ethereumId) = await _insertCryptoFixtures(db);
 
       // Act
       await repository.editCryptocurrency(
-        crypto: CryptocurrencyEntriesCompanion(
+        CryptocurrencyEntriesCompanion(
           type: Value(CryptoType.bitcoin.name),
           totalCrypto: const Value(1.5),
           priceMarket: const Value(100),
         ),
-        transactionAmount: 0.5,
-        transactionDate: transactionDate,
       );
 
       // Assert
       final bitcoin = await repository.getCryptocurrency(CryptoType.bitcoin);
       final ethereum = await repository.getCryptocurrency(CryptoType.ethereum);
 
+      expect(bitcoin.crypto.id, bitcoinId);
+      expect(bitcoin.crypto.totalCrypto, 1.5);
       expect(ethereum.crypto.id, ethereumId);
-      expect(bitcoin.transactions, hasLength(1));
-      expect(bitcoin.transactions.single.cryptocurrencyId, bitcoinId);
-      expect(bitcoin.transactions.single.amount, 0.5);
-      expect(bitcoin.transactions.single.date, transactionDate);
-      expect(ethereum.transactions, isEmpty);
+      expect(ethereum.crypto.totalCrypto, isNot(1.5));
     });
   });
 
@@ -122,44 +117,6 @@ END;
         isEmpty,
       );
       expect(await db.select(db.savingsEntries).get(), isEmpty);
-    });
-  });
-
-  group('watchCryptocurrencies', () {
-    test('should return empty list when no data is found', () async {
-      // Arrange
-      const cryptocurrencies = <CryptocurrencyEntry>[];
-
-      final repository = MockCryptocurrencyRepository();
-      final container = createContainer(
-        overrides: [
-          cryptocurrencyRepositoryProvider.overrideWithValue(repository),
-        ],
-      );
-
-      when(
-        repository.watchCryptocurrencies(),
-      ).thenAnswer((_) => Stream.value(cryptocurrencies));
-
-      // Act
-      final listener = MockListener<AsyncValue<List<CryptocurrencyEntry>>>();
-      container.listen(
-        watchCryptocurrenciesProvider,
-        listener.call,
-        fireImmediately: true,
-      );
-
-      final results = await container.read(
-        watchCryptocurrenciesProvider.future,
-      );
-
-      // Assert
-      verifyInOrder([
-        listener(null, const AsyncLoading()),
-        listener(const AsyncLoading(), AsyncData(results)),
-      ]);
-      verifyNoMoreInteractions(listener);
-      expect(results, isEmpty);
     });
   });
 
@@ -259,9 +216,9 @@ END;
   });
 
   group('watchPayoutReportCrypto', () {
-    test('should return the total amount invested', () async {
+    test('should convert the total amount to euros', () async {
       // Arrange
-      const finalAmount = 193742.07;
+      const finalAmount = 181067.35; // 193742.07 USD / 1.07
       final cryptocurrencies = [
         const CryptocurrencyEntry(
           id: 1,

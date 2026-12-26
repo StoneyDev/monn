@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:iconoir_flutter/iconoir_flutter.dart' as iconoir;
 import 'package:monn/features/expenses/data/expenses_repository.dart';
 import 'package:monn/features/expenses/domain/budget_extension.dart';
+import 'package:monn/features/expenses/presentation/edit_budget_screen/controllers/budget_form_controller.dart';
 import 'package:monn/features/expenses/presentation/edit_budget_screen/edit_budget_screen.dart';
 import 'package:monn/features/expenses/presentation/expenses_screen/widgets/expense_category_list.dart';
 import 'package:monn/features/expenses/presentation/expenses_screen/widgets/sankey_diagram.dart';
@@ -60,7 +61,10 @@ class _ExpensesScreenState extends ConsumerState<ExpensesScreen> {
             icon: iconoir.EditPencil(
               color: Theme.of(context).colorScheme.primary,
             ),
-            onPressed: () => context.push<void>(const EditBudgetScreen()),
+            onPressed: () async {
+              ref.invalidate(budgetFormControllerProvider);
+              await context.push<void>(const EditBudgetScreen());
+            },
           ),
         ],
       ),

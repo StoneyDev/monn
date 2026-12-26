@@ -55,7 +55,7 @@ final class CoinMarketCapRepositoryProvider
 }
 
 String _$coinMarketCapRepositoryHash() =>
-    r'29fd3483b68c550210e7285f7ad54f6f1feaa73c';
+    r'131f73eaddb1b9676cff74da2aeb24486eee542b';
 
 @ProviderFor(getCryptoPriceMarket)
 final getCryptoPriceMarketProvider = GetCryptoPriceMarketProvider._();
@@ -97,4 +97,4 @@ final class GetCryptoPriceMarketProvider
 }
 
 String _$getCryptoPriceMarketHash() =>
-    r'6f954bd204f18b88756da279f7eac00843ad9029';
+    r'59918e2eea5ce21c922d3d613e86335965fdb39c';

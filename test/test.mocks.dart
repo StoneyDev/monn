@@ -103,13 +103,13 @@ class MockSavingsRepository extends _i1.Mock implements _i6.SavingsRepository {
           as _i5.Stream<List<_i3.SavingsEntry>>);
 
   @override
-  _i5.Future<_i3.SavingsEntry?> getSavings(_i7.SavingsType? type) =>
+  _i5.Stream<_i3.SavingsEntry?> watchSaving(_i7.SavingsType? type) =>
       (super.noSuchMethod(
-            Invocation.method(#getSavings, [type]),
-            returnValue: _i5.Future<_i3.SavingsEntry?>.value(),
-            returnValueForMissingStub: _i5.Future<_i3.SavingsEntry?>.value(),
+            Invocation.method(#watchSaving, [type]),
+            returnValue: _i5.Stream<_i3.SavingsEntry?>.empty(),
+            returnValueForMissingStub: _i5.Stream<_i3.SavingsEntry?>.empty(),
           )
-          as _i5.Future<_i3.SavingsEntry?>);
+          as _i5.Stream<_i3.SavingsEntry?>);
 
   @override
   _i5.Future<void> editSaving(_i3.SavingsEntriesCompanion? newSaving) =>
@@ -183,39 +183,11 @@ class MockCryptocurrencyRepository extends _i1.Mock
           as _i5.Future<_i2.CryptocurrencyWithTransactions>);
 
   @override
-  _i5.Future<_i3.CryptocurrencyEntry> getOrCreateCryptocurrency(
-    _i9.CryptoType? type,
+  _i5.Future<void> editCryptocurrency(
+    _i3.CryptocurrencyEntriesCompanion? crypto,
   ) =>
       (super.noSuchMethod(
-            Invocation.method(#getOrCreateCryptocurrency, [type]),
-            returnValue: _i5.Future<_i3.CryptocurrencyEntry>.value(
-              _FakeCryptocurrencyEntry_1(
-                this,
-                Invocation.method(#getOrCreateCryptocurrency, [type]),
-              ),
-            ),
-            returnValueForMissingStub:
-                _i5.Future<_i3.CryptocurrencyEntry>.value(
-                  _FakeCryptocurrencyEntry_1(
-                    this,
-                    Invocation.method(#getOrCreateCryptocurrency, [type]),
-                  ),
-                ),
-          )
-          as _i5.Future<_i3.CryptocurrencyEntry>);
-
-  @override
-  _i5.Future<void> editCryptocurrency({
-    required _i3.CryptocurrencyEntriesCompanion? crypto,
-    double? transactionAmount,
-    DateTime? transactionDate,
-  }) =>
-      (super.noSuchMethod(
-            Invocation.method(#editCryptocurrency, [], {
-              #crypto: crypto,
-              #transactionAmount: transactionAmount,
-              #transactionDate: transactionDate,
-            }),
+            Invocation.method(#editCryptocurrency, [crypto]),
             returnValue: _i5.Future<void>.value(),
             returnValueForMissingStub: _i5.Future<void>.value(),
           )
@@ -239,6 +211,28 @@ class MockCryptocurrencyRepository extends _i1.Mock
             returnValueForMissingStub: _i5.Future<void>.value(),
           )
           as _i5.Future<void>);
+
+  @override
+  _i5.Future<_i3.CryptocurrencyEntry> getOrCreateCryptocurrency(
+    _i9.CryptoType? type,
+  ) =>
+      (super.noSuchMethod(
+            Invocation.method(#getOrCreateCryptocurrency, [type]),
+            returnValue: _i5.Future<_i3.CryptocurrencyEntry>.value(
+              _FakeCryptocurrencyEntry_1(
+                this,
+                Invocation.method(#getOrCreateCryptocurrency, [type]),
+              ),
+            ),
+            returnValueForMissingStub:
+                _i5.Future<_i3.CryptocurrencyEntry>.value(
+                  _FakeCryptocurrencyEntry_1(
+                    this,
+                    Invocation.method(#getOrCreateCryptocurrency, [type]),
+                  ),
+                ),
+          )
+          as _i5.Future<_i3.CryptocurrencyEntry>);
 }
 
 /// A class which mocks [ExpensesRepository].

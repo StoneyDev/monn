@@ -122,7 +122,8 @@ class _FreelanceHeader extends ConsumerWidget {
           onSubmit: () async {
             final success = await formNotifier.submit();
 
-            if (!context.mounted || !success) return;
+            if (!context.mounted) return;
+            if (!success) return context.showSaveError();
 
             ref.invalidate(freelanceFormControllerProvider);
             Navigator.pop(context);

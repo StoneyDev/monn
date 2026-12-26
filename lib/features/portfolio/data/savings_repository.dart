@@ -14,11 +14,8 @@ class SavingsRepository {
   Stream<List<SavingsEntry>> watchSavings() =>
       _db.select(_db.savingsEntries).watch();
 
-  Future<SavingsEntry?> getSavings(SavingsType type) {
-    return (_db.select(
-      _db.savingsEntries,
-    )..where((t) => t.type.equals(type.name))).getSingleOrNull();
-  }
+  Stream<SavingsEntry?> watchSaving(SavingsType type) =>
+      _selectSaving(type).watchSingleOrNull();
 
   Future<void> editSaving(SavingsEntriesCompanion newSaving) {
     return _db.into(_db.savingsEntries).insertOnConflictUpdate(newSaving);
@@ -28,7 +25,7 @@ class SavingsRepository {
     SavingsType type,
     double startAmount,
   ) async {
-    final existing = await getSavings(type);
+    final existing = await _selectSaving(type).getSingleOrNull();
     await _writeSavingsStartAmount(type, startAmount, existing);
   }
 
@@ -36,13 +33,17 @@ class SavingsRepository {
     SavingsType type,
     double delta,
   ) async {
-    final existing = await getSavings(type);
+    final existing = await _selectSaving(type).getSingleOrNull();
     await _writeSavingsStartAmount(
       type,
       (existing?.startAmount ?? 0) + delta,
       existing,
     );
   }
+
+  SimpleSelectStatement<$SavingsEntriesTable, SavingsEntry> _selectSaving(
+    SavingsType type,
+  ) => _db.select(_db.savingsEntries)..where((t) => t.type.equals(type.name));
 
   Future<void> _writeSavingsStartAmount(
     SavingsType type,
@@ -71,7 +72,7 @@ Stream<List<SavingsEntry>> watchSavings(Ref ref) {
 }
 
 @riverpod
-Future<SavingsEntry?> getSavings(Ref ref, {required SavingsType type}) {
+Stream<SavingsEntry?> watchSaving(Ref ref, {required SavingsType type}) {
   final repository = ref.watch(savingsRepositoryProvider);
-  return repository.getSavings(type);
+  return repository.watchSaving(type);
 }

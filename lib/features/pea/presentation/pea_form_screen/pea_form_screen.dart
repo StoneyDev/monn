@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:monn/features/pea/data/pea_repository.dart';
 import 'package:monn/features/pea/presentation/pea_form_screen/controllers/pea_form_controller.dart';
 import 'package:monn/generated/locale_keys.g.dart';
+import 'package:monn/shared/extensions/context_ui.dart';
 import 'package:monn/shared/widgets/fields/monn_field_number.dart';
 import 'package:monn/shared/widgets/monn_app_bar.dart';
 import 'package:monn/shared/widgets/monn_button.dart';
@@ -79,7 +80,8 @@ class _PeaFormScreenState extends ConsumerState<PeaFormScreen> {
                     final success = await ref
                         .read(peaFormControllerProvider.notifier)
                         .submit();
-                    if (!context.mounted || !success) return;
+                    if (!context.mounted) return;
+                    if (!success) return context.showSaveError();
 
                     ref
                       ..invalidate(peaFormControllerProvider)

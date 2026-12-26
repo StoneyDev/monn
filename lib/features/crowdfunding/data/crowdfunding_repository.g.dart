@@ -138,4 +138,4 @@ final class WatchPayoutReportCrowdfundingProvider
 }
 
 String _$watchPayoutReportCrowdfundingHash() =>
-    r'88b2cd5083df91f4cefe3b85ab3ebdeab8308e30';
+    r'c09e9fc9fa26fb96d5316f73d62a42d800e0e218';
