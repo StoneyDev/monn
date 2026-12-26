@@ -4,6 +4,7 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:monn/features/cryptocurrency/data/coin_market_cap_repository.dart';
+import 'package:monn/features/cryptocurrency/data/cryptocurrency_repository.dart';
 import 'package:monn/features/cryptocurrency/domain/cryptocurrency.dart';
 import 'package:monn/features/cryptocurrency/presentation/crypto_page_screen/crypto_page_screen.dart';
 import 'package:monn/features/cryptocurrency/presentation/cryptocurrency_screen/controllers/crypto_chart_provider.dart';
@@ -38,6 +39,11 @@ class CryptocurrencyScreen extends ConsumerWidget {
       watchSavingProvider(
         type: SavingsType.cryptocurrency,
       ).select((value) => value.value),
+    );
+    final finalAmount = ref.watch(
+      watchPayoutReportCryptoProvider.select(
+        (report) => report.value?.finalAmount ?? 0,
+      ),
     );
     final cryptocurrencies = ref.watch(getCryptoPriceMarketProvider);
 
@@ -97,7 +103,7 @@ class CryptocurrencyScreen extends ConsumerWidget {
                       MonnLine(
                         title: context.tr(LocaleKeys.common_rate_of_return),
                         value: Text(
-                          '${totalReturnRate(initialValue: cryptoData?.startAmount ?? 0, finalValue: chart.value?.totalAmount ?? 0).toStringAsFixed(2)}%',
+                          '${totalReturnRate(initialValue: cryptoData?.startAmount ?? 0, finalValue: finalAmount).toStringAsFixed(2)}%',
                           textAlign: TextAlign.right,
                         ),
                       ),
@@ -107,7 +113,7 @@ class CryptocurrencyScreen extends ConsumerWidget {
                           context.tr(
                             LocaleKeys.common_per_year,
                             args: [
-                              '${annualGrowthRate(initialValue: cryptoData?.startAmount ?? 0, duration: DateTime(2022, 04, 24).numberYears(), finalValue: chart.value?.totalAmount ?? 0).toStringAsFixed(2)}%',
+                              '${annualGrowthRate(initialValue: cryptoData?.startAmount ?? 0, duration: DateTime(2022, 04, 24).numberYears(), finalValue: finalAmount).toStringAsFixed(2)}%',
                             ],
                           ),
                           textAlign: TextAlign.right,

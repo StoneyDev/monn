@@ -135,13 +135,13 @@ Stream<PayoutReportData> watchPayoutReportCrypto(Ref ref) async* {
   final repository = ref.watch(cryptocurrencyRepositoryProvider);
 
   await for (final results in repository.watchCryptocurrencies()) {
-    final finalAmount = results.fold<double>(
+    final usdAmount = results.fold<double>(
       0,
       (total, crypto) => total + (crypto.totalCrypto * crypto.priceMarket),
     );
 
     yield PayoutReportData(
-      finalAmount: double.parse(finalAmount.toStringAsFixed(2)),
+      finalAmount: double.parse((usdAmount / usdPerEur).toStringAsFixed(2)),
     );
   }
 }

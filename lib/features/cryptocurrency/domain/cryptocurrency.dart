@@ -1,5 +1,8 @@
 import 'package:monn/shared/local/database.dart';
 
+// Median EUR/USD rate of 2026: prices are in dollars, investments in euros.
+const usdPerEur = 1.155;
+
 enum CryptoType {
   bitcoin('Bitcoin', 'BTC'),
   ethereum('Ethereum', 'ETH'),
