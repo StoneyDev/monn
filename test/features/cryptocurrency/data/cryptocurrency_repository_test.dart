@@ -218,7 +218,7 @@ END;
   group('watchPayoutReportCrypto', () {
     test('should convert the total amount to euros', () async {
       // Arrange
-      const finalAmount = 167742.05; // 193742.07 USD / 1.155
+      const finalAmount = 181067.35; // 193742.07 USD / 1.07
       final cryptocurrencies = [
         const CryptocurrencyEntry(
           id: 1,
