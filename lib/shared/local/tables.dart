@@ -101,7 +101,6 @@ class CryptocurrencyEntries extends Table {
   TextColumn get type => text()();
   RealColumn get totalCrypto => real().withDefault(const Constant(0))();
   RealColumn get priceMarket => real().withDefault(const Constant(0))();
-  RealColumn get priceMarketEur => real().nullable()();
   DateTimeColumn get lastUpdate => dateTime().nullable()();
 
   @override

@@ -4405,17 +4405,6 @@ class $CryptocurrencyEntriesTable extends CryptocurrencyEntries
     requiredDuringInsert: false,
     defaultValue: const Constant(0),
   );
-  static const VerificationMeta _priceMarketEurMeta = const VerificationMeta(
-    'priceMarketEur',
-  );
-  @override
-  late final GeneratedColumn<double> priceMarketEur = GeneratedColumn<double>(
-    'price_market_eur',
-    aliasedName,
-    true,
-    type: DriftSqlType.double,
-    requiredDuringInsert: false,
-  );
   static const VerificationMeta _lastUpdateMeta = const VerificationMeta(
     'lastUpdate',
   );
@@ -4433,7 +4422,6 @@ class $CryptocurrencyEntriesTable extends CryptocurrencyEntries
     type,
     totalCrypto,
     priceMarket,
-    priceMarketEur,
     lastUpdate,
   ];
   @override
@@ -4477,15 +4465,6 @@ class $CryptocurrencyEntriesTable extends CryptocurrencyEntries
         ),
       );
     }
-    if (data.containsKey('price_market_eur')) {
-      context.handle(
-        _priceMarketEurMeta,
-        priceMarketEur.isAcceptableOrUnknown(
-          data['price_market_eur']!,
-          _priceMarketEurMeta,
-        ),
-      );
-    }
     if (data.containsKey('last_update')) {
       context.handle(
         _lastUpdateMeta,
@@ -4517,10 +4496,6 @@ class $CryptocurrencyEntriesTable extends CryptocurrencyEntries
         DriftSqlType.double,
         data['${effectivePrefix}price_market'],
       )!,
-      priceMarketEur: attachedDatabase.typeMapping.read(
-        DriftSqlType.double,
-        data['${effectivePrefix}price_market_eur'],
-      ),
       lastUpdate: attachedDatabase.typeMapping.read(
         DriftSqlType.dateTime,
         data['${effectivePrefix}last_update'],
@@ -4540,14 +4515,12 @@ class CryptocurrencyEntry extends DataClass
   final String type;
   final double totalCrypto;
   final double priceMarket;
-  final double? priceMarketEur;
   final DateTime? lastUpdate;
   const CryptocurrencyEntry({
     required this.id,
     required this.type,
     required this.totalCrypto,
     required this.priceMarket,
-    this.priceMarketEur,
     this.lastUpdate,
   });
   @override
@@ -4557,9 +4530,6 @@ class CryptocurrencyEntry extends DataClass
     map['type'] = Variable<String>(type);
     map['total_crypto'] = Variable<double>(totalCrypto);
     map['price_market'] = Variable<double>(priceMarket);
-    if (!nullToAbsent || priceMarketEur != null) {
-      map['price_market_eur'] = Variable<double>(priceMarketEur);
-    }
     if (!nullToAbsent || lastUpdate != null) {
       map['last_update'] = Variable<DateTime>(lastUpdate);
     }
@@ -4572,9 +4542,6 @@ class CryptocurrencyEntry extends DataClass
       type: Value(type),
       totalCrypto: Value(totalCrypto),
       priceMarket: Value(priceMarket),
-      priceMarketEur: priceMarketEur == null && nullToAbsent
-          ? const Value.absent()
-          : Value(priceMarketEur),
       lastUpdate: lastUpdate == null && nullToAbsent
           ? const Value.absent()
           : Value(lastUpdate),
@@ -4591,7 +4558,6 @@ class CryptocurrencyEntry extends DataClass
       type: serializer.fromJson<String>(json['type']),
       totalCrypto: serializer.fromJson<double>(json['totalCrypto']),
       priceMarket: serializer.fromJson<double>(json['priceMarket']),
-      priceMarketEur: serializer.fromJson<double?>(json['priceMarketEur']),
       lastUpdate: serializer.fromJson<DateTime?>(json['lastUpdate']),
     );
   }
@@ -4603,7 +4569,6 @@ class CryptocurrencyEntry extends DataClass
       'type': serializer.toJson<String>(type),
       'totalCrypto': serializer.toJson<double>(totalCrypto),
       'priceMarket': serializer.toJson<double>(priceMarket),
-      'priceMarketEur': serializer.toJson<double?>(priceMarketEur),
       'lastUpdate': serializer.toJson<DateTime?>(lastUpdate),
     };
   }
@@ -4613,16 +4578,12 @@ class CryptocurrencyEntry extends DataClass
     String? type,
     double? totalCrypto,
     double? priceMarket,
-    Value<double?> priceMarketEur = const Value.absent(),
     Value<DateTime?> lastUpdate = const Value.absent(),
   }) => CryptocurrencyEntry(
     id: id ?? this.id,
     type: type ?? this.type,
     totalCrypto: totalCrypto ?? this.totalCrypto,
     priceMarket: priceMarket ?? this.priceMarket,
-    priceMarketEur: priceMarketEur.present
-        ? priceMarketEur.value
-        : this.priceMarketEur,
     lastUpdate: lastUpdate.present ? lastUpdate.value : this.lastUpdate,
   );
   CryptocurrencyEntry copyWithCompanion(CryptocurrencyEntriesCompanion data) {
@@ -4635,9 +4596,6 @@ class CryptocurrencyEntry extends DataClass
       priceMarket: data.priceMarket.present
           ? data.priceMarket.value
           : this.priceMarket,
-      priceMarketEur: data.priceMarketEur.present
-          ? data.priceMarketEur.value
-          : this.priceMarketEur,
       lastUpdate: data.lastUpdate.present
           ? data.lastUpdate.value
           : this.lastUpdate,
@@ -4651,21 +4609,14 @@ class CryptocurrencyEntry extends DataClass
           ..write('type: $type, ')
           ..write('totalCrypto: $totalCrypto, ')
           ..write('priceMarket: $priceMarket, ')
-          ..write('priceMarketEur: $priceMarketEur, ')
           ..write('lastUpdate: $lastUpdate')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode => Object.hash(
-    id,
-    type,
-    totalCrypto,
-    priceMarket,
-    priceMarketEur,
-    lastUpdate,
-  );
+  int get hashCode =>
+      Object.hash(id, type, totalCrypto, priceMarket, lastUpdate);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -4674,7 +4625,6 @@ class CryptocurrencyEntry extends DataClass
           other.type == this.type &&
           other.totalCrypto == this.totalCrypto &&
           other.priceMarket == this.priceMarket &&
-          other.priceMarketEur == this.priceMarketEur &&
           other.lastUpdate == this.lastUpdate);
 }
 
@@ -4684,14 +4634,12 @@ class CryptocurrencyEntriesCompanion
   final Value<String> type;
   final Value<double> totalCrypto;
   final Value<double> priceMarket;
-  final Value<double?> priceMarketEur;
   final Value<DateTime?> lastUpdate;
   const CryptocurrencyEntriesCompanion({
     this.id = const Value.absent(),
     this.type = const Value.absent(),
     this.totalCrypto = const Value.absent(),
     this.priceMarket = const Value.absent(),
-    this.priceMarketEur = const Value.absent(),
     this.lastUpdate = const Value.absent(),
   });
   CryptocurrencyEntriesCompanion.insert({
@@ -4699,7 +4647,6 @@ class CryptocurrencyEntriesCompanion
     required String type,
     this.totalCrypto = const Value.absent(),
     this.priceMarket = const Value.absent(),
-    this.priceMarketEur = const Value.absent(),
     this.lastUpdate = const Value.absent(),
   }) : type = Value(type);
   static Insertable<CryptocurrencyEntry> custom({
@@ -4707,7 +4654,6 @@ class CryptocurrencyEntriesCompanion
     Expression<String>? type,
     Expression<double>? totalCrypto,
     Expression<double>? priceMarket,
-    Expression<double>? priceMarketEur,
     Expression<DateTime>? lastUpdate,
   }) {
     return RawValuesInsertable({
@@ -4715,7 +4661,6 @@ class CryptocurrencyEntriesCompanion
       if (type != null) 'type': type,
       if (totalCrypto != null) 'total_crypto': totalCrypto,
       if (priceMarket != null) 'price_market': priceMarket,
-      if (priceMarketEur != null) 'price_market_eur': priceMarketEur,
       if (lastUpdate != null) 'last_update': lastUpdate,
     });
   }
@@ -4725,7 +4670,6 @@ class CryptocurrencyEntriesCompanion
     Value<String>? type,
     Value<double>? totalCrypto,
     Value<double>? priceMarket,
-    Value<double?>? priceMarketEur,
     Value<DateTime?>? lastUpdate,
   }) {
     return CryptocurrencyEntriesCompanion(
@@ -4733,7 +4677,6 @@ class CryptocurrencyEntriesCompanion
       type: type ?? this.type,
       totalCrypto: totalCrypto ?? this.totalCrypto,
       priceMarket: priceMarket ?? this.priceMarket,
-      priceMarketEur: priceMarketEur ?? this.priceMarketEur,
       lastUpdate: lastUpdate ?? this.lastUpdate,
     );
   }
@@ -4753,9 +4696,6 @@ class CryptocurrencyEntriesCompanion
     if (priceMarket.present) {
       map['price_market'] = Variable<double>(priceMarket.value);
     }
-    if (priceMarketEur.present) {
-      map['price_market_eur'] = Variable<double>(priceMarketEur.value);
-    }
     if (lastUpdate.present) {
       map['last_update'] = Variable<DateTime>(lastUpdate.value);
     }
@@ -4769,7 +4709,6 @@ class CryptocurrencyEntriesCompanion
           ..write('type: $type, ')
           ..write('totalCrypto: $totalCrypto, ')
           ..write('priceMarket: $priceMarket, ')
-          ..write('priceMarketEur: $priceMarketEur, ')
           ..write('lastUpdate: $lastUpdate')
           ..write(')'))
         .toString();
@@ -8414,7 +8353,6 @@ typedef $$CryptocurrencyEntriesTableCreateCompanionBuilder =
       required String type,
       Value<double> totalCrypto,
       Value<double> priceMarket,
-      Value<double?> priceMarketEur,
       Value<DateTime?> lastUpdate,
     });
 typedef $$CryptocurrencyEntriesTableUpdateCompanionBuilder =
@@ -8423,7 +8361,6 @@ typedef $$CryptocurrencyEntriesTableUpdateCompanionBuilder =
       Value<String> type,
       Value<double> totalCrypto,
       Value<double> priceMarket,
-      Value<double?> priceMarketEur,
       Value<DateTime?> lastUpdate,
     });
 
@@ -8497,11 +8434,6 @@ class $$CryptocurrencyEntriesTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
-  ColumnFilters<double> get priceMarketEur => $composableBuilder(
-    column: $table.priceMarketEur,
-    builder: (column) => ColumnFilters(column),
-  );
-
   ColumnFilters<DateTime> get lastUpdate => $composableBuilder(
     column: $table.lastUpdate,
     builder: (column) => ColumnFilters(column),
@@ -8566,11 +8498,6 @@ class $$CryptocurrencyEntriesTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<double> get priceMarketEur => $composableBuilder(
-    column: $table.priceMarketEur,
-    builder: (column) => ColumnOrderings(column),
-  );
-
   ColumnOrderings<DateTime> get lastUpdate => $composableBuilder(
     column: $table.lastUpdate,
     builder: (column) => ColumnOrderings(column),
@@ -8599,11 +8526,6 @@ class $$CryptocurrencyEntriesTableAnnotationComposer
 
   GeneratedColumn<double> get priceMarket => $composableBuilder(
     column: $table.priceMarket,
-    builder: (column) => column,
-  );
-
-  GeneratedColumn<double> get priceMarketEur => $composableBuilder(
-    column: $table.priceMarketEur,
     builder: (column) => column,
   );
 
@@ -8685,14 +8607,12 @@ class $$CryptocurrencyEntriesTableTableManager
                 Value<String> type = const Value.absent(),
                 Value<double> totalCrypto = const Value.absent(),
                 Value<double> priceMarket = const Value.absent(),
-                Value<double?> priceMarketEur = const Value.absent(),
                 Value<DateTime?> lastUpdate = const Value.absent(),
               }) => CryptocurrencyEntriesCompanion(
                 id: id,
                 type: type,
                 totalCrypto: totalCrypto,
                 priceMarket: priceMarket,
-                priceMarketEur: priceMarketEur,
                 lastUpdate: lastUpdate,
               ),
           createCompanionCallback:
@@ -8701,14 +8621,12 @@ class $$CryptocurrencyEntriesTableTableManager
                 required String type,
                 Value<double> totalCrypto = const Value.absent(),
                 Value<double> priceMarket = const Value.absent(),
-                Value<double?> priceMarketEur = const Value.absent(),
                 Value<DateTime?> lastUpdate = const Value.absent(),
               }) => CryptocurrencyEntriesCompanion.insert(
                 id: id,
                 type: type,
                 totalCrypto: totalCrypto,
                 priceMarket: priceMarket,
-                priceMarketEur: priceMarketEur,
                 lastUpdate: lastUpdate,
               ),
           withReferenceMapper: (p0) => p0

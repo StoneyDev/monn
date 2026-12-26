@@ -27,9 +27,7 @@ _CoinMarketCapCrypto _$CoinMarketCapCryptoFromJson(Map<String, dynamic> json) =>
       name: json['name'] as String,
       symbol: json['symbol'] as String,
       slug: json['slug'] as String,
-      quote: (json['quote'] as Map<String, dynamic>).map(
-        (k, e) => MapEntry(k, Quote.fromJson(e as Map<String, dynamic>)),
-      ),
+      quote: Quote.fromJson(json['quote'] as Map<String, dynamic>),
     );
 
 Map<String, dynamic> _$CoinMarketCapCryptoToJson(
@@ -39,15 +37,22 @@ Map<String, dynamic> _$CoinMarketCapCryptoToJson(
   'name': instance.name,
   'symbol': instance.symbol,
   'slug': instance.slug,
-  'quote': instance.quote.map((k, e) => MapEntry(k, e.toJson())),
+  'quote': instance.quote.toJson(),
 };
 
-_Quote _$QuoteFromJson(Map<String, dynamic> json) => _Quote(
+_Quote _$QuoteFromJson(Map<String, dynamic> json) =>
+    _Quote(priceUsd: PriceUsd.fromJson(json['USD'] as Map<String, dynamic>));
+
+Map<String, dynamic> _$QuoteToJson(_Quote instance) => <String, dynamic>{
+  'USD': instance.priceUsd.toJson(),
+};
+
+_PriceUsd _$PriceUsdFromJson(Map<String, dynamic> json) => _PriceUsd(
   price: (json['price'] as num).toDouble(),
   lastUpdated: json['last_updated'] as String,
 );
 
-Map<String, dynamic> _$QuoteToJson(_Quote instance) => <String, dynamic>{
+Map<String, dynamic> _$PriceUsdToJson(_PriceUsd instance) => <String, dynamic>{
   'price': instance.price,
   'last_updated': instance.lastUpdated,
 };

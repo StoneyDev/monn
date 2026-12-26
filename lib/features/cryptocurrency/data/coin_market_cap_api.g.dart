@@ -23,15 +23,9 @@ class _CoinMarketCapApi implements CoinMarketCapApi {
   final ParseErrorLogger? errorLogger;
 
   @override
-  Future<CoinMarketCapResponse> getCryptoPriceMarket(
-    String slug,
-    String currency,
-  ) async {
+  Future<CoinMarketCapResponse> getCryptoPriceMarket(String slug) async {
     final _extra = <String, dynamic>{};
-    final queryParameters = <String, dynamic>{
-      r'slug': slug,
-      r'convert': currency,
-    };
+    final queryParameters = <String, dynamic>{r'slug': slug};
     final _headers = <String, dynamic>{};
     const Map<String, dynamic>? _data = null;
     final _options = _setStreamType<CoinMarketCapResponse>(

@@ -13,6 +13,5 @@ abstract class CoinMarketCapApi {
   @GET('/v2/cryptocurrency/quotes/latest')
   Future<CoinMarketCapResponse> getCryptoPriceMarket(
     @Query('slug') String slug,
-    @Query('convert') String currency,
   );
 }

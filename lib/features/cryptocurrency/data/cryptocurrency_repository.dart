@@ -137,10 +137,7 @@ Stream<PayoutReportData> watchPayoutReportCrypto(Ref ref) async* {
   await for (final results in repository.watchCryptocurrencies()) {
     final finalAmount = results.fold<double>(
       0,
-      // Until the first euro refresh, the dollar price is the best estimate.
-      (total, crypto) =>
-          total +
-          crypto.totalCrypto * (crypto.priceMarketEur ?? crypto.priceMarket),
+      (total, crypto) => total + (crypto.totalCrypto * crypto.priceMarket),
     );
 
     yield PayoutReportData(
