@@ -57,7 +57,7 @@ class CounterStrikeFormController extends _$CounterStrikeFormController {
     name: item.name,
     imageUrl: item.imageUrl,
     exterior: _exteriorOf(item, state.wear),
-    isStatTrak: false,
+    isStatTrak: state.isStatTrak && item.hasStatTrak,
     wear: state.wear,
     purchaseValue: state.purchaseValue,
     currentValue: state.currentValue,
@@ -65,11 +65,12 @@ class CounterStrikeFormController extends _$CounterStrikeFormController {
     quantity: state.quantity,
   );
 
-  void setWear(CounterStrikeItem item, String wear) =>
-      set(wear: wear, exterior: _exteriorOf(item, wear));
+  void setWear(CounterStrikeItem item, String wear) {
+    set(wear: wear);
+    pick(item);
+  }
 
   void set({
-    CounterStrikeExterior? exterior,
     bool? isStatTrak,
     String? wear,
     String? purchaseValue,
@@ -81,7 +82,7 @@ class CounterStrikeFormController extends _$CounterStrikeFormController {
       entry: state.entry,
       name: state.name,
       imageUrl: state.imageUrl,
-      exterior: exterior ?? state.exterior,
+      exterior: state.exterior,
       isStatTrak: isStatTrak ?? state.isStatTrak,
       wear: wear ?? state.wear,
       purchaseValue: purchaseValue ?? state.purchaseValue,

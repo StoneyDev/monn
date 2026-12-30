@@ -17,6 +17,7 @@ import 'package:monn/shared/widgets/fields/monn_field_number.dart';
 import 'package:monn/shared/widgets/monn_app_bar.dart';
 import 'package:monn/shared/widgets/monn_button.dart';
 import 'package:monn/shared/widgets/monn_card.dart';
+import 'package:monn/utils/app_colors.dart';
 
 class AddCounterStrikeScreen extends ConsumerStatefulWidget {
   const AddCounterStrikeScreen({this.entry, super.key});
@@ -78,12 +79,25 @@ class _AddCounterStrikeScreenState
                   if (item != null) formNotifier.pick(item);
                 },
               ),
-              if (item != null && (hasExteriors || item.hasStatTrak))
-                _VariantField(
-                  item: item,
-                  exterior: exterior,
+              if (item?.hasStatTrak ?? false)
+                _StatTrakField(
                   isStatTrak: isStatTrak,
-                  onChanged: formNotifier.set,
+                  onChanged: (isStatTrak) =>
+                      formNotifier.set(isStatTrak: isStatTrak),
+                ),
+              if (item != null && hasExteriors)
+                MonnFieldNumber<double>(
+                  // Not to be mistaken for the price field when it appears.
+                  key: const ValueKey('wear'),
+                  label: [
+                    context.tr(LocaleKeys.common_wear),
+                    ?exterior?.label,
+                  ].join(' · '),
+                  initialValue: ref
+                      .read(counterStrikeFormControllerProvider)
+                      .wear,
+                  onChanged: (wear) => formNotifier.setWear(item, wear),
+                  textInputAction: .next,
                 ),
               if (isSubmitted && !isItemValid)
                 Text(
@@ -94,13 +108,6 @@ class _AddCounterStrikeScreenState
                   ),
                   textAlign: .center,
                   style: TextStyle(color: Theme.of(context).colorScheme.error),
-                ),
-              if (item != null && hasExteriors)
-                MonnFieldNumber<double>(
-                  label: context.tr(LocaleKeys.counter_strike_float),
-                  initialValue: entry?.wear?.toString(),
-                  onChanged: (wear) => formNotifier.setWear(item, wear),
-                  textInputAction: .next,
                 ),
               MonnFieldNumber<double>(
                 label: context.tr(LocaleKeys.common_purchase_price),
@@ -211,42 +218,50 @@ class _ItemField extends StatelessWidget {
   }
 }
 
-class _VariantField extends StatelessWidget {
-  const _VariantField({
-    required this.item,
-    required this.exterior,
-    required this.isStatTrak,
-    required this.onChanged,
-  });
+class _StatTrakField extends StatelessWidget {
+  const _StatTrakField({required this.isStatTrak, required this.onChanged});
 
-  final CounterStrikeItem item;
-  final CounterStrikeExterior? exterior;
   final bool isStatTrak;
-  final void Function({CounterStrikeExterior? exterior, bool? isStatTrak})
-  onChanged;
+  final ValueChanged<bool> onChanged;
 
   @override
-  Widget build(BuildContext context) => Column(
-    children: [
-      Wrap(
-        alignment: .center,
-        spacing: 8,
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+
+    return Padding(
+      padding: const .only(left: 16),
+      child: Row(
         children: [
-          for (final value in item.exteriors)
-            ChoiceChip(
-              showCheckmark: false,
-              label: Text(value.label),
-              selected: value == exterior,
-              onSelected: (_) => onChanged(exterior: value),
+          Expanded(
+            child: Text(
+              'StatTrak™',
+              style: theme.textTheme.titleMedium?.copyWith(
+                color: AppColors.lightGray,
+                fontWeight: .w600,
+              ),
             ),
+          ),
+          SegmentedButton<bool>(
+            showSelectedIcon: false,
+            selected: {isStatTrak},
+            onSelectionChanged: (selection) => onChanged(selection.single),
+            style: SegmentedButton.styleFrom(
+              selectedBackgroundColor: theme.colorScheme.primary,
+              selectedForegroundColor: theme.colorScheme.onPrimary,
+            ),
+            segments: [
+              ButtonSegment(
+                value: true,
+                label: Text(context.tr(LocaleKeys.common_yes)),
+              ),
+              ButtonSegment(
+                value: false,
+                label: Text(context.tr(LocaleKeys.common_no)),
+              ),
+            ],
+          ),
         ],
       ),
-      if (item.hasStatTrak)
-        FilterChip(
-          label: const Text('StatTrak™'),
-          selected: isStatTrak,
-          onSelected: (value) => onChanged(isStatTrak: value),
-        ),
-    ],
-  );
+    );
+  }
 }

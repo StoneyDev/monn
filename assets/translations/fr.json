@@ -24,6 +24,7 @@
     "share_price": "Prix de la part",
     "last_update": "Dernière actualisation",
     "theme": "Thème",
+    "wear": "Usure",
     "exempt": "Exonérer",
     "no_longer_exempt": "N'est plus exonéré",
     "profit": "Gain",
@@ -75,7 +76,9 @@
     "payback_recovered": "Récupéré",
     "gross": "Brut",
     "net": "Net",
-    "oh_no": "Oh non !"
+    "oh_no": "Oh non !",
+    "yes": "Oui",
+    "no": "Non"
   },
   "restore": {
     "title": "Restaurer",
@@ -215,10 +218,9 @@
     "no_results": "Aucun item trouvé",
     "catalog_error": "Impossible de charger les items",
     "item_required": "Choisissez un item",
-    "wear_required": "Choisissez l'usure de l'item",
+    "wear_required": "Saisissez une usure valide pour cet item",
     "wear_to_specify": "Usure à préciser",
     "no_price": "Prix du marché indisponible",
-    "float": "Float",
     "category": {
       "all": "Tous",
       "knives": "Couteaux",

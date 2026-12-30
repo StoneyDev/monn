@@ -40,6 +40,7 @@ class CodegenLoader extends AssetLoader{
     "share_price": "Prix de la part",
     "last_update": "Dernière actualisation",
     "theme": "Thème",
+    "wear": "Usure",
     "exempt": "Exonérer",
     "no_longer_exempt": "N'est plus exonéré",
     "profit": "Gain",
@@ -91,7 +92,9 @@ class CodegenLoader extends AssetLoader{
     "payback_recovered": "Récupéré",
     "gross": "Brut",
     "net": "Net",
-    "oh_no": "Oh non !"
+    "oh_no": "Oh non !",
+    "yes": "Oui",
+    "no": "Non"
   },
   "restore": {
     "title": "Restaurer",
@@ -231,10 +234,9 @@ class CodegenLoader extends AssetLoader{
     "no_results": "Aucun item trouvé",
     "catalog_error": "Impossible de charger les items",
     "item_required": "Choisissez un item",
-    "wear_required": "Choisissez l'usure de l'item",
+    "wear_required": "Saisissez une usure valide pour cet item",
     "wear_to_specify": "Usure à préciser",
     "no_price": "Prix du marché indisponible",
-    "float": "Float",
     "category": {
       "all": "Tous",
       "knives": "Couteaux",
@@ -275,6 +277,7 @@ static const Map<String,dynamic> _en = {
     "share_price": "Share price",
     "last_update": "Last update",
     "theme": "Theme",
+    "wear": "Wear",
     "exempt": "Exempt",
     "no_longer_exempt": "No longer exempt",
     "profit": "Profit",
@@ -326,7 +329,9 @@ static const Map<String,dynamic> _en = {
     "payback_recovered": "Recovered",
     "gross": "Gross",
     "net": "Net",
-    "oh_no": "Oh no!"
+    "oh_no": "Oh no!",
+    "yes": "Yes",
+    "no": "No"
   },
   "restore": {
     "title": "Restore",
@@ -466,10 +471,9 @@ static const Map<String,dynamic> _en = {
     "no_results": "No item found",
     "catalog_error": "Unable to load the items",
     "item_required": "Choose an item",
-    "wear_required": "Choose the item's wear",
+    "wear_required": "Enter a valid wear for this item",
     "wear_to_specify": "Wear to specify",
     "no_price": "Market price unavailable",
-    "float": "Float",
     "category": {
       "all": "All",
       "knives": "Knives",

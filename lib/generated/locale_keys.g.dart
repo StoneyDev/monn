@@ -27,6 +27,7 @@ abstract class  LocaleKeys {
   static const common_share_price = 'common.share_price';
   static const common_last_update = 'common.last_update';
   static const common_theme = 'common.theme';
+  static const common_wear = 'common.wear';
   static const common_exempt = 'common.exempt';
   static const common_no_longer_exempt = 'common.no_longer_exempt';
   static const common_profit = 'common.profit';
@@ -79,6 +80,8 @@ abstract class  LocaleKeys {
   static const common_gross = 'common.gross';
   static const common_net = 'common.net';
   static const common_oh_no = 'common.oh_no';
+  static const common_yes = 'common.yes';
+  static const common_no = 'common.no';
   static const common = 'common';
   static const restore_title = 'restore.title';
   static const restore_confirmation = 'restore.confirmation';
@@ -208,7 +211,6 @@ abstract class  LocaleKeys {
   static const counter_strike_wear_required = 'counter_strike.wear_required';
   static const counter_strike_wear_to_specify = 'counter_strike.wear_to_specify';
   static const counter_strike_no_price = 'counter_strike.no_price';
-  static const counter_strike_float = 'counter_strike.float';
   static const counter_strike_category_all = 'counter_strike.category.all';
   static const counter_strike_category_knives = 'counter_strike.category.knives';
   static const counter_strike_category_gloves = 'counter_strike.category.gloves';
