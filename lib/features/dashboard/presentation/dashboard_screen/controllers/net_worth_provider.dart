@@ -1,5 +1,6 @@
 import 'package:monn/features/cash/data/cash_repository.dart';
 import 'package:monn/features/counter_strike/data/counter_strike_repository.dart';
+import 'package:monn/features/counter_strike/data/skinport_repository.dart';
 import 'package:monn/features/crowdfunding/data/crowdfunding_repository.dart';
 import 'package:monn/features/cryptocurrency/data/coin_market_cap_repository.dart';
 import 'package:monn/features/cryptocurrency/data/cryptocurrency_repository.dart';
@@ -28,6 +29,7 @@ Future<void> recordNetWorthSnapshot(Ref ref) async {
     ref.watch(getCryptoPriceMarketProvider),
     ref.watch(getEtfPriceMarketProvider),
     ref.watch(refreshCtoPricesProvider),
+    ref.watch(refreshCounterStrikePricesProvider),
   ];
   if (prices.any((price) => price.isLoading && !price.hasError)) return;
   final total = await ref.watch(watchTotalNetWorthProvider.future);

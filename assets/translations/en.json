@@ -24,8 +24,6 @@
     "share_price": "Share price",
     "last_update": "Last update",
     "theme": "Theme",
-    "image": "Image",
-    "wear": "Wear",
     "exempt": "Exempt",
     "no_longer_exempt": "No longer exempt",
     "profit": "Profit",
@@ -209,5 +207,29 @@
     "empty": "No snapshots for this period.",
     "first_point": "First snapshot on {}. The chart appears after the next one.",
     "unavailable": "History temporarily unavailable"
+  },
+  "counter_strike": {
+    "pick_item": "Choose an item",
+    "change_item": "Change item",
+    "search": "Search for a skin, a case...",
+    "no_results": "No item found",
+    "catalog_error": "Unable to load the items",
+    "item_required": "Choose an item",
+    "wear_required": "Choose the item's wear",
+    "wear_to_specify": "Wear to specify",
+    "no_price": "Market price unavailable",
+    "float": "Float",
+    "category": {
+      "all": "All",
+      "knives": "Knives",
+      "gloves": "Gloves",
+      "rifles": "Rifles",
+      "pistols": "Pistols",
+      "smgs": "SMGs",
+      "heavy": "Heavy",
+      "equipment": "Equipment",
+      "cases": "Cases",
+      "capsules": "Capsules and souvenirs"
+    }
   }
 }

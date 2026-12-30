@@ -41,7 +41,7 @@ final class RecordNetWorthSnapshotProvider
 }
 
 String _$recordNetWorthSnapshotHash() =>
-    r'a9507699b66c1c35565b6d21cdd7ceb86060ab6c';
+    r'49b7a3d98caea5eaa47c1bfe9f8fc475bc563050';
 
 @ProviderFor(getFinalAmount)
 final getFinalAmountProvider = GetFinalAmountFamily._();

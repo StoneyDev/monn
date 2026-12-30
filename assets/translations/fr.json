@@ -24,8 +24,6 @@
     "share_price": "Prix de la part",
     "last_update": "Dernière actualisation",
     "theme": "Thème",
-    "image": "Image",
-    "wear": "Usure",
     "exempt": "Exonérer",
     "no_longer_exempt": "N'est plus exonéré",
     "profit": "Gain",
@@ -209,5 +207,29 @@
     "empty": "Aucun relevé sur cette période.",
     "first_point": "Premier relevé le {}. La courbe apparaîtra dès le prochain.",
     "unavailable": "Historique momentanément indisponible"
+  },
+  "counter_strike": {
+    "pick_item": "Choisir un item",
+    "change_item": "Changer d'item",
+    "search": "Rechercher un skin, une caisse...",
+    "no_results": "Aucun item trouvé",
+    "catalog_error": "Impossible de charger les items",
+    "item_required": "Choisissez un item",
+    "wear_required": "Choisissez l'usure de l'item",
+    "wear_to_specify": "Usure à préciser",
+    "no_price": "Prix du marché indisponible",
+    "float": "Float",
+    "category": {
+      "all": "Tous",
+      "knives": "Couteaux",
+      "gloves": "Gants",
+      "rifles": "Fusils",
+      "pistols": "Pistolets",
+      "smgs": "PM",
+      "heavy": "Lourdes",
+      "equipment": "Équipement",
+      "cases": "Caisses",
+      "capsules": "Capsules et souvenirs"
+    }
   }
 }

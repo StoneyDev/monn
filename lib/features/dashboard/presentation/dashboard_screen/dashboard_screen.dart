@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/legacy.dart';
 import 'package:iconoir_flutter/iconoir_flutter.dart' as iconoir;
+import 'package:monn/features/counter_strike/data/skinport_repository.dart';
 import 'package:monn/features/cryptocurrency/data/coin_market_cap_repository.dart';
 import 'package:monn/features/cto/data/cto_repository.dart';
 import 'package:monn/features/dashboard/presentation/dashboard_screen/controllers/net_worth_provider.dart';
@@ -48,7 +49,8 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
       onResume: () => ref
         ..invalidate(getCryptoPriceMarketProvider)
         ..invalidate(getEtfPriceMarketProvider)
-        ..invalidate(refreshCtoPricesProvider),
+        ..invalidate(refreshCtoPricesProvider)
+        ..invalidate(refreshCounterStrikePricesProvider),
     );
   }
 

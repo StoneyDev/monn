@@ -36,8 +36,9 @@ class SavingsBookEntries extends Table {
 class CounterStrikeEntries extends Table {
   IntColumn get id => integer().autoIncrement()();
   DateTimeColumn get boughtAt => dateTime()();
-  DateTimeColumn get lastUpdate => dateTime()();
-  TextColumn get imageId => text()();
+  DateTimeColumn get lastUpdate => dateTime().nullable()();
+  TextColumn get marketHashName => text()();
+  TextColumn get imageUrl => text()();
   RealColumn get purchaseValue => real()();
   RealColumn get currentValue => real()();
   IntColumn get quantity => integer()();

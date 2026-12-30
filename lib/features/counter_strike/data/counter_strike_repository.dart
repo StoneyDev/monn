@@ -17,12 +17,32 @@ class CounterStrikeRepository {
     return query.watch();
   }
 
+  Future<List<CounterStrikeEntry>> getCounterStrikes() {
+    return _db.select(_db.counterStrikeEntries).get();
+  }
+
   Future<void> editCounterStrike(
     CounterStrikeEntriesCompanion newCounterStrike,
   ) {
     return _db
         .into(_db.counterStrikeEntries)
         .insertOnConflictUpdate(newCounterStrike);
+  }
+
+  Future<void> updatePrices(Map<String, double> prices) {
+    return _db.batch((batch) {
+      for (final MapEntry(key: marketHashName, value: price)
+          in prices.entries) {
+        batch.update(
+          _db.counterStrikeEntries,
+          CounterStrikeEntriesCompanion(
+            currentValue: Value(price),
+            lastUpdate: Value(.now()),
+          ),
+          where: (row) => row.marketHashName.equals(marketHashName),
+        );
+      }
+    });
   }
 }
 

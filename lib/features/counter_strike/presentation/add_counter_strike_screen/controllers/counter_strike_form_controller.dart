@@ -1,74 +1,143 @@
+import 'package:collection/collection.dart';
 import 'package:drift/drift.dart';
 import 'package:monn/features/counter_strike/data/counter_strike_repository.dart';
-import 'package:monn/features/counter_strike/domain/counter_strike.dart';
+import 'package:monn/features/counter_strike/domain/counter_strike_item.dart';
 import 'package:monn/shared/local/database.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'counter_strike_form_controller.g.dart';
 
 typedef CounterStrikeForm = ({
-  int? id,
-  String? wear,
+  CounterStrikeEntry? entry,
+  String name,
+  String imageUrl,
+  CounterStrikeExterior? exterior,
+  bool isStatTrak,
+  String wear,
   String purchaseValue,
   String currentValue,
   DateTime boughtAt,
   String quantity,
-  CounterStrikeItem? imageId,
 });
 
 @Riverpod(keepAlive: true)
 class CounterStrikeFormController extends _$CounterStrikeFormController {
   @override
   CounterStrikeForm build() => (
-    id: null,
-    wear: null,
+    entry: null,
+    name: '',
+    imageUrl: '',
+    exterior: null,
+    isStatTrak: false,
+    wear: '',
     purchaseValue: '',
     currentValue: '',
     boughtAt: DateTime.now(),
     quantity: '1',
-    imageId: null,
   );
 
+  void edit(CounterStrikeEntry entry) {
+    final variant = entry.variant;
+    state = (
+      entry: entry,
+      name: variant.name,
+      imageUrl: entry.imageUrl,
+      exterior: variant.exterior,
+      isStatTrak: variant.isStatTrak,
+      wear: entry.wear?.toString() ?? '',
+      purchaseValue: entry.purchaseValue.toString(),
+      currentValue: entry.currentValue.toString(),
+      boughtAt: entry.boughtAt,
+      quantity: entry.quantity.toString(),
+    );
+  }
+
+  void pick(CounterStrikeItem item) => state = (
+    entry: state.entry,
+    name: item.name,
+    imageUrl: item.imageUrl,
+    exterior: _exteriorOf(item, state.wear),
+    isStatTrak: false,
+    wear: state.wear,
+    purchaseValue: state.purchaseValue,
+    currentValue: state.currentValue,
+    boughtAt: state.boughtAt,
+    quantity: state.quantity,
+  );
+
+  void setWear(CounterStrikeItem item, String wear) =>
+      set(wear: wear, exterior: _exteriorOf(item, wear));
+
   void set({
-    int? id,
+    CounterStrikeExterior? exterior,
+    bool? isStatTrak,
     String? wear,
     String? purchaseValue,
     String? currentValue,
     DateTime? boughtAt,
     String? quantity,
-    CounterStrikeItem? imageId,
   }) {
     state = (
-      id: id ?? state.id,
+      entry: state.entry,
+      name: state.name,
+      imageUrl: state.imageUrl,
+      exterior: exterior ?? state.exterior,
+      isStatTrak: isStatTrak ?? state.isStatTrak,
       wear: wear ?? state.wear,
       purchaseValue: purchaseValue ?? state.purchaseValue,
       currentValue: currentValue ?? state.currentValue,
       boughtAt: boughtAt ?? state.boughtAt,
       quantity: quantity ?? state.quantity,
-      imageId: imageId ?? state.imageId,
     );
   }
 
   Future<bool> submit() async {
     final repository = ref.read(counterStrikeRepositoryProvider);
 
-    final companion = CounterStrikeEntriesCompanion(
-      id: state.id != null ? Value(state.id!) : const Value.absent(),
-      wear: Value(double.tryParse(state.wear ?? '')),
-      quantity: Value(int.parse(state.quantity)),
-      currentValue: Value(double.parse(state.currentValue)),
-      purchaseValue: Value(double.parse(state.purchaseValue)),
-      boughtAt: Value(state.boughtAt),
-      lastUpdate: Value(DateTime.now()),
-      imageId: Value(state.imageId!.name),
-    );
-
     final result = await AsyncValue.guard(
-      () => repository.editCounterStrike(companion),
+      () => repository.editCounterStrike(_companion()),
     );
 
     if (!ref.mounted) return false;
 
     return !result.hasError;
+  }
+
+  CounterStrikeEntriesCompanion _companion() {
+    final entry = state.entry;
+    final marketHashName = CounterStrikeVariant(
+      name: state.name,
+      exterior: state.exterior,
+      isStatTrak: state.isStatTrak,
+    ).marketHashName;
+    final purchaseValue = double.parse(state.purchaseValue);
+    final currentValue = double.tryParse(state.currentValue) ?? purchaseValue;
+
+    return CounterStrikeEntriesCompanion(
+      id: .absentIfNull(entry?.id),
+      marketHashName: Value(marketHashName),
+      imageUrl: Value(state.imageUrl),
+      wear: Value(state.exterior == null ? null : double.tryParse(state.wear)),
+      quantity: Value(int.parse(state.quantity)),
+      purchaseValue: Value(purchaseValue),
+      currentValue: Value(currentValue),
+      boughtAt: Value(state.boughtAt),
+      // Without a date, the price of the new item is fetched right away.
+      lastUpdate: Value(
+        entry?.marketHashName != marketHashName
+            ? null
+            : entry?.currentValue != currentValue
+            ? .now()
+            : entry?.lastUpdate,
+      ),
+    );
+  }
+
+  CounterStrikeExterior? _exteriorOf(CounterStrikeItem item, String wear) {
+    final float = double.tryParse(wear);
+    if (float == null) return null;
+
+    final exterior = CounterStrikeExterior.fromFloat(float);
+    return item.exteriors.firstWhereOrNull((value) => value == exterior);
   }
 }
