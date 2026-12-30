@@ -8,6 +8,8 @@ environment:
   sdk: ">=3.10.4 <4.0.0"
 
 dependencies:
+  brotli: ^1.1.0
+  cached_network_image: ^4.1.2
   collection: ^1.19.1
   dio: ^5.11.1
   drift: ^2.34.4
@@ -61,7 +63,6 @@ flutter:
     - assets/translations/
     - assets/images/crypto/
     - assets/images/icon/
-    - assets/images/counter_strike/
 
   fonts:
     - family: DMSans

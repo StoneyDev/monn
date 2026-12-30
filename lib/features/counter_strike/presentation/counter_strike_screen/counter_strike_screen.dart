@@ -1,15 +1,12 @@
-// ignore_for_file: lines_longer_than_80_chars .
-
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:iconoir_flutter/iconoir_flutter.dart' as iconoir;
-import 'package:monn/features/amount/presentation/amount_screen.dart';
 import 'package:monn/features/counter_strike/data/counter_strike_repository.dart';
-import 'package:monn/features/counter_strike/domain/counter_strike.dart';
+import 'package:monn/features/counter_strike/domain/counter_strike_item.dart';
 import 'package:monn/features/counter_strike/presentation/add_counter_strike_screen/add_counter_strike_screen.dart';
 import 'package:monn/features/counter_strike/presentation/add_counter_strike_screen/controllers/counter_strike_form_controller.dart';
-import 'package:monn/features/counter_strike/presentation/counter_strike_ui.dart';
+import 'package:monn/features/counter_strike/presentation/counter_strike_image.dart';
 import 'package:monn/generated/locale_keys.g.dart';
 import 'package:monn/shared/domain/savings.dart';
 import 'package:monn/shared/extensions/context_ui.dart';
@@ -39,12 +36,10 @@ class CounterStrikeScreen extends ConsumerWidget {
       ),
       floatingActionButton: IconButton.filled(
         icon: iconoir.Plus(color: Theme.of(context).colorScheme.onPrimary),
-        onPressed: () => Navigator.push(
-          context,
-          MaterialPageRoute<void>(
-            builder: (_) => const AddCounterStrikeScreen(),
-          ),
-        ),
+        onPressed: () async {
+          ref.invalidate(counterStrikeFormControllerProvider);
+          await context.push<void>(const AddCounterStrikeScreen());
+        },
       ),
       body: Column(
         children: [
@@ -98,6 +93,12 @@ class _CounterStrikeItem extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final locale = context.locale.toString();
+    final variant = data.variant;
+    final details = [
+      if (variant.isStatTrak) 'StatTrak™',
+      ?variant.exterior?.label,
+      if (data.wear case final wear?) '$wear',
+    ];
 
     return MonnCard(
       child: Column(
@@ -108,12 +109,10 @@ class _CounterStrikeItem extends ConsumerWidget {
                 count: int.parse('${data.quantity}'),
                 backgroundColor: Theme.of(context).colorScheme.primary,
                 child: SizedBox(
-                  height: 64,
-                  child: DecoratedBox(
-                    decoration: const BoxDecoration(
-                      borderRadius: BorderRadius.all(Radius.circular(8)),
-                    ),
-                    child: data.imageItem.image(),
+                  width: 80,
+                  child: AspectRatio(
+                    aspectRatio: 4 / 3,
+                    child: CounterStrikeImage(data.imageUrl),
                   ),
                 ),
               ),
@@ -123,13 +122,18 @@ class _CounterStrikeItem extends ConsumerWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      '${data.imageItem.label}${data.wear != null ? ' | ${data.wear!}' : ''}',
+                      variant.name,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: Theme.of(context).textTheme.titleMedium?.copyWith(
                         fontWeight: FontWeight.bold,
                       ),
                     ),
+                    if (details.isNotEmpty)
+                      Text(
+                        details.join(' · '),
+                        style: const TextStyle(color: AppColors.lightGray),
+                      ),
                     Row(
                       children: [
                         Text(
@@ -167,13 +171,19 @@ class _CounterStrikeItem extends ConsumerWidget {
                       style: const TextStyle(color: AppColors.lightGray),
                     ),
                     Text(
-                      context.tr(
-                        LocaleKeys.common_price_and_purchase_date,
-                        args: [
-                          data.currentValue.simpleCurrency(locale),
-                          data.lastUpdate.slashFormat(locale),
-                        ],
-                      ),
+                      switch (data.lastUpdate) {
+                        _ when variant.isMissingExterior => context.tr(
+                          LocaleKeys.counter_strike_wear_to_specify,
+                        ),
+                        final lastUpdate? => context.tr(
+                          LocaleKeys.common_price_and_purchase_date,
+                          args: [
+                            data.currentValue.simpleCurrency(locale),
+                            lastUpdate.slashFormat(locale),
+                          ],
+                        ),
+                        null => context.tr(LocaleKeys.counter_strike_no_price),
+                      },
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(color: AppColors.lightGray),
@@ -185,32 +195,10 @@ class _CounterStrikeItem extends ConsumerWidget {
           ),
         ],
       ),
-      onTap: () => context.push<void>(
-        AmountScreen(
-          initialValue: data.currentValue,
-          onSubmit: () async {
-            final success = await ref
-                .read(counterStrikeFormControllerProvider.notifier)
-                .submit();
-
-            if (!context.mounted || !success) return;
-
-            ref.invalidate(counterStrikeFormControllerProvider);
-            Navigator.pop(context);
-          },
-          onChanged: (newCurrentValue) => ref
-              .read(counterStrikeFormControllerProvider.notifier)
-              .set(
-                id: data.id,
-                wear: data.wear?.toString(),
-                purchaseValue: data.purchaseValue.toString(),
-                currentValue: newCurrentValue,
-                boughtAt: data.boughtAt,
-                quantity: data.quantity.toString(),
-                imageId: data.imageItem,
-              ),
-        ),
-      ),
+      onTap: () async {
+        ref.read(counterStrikeFormControllerProvider.notifier).edit(data);
+        await context.push<void>(AddCounterStrikeScreen(entry: data));
+      },
     );
   }
 

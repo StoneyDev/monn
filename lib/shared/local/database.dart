@@ -1,5 +1,6 @@
 import 'package:drift/drift.dart';
 import 'package:monn/shared/local/database.steps.dart';
+import 'package:monn/shared/local/legacy_counter_strike_items.dart';
 import 'package:monn/shared/local/tables.dart';
 
 part 'database.drift.dart';
@@ -28,7 +29,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase(super.e);
 
   @override
-  int get schemaVersion => 5;
+  int get schemaVersion => 6;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -65,6 +66,37 @@ class AppDatabase extends _$AppDatabase {
       },
       from4To5: (m, schema) async {
         await m.createTable(schema.ctoEntries);
+      },
+      from5To6: (m, schema) async {
+        final entries = schema.counterStrikeEntries;
+        await m.alterTable(
+          TableMigration(
+            entries,
+            columnTransformer: {
+              entries.marketHashName: const CustomExpression('image_id'),
+              entries.imageUrl: const Constant(''),
+            },
+          ),
+        );
+        for (final MapEntry(key: imageId, value: item)
+            in legacyCounterStrikeItems.entries) {
+          await customStatement(
+            '''
+            UPDATE counter_strike_entries
+            SET market_hash_name = ?1 || CASE
+                  WHEN ?1 NOT LIKE '% | %' OR wear IS NULL
+                    OR wear NOT BETWEEN 0 AND 1 THEN ''
+                  WHEN wear < 0.07 THEN ' (Factory New)'
+                  WHEN wear < 0.15 THEN ' (Minimal Wear)'
+                  WHEN wear < 0.38 THEN ' (Field-Tested)'
+                  WHEN wear < 0.45 THEN ' (Well-Worn)'
+                  ELSE ' (Battle-Scarred)' END,
+                image_url = ?2
+            WHERE market_hash_name = ?3
+            ''',
+            [item.name, item.imageUrl, imageId],
+          );
+        }
       },
     ),
     beforeOpen: (_) async {

@@ -1,23 +1,28 @@
+import 'package:collection/collection.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:iconoir_flutter/iconoir_flutter.dart' as iconoir;
-import 'package:monn/features/counter_strike/domain/counter_strike.dart';
+import 'package:monn/features/counter_strike/data/counter_strike_catalog_repository.dart';
+import 'package:monn/features/counter_strike/data/skinport_repository.dart';
+import 'package:monn/features/counter_strike/domain/counter_strike_item.dart';
 import 'package:monn/features/counter_strike/presentation/add_counter_strike_screen/controllers/counter_strike_form_controller.dart';
-import 'package:monn/features/counter_strike/presentation/counter_strike_ui.dart';
+import 'package:monn/features/counter_strike/presentation/counter_strike_image.dart';
+import 'package:monn/features/counter_strike/presentation/counter_strike_picker_screen/counter_strike_picker_screen.dart';
 import 'package:monn/generated/locale_keys.g.dart';
 import 'package:monn/shared/extensions/context_ui.dart';
-import 'package:monn/shared/widgets/bottom_sheet/monn_bottom_sheet.dart';
+import 'package:monn/shared/local/database.dart';
 import 'package:monn/shared/widgets/fields/monn_field_date.dart';
 import 'package:monn/shared/widgets/fields/monn_field_number.dart';
 import 'package:monn/shared/widgets/monn_app_bar.dart';
 import 'package:monn/shared/widgets/monn_button.dart';
+import 'package:monn/shared/widgets/monn_card.dart';
 import 'package:monn/utils/app_colors.dart';
-import 'package:monn/utils/assets.gen.dart';
-import 'package:wolt_modal_sheet/wolt_modal_sheet.dart';
 
 class AddCounterStrikeScreen extends ConsumerStatefulWidget {
-  const AddCounterStrikeScreen({super.key});
+  const AddCounterStrikeScreen({this.entry, super.key});
+
+  final CounterStrikeEntry? entry;
 
   @override
   ConsumerState<AddCounterStrikeScreen> createState() =>
@@ -27,195 +32,235 @@ class AddCounterStrikeScreen extends ConsumerStatefulWidget {
 class _AddCounterStrikeScreenState
     extends ConsumerState<AddCounterStrikeScreen> {
   final formKey = GlobalKey<FormState>();
-  bool hasImage = false;
+  bool isSubmitted = false;
 
   @override
   Widget build(BuildContext context) {
-    final imageId = ref.watch(
-      counterStrikeFormControllerProvider.select((form) => form.imageId),
+    final entry = widget.entry;
+    final formNotifier = ref.read(counterStrikeFormControllerProvider.notifier);
+    final (:name, :imageUrl, :exterior, :isStatTrak) = ref.watch(
+      counterStrikeFormControllerProvider.select(
+        (form) => (
+          name: form.name,
+          imageUrl: form.imageUrl,
+          exterior: form.exterior,
+          isStatTrak: form.isStatTrak,
+        ),
+      ),
     );
+    // Also loads the catalog before the picker opens.
+    final item = ref
+        .watch(getCounterStrikeCatalogProvider)
+        .value
+        ?.firstWhereOrNull((item) => item.name == name);
+    final hasExteriors = item?.exteriors.isNotEmpty ?? false;
+    final isItemValid = name.isNotEmpty && (!hasExteriors || exterior != null);
 
     return Scaffold(
       appBar: MonnAppBar(
         title: context.tr(LocaleKeys.common_purchasing_tracking),
       ),
       body: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(16, 16, 16, 48),
+        padding: const .all(16),
         child: Form(
           key: formKey,
           child: Column(
+            crossAxisAlignment: .stretch,
             spacing: 16,
             children: [
-              GestureDetector(
-                onTap: () => WoltModalSheet.show<void>(
-                  context: context,
-                  pageListBuilder: (context) => [
-                    MonnBottomSheet.itemList(
-                      context: context,
-                      sliver: SliverPadding(
-                        padding: const EdgeInsets.all(16),
-                        sliver: SliverGrid.builder(
-                          itemCount:
-                              MonnAssets.images.counterStrike.values.length,
-                          gridDelegate:
-                              const SliverGridDelegateWithFixedCrossAxisCount(
-                                crossAxisCount: 2,
-                                mainAxisSpacing: 16,
-                                crossAxisSpacing: 16,
-                              ),
-                          itemBuilder: (context, index) {
-                            final item = CounterStrikeItem.values[index];
-
-                            return Consumer(
-                              builder: (context, ref, _) {
-                                final imageId = ref.watch(
-                                  counterStrikeFormControllerProvider.select(
-                                    (form) => form.imageId,
-                                  ),
-                                );
-
-                                return GestureDetector(
-                                  onTap: () => ref
-                                      .read(
-                                        counterStrikeFormControllerProvider
-                                            .notifier,
-                                      )
-                                      .set(imageId: item),
-                                  child: DecoratedBox(
-                                    decoration: BoxDecoration(
-                                      color: Theme.of(
-                                        context,
-                                      ).colorScheme.outline,
-                                      border: Border.all(
-                                        width: 2,
-                                        color: imageId == item
-                                            ? context.positiveColor
-                                            : Theme.of(
-                                                context,
-                                              ).colorScheme.outline,
-                                      ),
-                                      borderRadius: const BorderRadius.all(
-                                        Radius.circular(10),
-                                      ),
-                                    ),
-                                    child: Padding(
-                                      padding: const EdgeInsets.all(10),
-                                      child: Column(
-                                        mainAxisAlignment:
-                                            MainAxisAlignment.spaceEvenly,
-                                        children: [
-                                          item.image(),
-                                          Flexible(
-                                            child: Text(
-                                              item.label,
-                                              textAlign: TextAlign.center,
-                                              style: const TextStyle(
-                                                color: AppColors.lightGray,
-                                                fontWeight: FontWeight.bold,
-                                              ),
-                                            ),
-                                          ),
-                                        ],
-                                      ),
-                                    ),
-                                  ),
-                                );
-                              },
-                            );
-                          },
-                        ),
-                      ),
-                      title: context.tr(LocaleKeys.common_image),
-                    ),
-                  ],
+              _ItemField(
+                name: name,
+                imageUrl: imageUrl,
+                onTap: () async {
+                  final item = await context.push<CounterStrikeItem>(
+                    const CounterStrikePickerScreen(),
+                    fullscreenDialog: true,
+                  );
+                  if (item != null) formNotifier.pick(item);
+                },
+              ),
+              if (item?.hasStatTrak ?? false)
+                _StatTrakField(
+                  isStatTrak: isStatTrak,
+                  onChanged: (isStatTrak) =>
+                      formNotifier.set(isStatTrak: isStatTrak),
                 ),
-                child: imageId != null
-                    ? imageId.image(height: 140)
-                    : iconoir.MediaImage(
-                        height: 140,
-                        color: hasImage
-                            ? context.negativeColor
-                            : Theme.of(context).colorScheme.primary,
-                      ),
-              ),
-              Text(
-                imageId?.label ?? '-',
-                textAlign: TextAlign.center,
-                style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                  fontWeight: FontWeight.w900,
+              if (item != null && hasExteriors)
+                MonnFieldNumber<double>(
+                  // Not to be mistaken for the price field when it appears.
+                  key: const ValueKey('wear'),
+                  label: [
+                    context.tr(LocaleKeys.common_wear),
+                    ?exterior?.label,
+                  ].join(' · '),
+                  initialValue: ref
+                      .read(counterStrikeFormControllerProvider)
+                      .wear,
+                  onChanged: (wear) => formNotifier.setWear(item, wear),
+                  textInputAction: .next,
                 ),
-              ),
-              MonnFieldNumber<double>(
-                label: context.tr(LocaleKeys.common_wear),
-                onChanged: (newWear) => ref
-                    .read(counterStrikeFormControllerProvider.notifier)
-                    .set(wear: newWear),
-                textInputAction: TextInputAction.next,
-              ),
+              if (isSubmitted && !isItemValid)
+                Text(
+                  context.tr(
+                    name.isEmpty
+                        ? LocaleKeys.counter_strike_item_required
+                        : LocaleKeys.counter_strike_wear_required,
+                  ),
+                  textAlign: .center,
+                  style: TextStyle(color: Theme.of(context).colorScheme.error),
+                ),
               MonnFieldNumber<double>(
                 label: context.tr(LocaleKeys.common_purchase_price),
                 suffix: '€',
                 required: true,
-                onChanged: (newPurchaseValue) => ref
-                    .read(counterStrikeFormControllerProvider.notifier)
-                    .set(purchaseValue: newPurchaseValue),
-                textInputAction: TextInputAction.next,
+                initialValue: entry?.purchaseValue.toString(),
+                onChanged: (purchaseValue) =>
+                    formNotifier.set(purchaseValue: purchaseValue),
+                textInputAction: .next,
               ),
-              MonnFieldNumber<double>(
-                label: context.tr(LocaleKeys.common_current_price),
-                suffix: '€',
-                required: true,
-                onChanged: (newCurrentValue) => ref
-                    .read(counterStrikeFormControllerProvider.notifier)
-                    .set(currentValue: newCurrentValue),
-                textInputAction: TextInputAction.next,
-              ),
+              if (entry != null)
+                MonnFieldNumber<double>(
+                  label: context.tr(LocaleKeys.common_current_price),
+                  suffix: '€',
+                  required: true,
+                  initialValue: entry.currentValue.toString(),
+                  onChanged: (currentValue) =>
+                      formNotifier.set(currentValue: currentValue),
+                  textInputAction: .next,
+                ),
               MonnFieldDate(
                 label: context.tr(LocaleKeys.common_bought_on, args: ['']),
                 required: true,
-                onChanged: (newBoughtAt) => ref
-                    .read(counterStrikeFormControllerProvider.notifier)
-                    .set(boughtAt: newBoughtAt),
+                initialValue: entry?.boughtAt,
+                onChanged: (boughtAt) => formNotifier.set(boughtAt: boughtAt),
               ),
               MonnFieldNumber<int>(
                 label: context.tr(LocaleKeys.common_quantity),
                 required: true,
-                onChanged: (newQuantity) => ref
-                    .read(counterStrikeFormControllerProvider.notifier)
-                    .set(quantity: newQuantity),
-                textInputAction: TextInputAction.done,
-              ),
-              const SizedBox(height: 16),
-              SizedBox(
-                width: double.infinity,
-                child: MonnButton(
-                  text: context.tr(LocaleKeys.button_validate),
-                  onPressed: () async {
-                    final imageId = ref
-                        .watch(counterStrikeFormControllerProvider)
-                        .imageId;
-                    final isNotValidate =
-                        !(formKey.currentState?.validate() ?? false);
-
-                    if (isNotValidate || imageId == null) {
-                      setState(() => hasImage = true);
-                      return;
-                    }
-
-                    final success = await ref
-                        .read(counterStrikeFormControllerProvider.notifier)
-                        .submit();
-
-                    if (!context.mounted || !success) return;
-
-                    ref.invalidate(counterStrikeFormControllerProvider);
-                    Navigator.pop(context);
-                  },
-                ),
+                initialValue: '${entry?.quantity ?? 1}',
+                onChanged: (quantity) => formNotifier.set(quantity: quantity),
+                textInputAction: .done,
               ),
             ],
           ),
         ),
+      ),
+      bottomNavigationBar: SafeArea(
+        child: Padding(
+          padding: const .all(16),
+          child: MonnButton(
+            text: context.tr(LocaleKeys.button_validate),
+            onPressed: () async {
+              setState(() => isSubmitted = true);
+              final isFormValid = formKey.currentState?.validate() ?? false;
+              if (!isFormValid || !isItemValid) return;
+
+              final success = await formNotifier.submit();
+              if (!context.mounted || !success) return;
+
+              ref
+                ..invalidate(counterStrikeFormControllerProvider)
+                ..invalidate(refreshCounterStrikePricesProvider);
+              Navigator.pop(context);
+            },
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _ItemField extends StatelessWidget {
+  const _ItemField({
+    required this.name,
+    required this.imageUrl,
+    required this.onTap,
+  });
+
+  final String name;
+  final String imageUrl;
+  final void Function() onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final isEmpty = name.isEmpty;
+
+    return MonnCard(
+      onTap: onTap,
+      child: Column(
+        spacing: 12,
+        children: [
+          FractionallySizedBox(
+            widthFactor: isEmpty ? .2 : .6,
+            child: AspectRatio(
+              aspectRatio: 4 / 3,
+              child: isEmpty
+                  ? iconoir.MediaImagePlus(color: theme.colorScheme.primary)
+                  : CounterStrikeImage(imageUrl),
+            ),
+          ),
+          Text(
+            isEmpty ? context.tr(LocaleKeys.counter_strike_pick_item) : name,
+            textAlign: .center,
+            style: theme.textTheme.titleLarge,
+          ),
+          if (!isEmpty)
+            Text(
+              context.tr(LocaleKeys.counter_strike_change_item),
+              style: theme.textTheme.bodyMedium?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+class _StatTrakField extends StatelessWidget {
+  const _StatTrakField({required this.isStatTrak, required this.onChanged});
+
+  final bool isStatTrak;
+  final ValueChanged<bool> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+
+    return Padding(
+      padding: const .only(left: 16),
+      child: Row(
+        children: [
+          Expanded(
+            child: Text(
+              'StatTrak™',
+              style: theme.textTheme.titleMedium?.copyWith(
+                color: AppColors.lightGray,
+                fontWeight: .w600,
+              ),
+            ),
+          ),
+          SegmentedButton<bool>(
+            showSelectedIcon: false,
+            selected: {isStatTrak},
+            onSelectionChanged: (selection) => onChanged(selection.single),
+            style: SegmentedButton.styleFrom(
+              selectedBackgroundColor: theme.colorScheme.primary,
+              selectedForegroundColor: theme.colorScheme.onPrimary,
+            ),
+            segments: [
+              ButtonSegment(
+                value: true,
+                label: Text(context.tr(LocaleKeys.common_yes)),
+              ),
+              ButtonSegment(
+                value: false,
+                label: Text(context.tr(LocaleKeys.common_no)),
+              ),
+            ],
+          ),
+        ],
       ),
     );
   }

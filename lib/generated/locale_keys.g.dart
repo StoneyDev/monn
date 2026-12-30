@@ -2,7 +2,7 @@
 
 // ignore_for_file: constant_identifier_names
 
-abstract class LocaleKeys {
+abstract class  LocaleKeys {
   static const common_delete_confirmation = 'common.delete_confirmation';
   static const common_dividends = 'common.dividends';
   static const common_dividend = 'common.dividend';
@@ -27,7 +27,6 @@ abstract class LocaleKeys {
   static const common_share_price = 'common.share_price';
   static const common_last_update = 'common.last_update';
   static const common_theme = 'common.theme';
-  static const common_image = 'common.image';
   static const common_wear = 'common.wear';
   static const common_exempt = 'common.exempt';
   static const common_no_longer_exempt = 'common.no_longer_exempt';
@@ -59,8 +58,7 @@ abstract class LocaleKeys {
   static const common_bought_on = 'common.bought_on';
   static const common_without_income_tax = 'common.without_income_tax';
   static const common_purchasing_tracking = 'common.purchasing_tracking';
-  static const common_price_and_purchase_date =
-      'common.price_and_purchase_date';
+  static const common_price_and_purchase_date = 'common.price_and_purchase_date';
   static const common_opening_account = 'common.opening_account';
   static const common_deletion_warning = 'common.deletion_warning';
   static const common_backup = 'common.backup';
@@ -82,6 +80,8 @@ abstract class LocaleKeys {
   static const common_gross = 'common.gross';
   static const common_net = 'common.net';
   static const common_oh_no = 'common.oh_no';
+  static const common_yes = 'common.yes';
+  static const common_no = 'common.no';
   static const common = 'common';
   static const restore_title = 'restore.title';
   static const restore_confirmation = 'restore.confirmation';
@@ -183,14 +183,10 @@ abstract class LocaleKeys {
   static const filters_reset = 'filters.reset';
   static const filters_all_years = 'filters.all_years';
   static const filters_no_results = 'filters.no_results';
-  static const filters_sort_by_start_amount_desc =
-      'filters.sort_by_start_amount_desc';
-  static const filters_sort_by_start_amount_asc =
-      'filters.sort_by_start_amount_asc';
-  static const filters_sort_by_final_amount_desc =
-      'filters.sort_by_final_amount_desc';
-  static const filters_sort_by_final_amount_asc =
-      'filters.sort_by_final_amount_asc';
+  static const filters_sort_by_start_amount_desc = 'filters.sort_by_start_amount_desc';
+  static const filters_sort_by_start_amount_asc = 'filters.sort_by_start_amount_asc';
+  static const filters_sort_by_final_amount_desc = 'filters.sort_by_final_amount_desc';
+  static const filters_sort_by_final_amount_asc = 'filters.sort_by_final_amount_asc';
   static const filters = 'filters';
   static const theme_mode_dark = 'theme_mode.dark';
   static const theme_mode_light = 'theme_mode.light';
@@ -206,4 +202,26 @@ abstract class LocaleKeys {
   static const history_first_point = 'history.first_point';
   static const history_unavailable = 'history.unavailable';
   static const history = 'history';
+  static const counter_strike_pick_item = 'counter_strike.pick_item';
+  static const counter_strike_change_item = 'counter_strike.change_item';
+  static const counter_strike_search = 'counter_strike.search';
+  static const counter_strike_no_results = 'counter_strike.no_results';
+  static const counter_strike_catalog_error = 'counter_strike.catalog_error';
+  static const counter_strike_item_required = 'counter_strike.item_required';
+  static const counter_strike_wear_required = 'counter_strike.wear_required';
+  static const counter_strike_wear_to_specify = 'counter_strike.wear_to_specify';
+  static const counter_strike_no_price = 'counter_strike.no_price';
+  static const counter_strike_category_all = 'counter_strike.category.all';
+  static const counter_strike_category_knives = 'counter_strike.category.knives';
+  static const counter_strike_category_gloves = 'counter_strike.category.gloves';
+  static const counter_strike_category_rifles = 'counter_strike.category.rifles';
+  static const counter_strike_category_pistols = 'counter_strike.category.pistols';
+  static const counter_strike_category_smgs = 'counter_strike.category.smgs';
+  static const counter_strike_category_heavy = 'counter_strike.category.heavy';
+  static const counter_strike_category_equipment = 'counter_strike.category.equipment';
+  static const counter_strike_category_cases = 'counter_strike.category.cases';
+  static const counter_strike_category_capsules = 'counter_strike.category.capsules';
+  static const counter_strike_category = 'counter_strike.category';
+  static const counter_strike = 'counter_strike';
+
 }

@@ -6,6 +6,7 @@ import 'package:monn/shared/local/database.dart';
 import 'generated/schema.dart';
 import 'generated/schema_v1.dart' as v1;
 import 'generated/schema_v2.dart' as v2;
+import 'generated/schema_v5.dart' as v5;
 
 void main() {
   late SchemaVerifier verifier;
@@ -123,5 +124,45 @@ void main() {
         );
       },
     );
+  });
+
+  test('should_keepItemsAndDeduceExterior_when_migratingToV6', () async {
+    final schema = await verifier.schemaAt(5);
+    final oldDb = v5.DatabaseAtV5(schema.newConnection());
+    addTearDown(oldDb.close);
+    for (final (imageId, wear) in [
+      ('glock18RameseSReach', .2),
+      ('ursusFade', null),
+      ('prisma2Case', null),
+    ]) {
+      await oldDb
+          .into(oldDb.counterStrikeEntries)
+          .insert(
+            v5.CounterStrikeEntriesCompanion.insert(
+              boughtAt: 0,
+              lastUpdate: 0,
+              imageId: imageId,
+              purchaseValue: 10,
+              currentValue: 20,
+              quantity: 3,
+              wear: Value(wear),
+            ),
+          );
+    }
+    final db = AppDatabase(schema.newConnection());
+    addTearDown(db.close);
+
+    final entries = await db.select(db.counterStrikeEntries).get();
+
+    expect(entries.map((entry) => entry.marketHashName), [
+      "Glock-18 | Ramese's Reach (Field-Tested)",
+      '★ Ursus Knife | Fade',
+      'Prisma 2 Case',
+    ]);
+    expect(
+      entries.map((entry) => entry.imageUrl),
+      everyElement(startsWith('https://')),
+    );
+    expect(entries.map((entry) => entry.currentValue), [20, 20, 20]);
   });
 }

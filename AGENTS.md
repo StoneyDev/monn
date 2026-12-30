@@ -195,7 +195,8 @@ lib/features/<feature_name>/
 - `reit/` - Real estate investment trusts with dividend tracking
 - `crowdfunding/` - Crowdfunding investments
 - `cash/` - Cash holdings
-- `counter_strike/` - Counter-Strike item investments
+- `counter_strike/` - Counter-Strike items, with the ByMykel/CSGO-API catalog
+  (cached 30 days on disk) and Skinport median sale prices (Brotli responses)
 - `savings_book/` - Traditional savings accounts
 
 **Core Features:**
@@ -481,7 +482,6 @@ Translation files: `assets/translations/en.json`, `assets/translations/fr.json`
 Feature-specific UI extensions stay in their presentation feature:
 - `dashboard/presentation/dashboard_screen/savings_type_ui.dart` - savings routes and icons
 - `cryptocurrency/presentation/cryptocurrency_ui.dart` - cryptocurrency logos
-- `counter_strike/presentation/counter_strike_ui.dart` - Counter-Strike item images
 
 **Widgets** (`lib/shared/widgets/`):
 - Fields: `monn_field_number.dart`, `monn_field_text.dart`, `monn_field_date.dart`
