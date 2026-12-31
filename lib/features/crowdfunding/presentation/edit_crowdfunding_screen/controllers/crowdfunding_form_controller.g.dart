@@ -43,7 +43,7 @@ final class CrowdfundingFormControllerProvider
 }
 
 String _$crowdfundingFormControllerHash() =>
-    r'4934346e65039eab028af20b406cd9c1f81a4273';
+    r'89b02f0525015a40a873f9f07f429c3dde4ff4a0';
 
 abstract class _$CrowdfundingFormController
     extends $Notifier<CrowdfundingForm> {

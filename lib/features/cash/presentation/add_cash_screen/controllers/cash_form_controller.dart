@@ -26,7 +26,7 @@ class CashFormController extends _$CashFormController {
     final result = await AsyncValue.guard(
       () => repository.editCash(
         CashEntriesCompanion(
-          id: state.id != null ? Value(state.id!) : const Value.absent(),
+          id: .absentIfNull(state.id),
           label: Value(state.label),
           value: Value(double.parse(state.value)),
         ),

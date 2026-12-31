@@ -12,7 +12,6 @@ class AppColors {
   static const Color gray300 = Color(0xff2a2a2a);
   static const Color gray = Color(0xff000000);
   static const Color gray700 = Color(0xff111111);
-  static const Color green50 = Color(0xffeffef5);
   static const Color green = Color(0xff16833F);
   static const Color greenDark = Color(0xff27DC58);
   static const Color red50 = Color(0xfff7e6e8);

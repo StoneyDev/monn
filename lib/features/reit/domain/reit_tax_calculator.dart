@@ -1,133 +1,28 @@
-import 'package:freezed_annotation/freezed_annotation.dart';
-
-part 'reit_tax_calculator.freezed.dart';
+import 'package:monn/features/freelance/domain/freelance_calculator.dart';
 
 class ReitTaxCalculator {
   const ReitTaxCalculator._();
 
-  // Social charges rate since January 1, 2026:
-  // - 18.6%: PEA, SCPI, dividends, capital gains
-  // - 17.2%: Life insurance, PEL, CEL, PEP, rental income
-  // Source: https://www.vie-publique.fr/loi/300445-loi-de-financement-de-la-securite-sociale-2026-retraites-lfss
-  static const double socialChargesRate = 0.186;
-  static const double freelanceAbatementRate = 0.34;
+  // SCPI rents are taxed as rental income: the CSG rate stays at 9.2% in 2026,
+  // plus 0.5% CRDS and 7.5% solidarity levy. The 18.6% rate only applies to
+  // PEA, dividends and capital gains on securities.
+  // Source: https://www.impots.gouv.fr/www2/fichiers/documentation/brochure/ir_2026/pdf_som/nouveautes.pdf
+  static const double socialChargesRate = 0.172;
 
-  // 2026 income tax on 2025 income, for one tax share.
-  // Used as an estimate for 2026 income until the 2027 scale is published.
-  static const List<_TaxBracket> _taxBrackets = [
-    _TaxBracket(threshold: 11600, rate: 0),
-    _TaxBracket(threshold: 29579, rate: 0.11),
-    _TaxBracket(threshold: 84577, rate: 0.30),
-    _TaxBracket(threshold: 181917, rate: 0.41),
-    _TaxBracket(threshold: double.infinity, rate: 0.45),
-  ];
-
-  static const double _decoteCoefficient = 897;
-
-  static double _calculateIncomeTax(double netImposable) {
-    if (netImposable <= 0) return 0;
-
-    var totalTax = 0.0;
-    var previousThreshold = 0.0;
-
-    for (final bracket in _taxBrackets) {
-      if (netImposable <= previousThreshold) break;
-
-      final taxableInBracket =
-          (netImposable.clamp(previousThreshold, bracket.threshold) -
-                  previousThreshold)
-              .clamp(0, double.infinity);
-
-      totalTax += taxableInBracket * bracket.rate;
-      previousThreshold = bracket.threshold;
-    }
-
-    return _applyDecote(totalTax);
-  }
-
-  static double _applyDecote(double grossTax) {
-    if (grossTax <= 0) return 0;
-    final decote = (_decoteCoefficient - grossTax * 0.4525).clamp(0, grossTax);
-    return grossTax - decote;
-  }
-
-  /// Get the marginal tax rate (TMI) for a given taxable income
-  static double getTMI(double netImposable) {
-    if (netImposable <= 0) return 0;
-
-    for (final bracket in _taxBrackets) {
-      if (netImposable <= bracket.threshold) {
-        return bracket.rate;
-      }
-    }
-    return _taxBrackets.last.rate;
-  }
-
-  /// Calculate SCPI taxes based on freelance income and SCPI dividends
-  /// Uses the marginal method: calculates the additional tax from SCPI income
-  static ReitTaxResult calculate({
+  // Marginal method: only the income tax added on top of the freelance income.
+  static double calculateNetAfterTax({
     required double freelanceAnnualRevenue,
     required double reitDividends,
   }) {
-    // Freelance net imposable (after 34% abatement)
-    final freelanceNetImposable =
-        freelanceAnnualRevenue * (1 - freelanceAbatementRate);
-
-    // SCPI dividends are added directly (no abatement in régime réel)
-    final totalNetImposable = freelanceNetImposable + reitDividends;
-
-    // Calculate income tax with and without SCPI
-    final incomeTaxWithoutReit = _calculateIncomeTax(freelanceNetImposable);
-    final incomeTaxWithReit = _calculateIncomeTax(totalNetImposable);
-
-    // Marginal income tax on SCPI dividends
-    final reitIncomeTax = incomeTaxWithReit - incomeTaxWithoutReit;
-
-    // Social charges (18.6% on SCPI dividends)
-    final reitSocialCharges = reitDividends * socialChargesRate;
-
-    // Total tax on SCPI
-    final reitTotalTax = reitIncomeTax + reitSocialCharges;
-
-    // Net after tax
-    final reitNetAfterTax = reitDividends - reitTotalTax;
-
-    // Effective tax rate on SCPI
-    final effectiveTaxRate = reitDividends > 0
-        ? reitTotalTax / reitDividends
-        : 0.0;
-
-    // TMI based on total income
-    final tmi = getTMI(totalNetImposable);
-
-    return ReitTaxResult(
-      reitDividends: reitDividends,
-      reitIncomeTax: reitIncomeTax,
-      reitSocialCharges: reitSocialCharges,
-      reitTotalTax: reitTotalTax,
-      reitNetAfterTax: reitNetAfterTax,
-      effectiveTaxRate: effectiveTaxRate,
-      tmi: tmi,
+    final freelanceNetImposable = FreelanceCalculator.calculateNetImposable(
+      freelanceAnnualRevenue,
     );
+    final incomeTax =
+        FreelanceCalculator.calculateIncomeTax(
+          freelanceNetImposable + reitDividends,
+        ) -
+        FreelanceCalculator.calculateIncomeTax(freelanceNetImposable);
+
+    return reitDividends * (1 - socialChargesRate) - incomeTax;
   }
-}
-
-class _TaxBracket {
-  const _TaxBracket({required this.threshold, required this.rate});
-
-  final double threshold;
-  final double rate;
-}
-
-@freezed
-abstract class ReitTaxResult with _$ReitTaxResult {
-  const factory ReitTaxResult({
-    required double reitDividends,
-    required double reitIncomeTax,
-    required double reitSocialCharges,
-    required double reitTotalTax,
-    required double reitNetAfterTax,
-    required double effectiveTaxRate,
-    required double tmi,
-  }) = _ReitTaxResult;
 }

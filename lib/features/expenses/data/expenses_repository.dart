@@ -29,7 +29,7 @@ class ExpensesRepository {
     _db.budgetEntries,
   )..where((t) => t.id.equals(1))).watchSingleOrNull();
 
-  Future<void> saveBudget(BudgetEntriesCompanion budget) =>
+  Future<void> saveBudget(Insertable<BudgetEntry> budget) =>
       _db.into(_db.budgetEntries).insertOnConflictUpdate(budget);
 }
 

@@ -24,6 +24,7 @@ class CrowdfundingTransactionCard extends ConsumerWidget {
 
     return MonnCard(
       onLongPress: () async {
+        ref.invalidate(crowdfundingFormControllerProvider);
         ref
             .read(crowdfundingFormControllerProvider.notifier)
             .set(

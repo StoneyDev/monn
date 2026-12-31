@@ -33,10 +33,10 @@ class CashScreen extends ConsumerWidget {
       ),
       floatingActionButton: IconButton.filled(
         icon: iconoir.Plus(color: Theme.of(context).colorScheme.onPrimary),
-        onPressed: () => Navigator.push(
-          context,
-          MaterialPageRoute<void>(builder: (_) => const AddCashScreen()),
-        ),
+        onPressed: () async {
+          ref.invalidate(cashFormControllerProvider);
+          await context.push<void>(const AddCashScreen());
+        },
       ),
       body: Column(
         children: [
@@ -94,25 +94,29 @@ class _CashCard extends ConsumerWidget {
           ),
         ],
       ),
-      onTap: () => context.push<void>(
-        fullscreenDialog: true,
-        AmountScreen(
-          initialValue: cash.value,
-          onSubmit: () async {
-            final success = await ref
+      onTap: () async {
+        ref.invalidate(cashFormControllerProvider);
+        await context.push<void>(
+          fullscreenDialog: true,
+          AmountScreen(
+            initialValue: cash.value,
+            onSubmit: () async {
+              final success = await ref
+                  .read(cashFormControllerProvider.notifier)
+                  .submit();
+
+              if (!context.mounted) return;
+              if (!success) return context.showSaveError();
+
+              ref.invalidate(cashFormControllerProvider);
+              Navigator.pop(context);
+            },
+            onChanged: (newAmount) => ref
                 .read(cashFormControllerProvider.notifier)
-                .submit();
-
-            if (!context.mounted || !success) return;
-
-            ref.invalidate(cashFormControllerProvider);
-            Navigator.pop(context);
-          },
-          onChanged: (newAmount) => ref
-              .read(cashFormControllerProvider.notifier)
-              .set(id: cash.id, label: cash.label, value: newAmount),
-        ),
-      ),
+                .set(id: cash.id, label: cash.label, value: newAmount),
+          ),
+        );
+      },
       child: Row(
         spacing: 16,
         children: [

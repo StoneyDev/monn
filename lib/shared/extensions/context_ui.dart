@@ -1,4 +1,7 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
+import 'package:monn/generated/locale_keys.g.dart';
+import 'package:monn/shared/widgets/monn_snack_bar.dart';
 import 'package:monn/utils/app_colors.dart';
 
 extension ContextUi on BuildContext {
@@ -19,5 +22,7 @@ extension ContextUi on BuildContext {
     return result;
   }
 
-  bool get isKeyboardVisible => MediaQuery.viewInsetsOf(this).bottom > 0;
+  void showSaveError() => ScaffoldMessenger.of(this).showSnackBar(
+    MonnSnackBar.error(message: tr(LocaleKeys.common_save_failed)),
+  );
 }

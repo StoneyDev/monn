@@ -41,7 +41,7 @@ final class PeaFormControllerProvider
   }
 }
 
-String _$peaFormControllerHash() => r'a9353d889fb8e1896eba704d579c583ab3c5caf4';
+String _$peaFormControllerHash() => r'f54ceab016fb0971007ea44949621d51749ceb4c';
 
 abstract class _$PeaFormController extends $Notifier<PeaForm> {
   PeaForm build();

@@ -101,7 +101,7 @@ Future<void> deleteReit(Ref ref, int id) {
 Stream<PayoutReportData> watchPayoutReportReit(Ref ref) async* {
   final repository = ref.watch(reitRepositoryProvider);
   final startAmount = await ref.watch(
-    getSavingsProvider(
+    watchSavingProvider(
       type: SavingsType.reit,
     ).selectAsync((savings) => savings?.startAmount ?? 0),
   );

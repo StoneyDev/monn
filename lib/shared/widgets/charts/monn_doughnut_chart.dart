@@ -98,5 +98,6 @@ class _DonutPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_) => false;
+  bool shouldRepaint(_DonutPainter oldDelegate) =>
+      oldDelegate.chart != chart || oldDelegate.textColor != textColor;
 }

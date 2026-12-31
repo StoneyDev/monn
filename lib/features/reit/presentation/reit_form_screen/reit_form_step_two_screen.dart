@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:monn/features/reit/presentation/reit_form_screen/controllers/reit_dividend_form_controller.dart';
 import 'package:monn/generated/locale_keys.g.dart';
+import 'package:monn/shared/extensions/context_ui.dart';
 import 'package:monn/shared/widgets/fields/monn_field_date.dart';
 import 'package:monn/shared/widgets/fields/monn_field_number.dart';
 import 'package:monn/shared/widgets/monn_app_bar.dart';
@@ -62,7 +63,8 @@ class _ReitFormStepTwoScreenState extends ConsumerState<ReitFormStepTwoScreen> {
               final success = await ref
                   .read(reitDividendFormControllerProvider.notifier)
                   .submit();
-              if (!context.mounted || !success) return;
+              if (!context.mounted) return;
+              if (!success) return context.showSaveError();
 
               ref.invalidate(reitDividendFormControllerProvider);
               Navigator.of(context)

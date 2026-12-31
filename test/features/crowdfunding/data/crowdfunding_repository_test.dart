@@ -197,8 +197,8 @@ void main() {
       ).thenAnswer((_) => Stream.value(crowdfundings));
 
       when(
-        savingRepository.getSavings(any),
-      ).thenAnswer((_) => Future.value(savings));
+        savingRepository.watchSaving(any),
+      ).thenAnswer((_) => Stream.value(savings));
 
       // Act
       final listener = MockListener<AsyncValue<PayoutReportData>>();
@@ -283,8 +283,8 @@ void main() {
       ).thenAnswer((_) => Stream.value(crowdfundings));
 
       when(
-        savingRepository.getSavings(any),
-      ).thenAnswer((_) => Future.value(savings));
+        savingRepository.watchSaving(any),
+      ).thenAnswer((_) => Stream.value(savings));
 
       // Act
       final listener = MockListener<AsyncValue<PayoutReportData>>();

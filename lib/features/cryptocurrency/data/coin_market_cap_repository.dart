@@ -25,9 +25,17 @@ class CoinMarketCapRepository {
 
 @Riverpod(keepAlive: true)
 CoinMarketCapRepository coinMarketCapRepository(Ref ref) {
-  final dio = Dio();
-  dio.options.headers['X-CMC_PRO_API_KEY'] = const String.fromEnvironment(
-    'COIN_MARKET_CAP_KEY',
+  const timeout = Duration(seconds: 15);
+  final dio = Dio(
+    BaseOptions(
+      connectTimeout: timeout,
+      receiveTimeout: timeout,
+      headers: {
+        'X-CMC_PRO_API_KEY': const String.fromEnvironment(
+          'COIN_MARKET_CAP_KEY',
+        ),
+      },
+    ),
   );
   return CoinMarketCapRepository(CoinMarketCapApi(dio));
 }
@@ -70,7 +78,7 @@ Future<List<CryptocurrencyEntry>> getCryptoPriceMarket(Ref ref) async {
         priceMarket: Value(market!.quote.priceUsd.price),
         lastUpdate: Value(now),
       );
-      await cryptoRepository.editCryptocurrency(crypto: companion);
+      await cryptoRepository.editCryptocurrency(companion);
       cryptocurrencies.add(crypto.copyWithCompanion(companion));
     } else {
       cryptocurrencies.add(crypto);

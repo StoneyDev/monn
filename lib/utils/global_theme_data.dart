@@ -191,11 +191,6 @@ class GlobalThemeData {
     statusBarBrightness: Brightness.light,
   );
 
-  static const List<BoxShadow> shadow = [
-    BoxShadow(color: Color(0x1A0C0C0D), offset: Offset(0, 1), blurRadius: 4),
-    BoxShadow(color: Color(0x0D0C0C0D), offset: Offset(0, 1), blurRadius: 4),
-  ];
-
   static InputDecoration inputDecoration(BuildContext context) {
     final inputBorder = OutlineInputBorder(
       borderRadius: const BorderRadius.all(Radius.circular(20)),

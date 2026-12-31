@@ -97,53 +97,53 @@ final class WatchSavingsProvider
 
 String _$watchSavingsHash() => r'758ecfefbd2d1032fdda62caf5ea6f93a43802f9';
 
-@ProviderFor(getSavings)
-final getSavingsProvider = GetSavingsFamily._();
+@ProviderFor(watchSaving)
+final watchSavingProvider = WatchSavingFamily._();
 
-final class GetSavingsProvider
+final class WatchSavingProvider
     extends
         $FunctionalProvider<
           AsyncValue<SavingsEntry?>,
           SavingsEntry?,
-          FutureOr<SavingsEntry?>
+          Stream<SavingsEntry?>
         >
-    with $FutureModifier<SavingsEntry?>, $FutureProvider<SavingsEntry?> {
-  GetSavingsProvider._({
-    required GetSavingsFamily super.from,
+    with $FutureModifier<SavingsEntry?>, $StreamProvider<SavingsEntry?> {
+  WatchSavingProvider._({
+    required WatchSavingFamily super.from,
     required SavingsType super.argument,
   }) : super(
          retry: null,
-         name: r'getSavingsProvider',
+         name: r'watchSavingProvider',
          isAutoDispose: true,
          dependencies: null,
          $allTransitiveDependencies: null,
        );
 
   @override
-  String debugGetCreateSourceHash() => _$getSavingsHash();
+  String debugGetCreateSourceHash() => _$watchSavingHash();
 
   @override
   String toString() {
-    return r'getSavingsProvider'
+    return r'watchSavingProvider'
         ''
         '($argument)';
   }
 
   @$internal
   @override
-  $FutureProviderElement<SavingsEntry?> $createElement(
+  $StreamProviderElement<SavingsEntry?> $createElement(
     $ProviderPointer pointer,
-  ) => $FutureProviderElement(pointer);
+  ) => $StreamProviderElement(pointer);
 
   @override
-  FutureOr<SavingsEntry?> create(Ref ref) {
+  Stream<SavingsEntry?> create(Ref ref) {
     final argument = this.argument as SavingsType;
-    return getSavings(ref, type: argument);
+    return watchSaving(ref, type: argument);
   }
 
   @override
   bool operator ==(Object other) {
-    return other is GetSavingsProvider && other.argument == argument;
+    return other is WatchSavingProvider && other.argument == argument;
   }
 
   @override
@@ -152,22 +152,22 @@ final class GetSavingsProvider
   }
 }
 
-String _$getSavingsHash() => r'a632fdd1ff27ba185f3903ece5292ed04cc1f8c5';
+String _$watchSavingHash() => r'f250feb78301e86c9261e5b78c732e0b8d58146e';
 
-final class GetSavingsFamily extends $Family
-    with $FunctionalFamilyOverride<FutureOr<SavingsEntry?>, SavingsType> {
-  GetSavingsFamily._()
+final class WatchSavingFamily extends $Family
+    with $FunctionalFamilyOverride<Stream<SavingsEntry?>, SavingsType> {
+  WatchSavingFamily._()
     : super(
         retry: null,
-        name: r'getSavingsProvider',
+        name: r'watchSavingProvider',
         dependencies: null,
         $allTransitiveDependencies: null,
         isAutoDispose: true,
       );
 
-  GetSavingsProvider call({required SavingsType type}) =>
-      GetSavingsProvider._(argument: type, from: this);
+  WatchSavingProvider call({required SavingsType type}) =>
+      WatchSavingProvider._(argument: type, from: this);
 
   @override
-  String toString() => r'getSavingsProvider';
+  String toString() => r'watchSavingProvider';
 }

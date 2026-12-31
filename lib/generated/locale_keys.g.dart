@@ -38,7 +38,6 @@ abstract class LocaleKeys {
   static const common_total_amount_invested = 'common.total_amount_invested';
   static const common_tracking_earnings = 'common.tracking_earnings';
   static const common_withdrawal = 'common.withdrawal';
-  static const common_add_savings = 'common.add_savings';
   static const common_add_savings_book = 'common.add_savings_book';
   static const common_part = 'common.part';
   static const common_worth = 'common.worth';
@@ -57,12 +56,10 @@ abstract class LocaleKeys {
   static const common_receive_at = 'common.receive_at';
   static const common_sold_on = 'common.sold_on';
   static const common_bought_on = 'common.bought_on';
-  static const common_without_income_tax = 'common.without_income_tax';
   static const common_purchasing_tracking = 'common.purchasing_tracking';
   static const common_price_and_purchase_date =
       'common.price_and_purchase_date';
   static const common_opening_account = 'common.opening_account';
-  static const common_deletion_warning = 'common.deletion_warning';
   static const common_backup = 'common.backup';
   static const common_no_backup = 'common.no_backup';
   static const common_import = 'common.import';
@@ -75,13 +72,13 @@ abstract class LocaleKeys {
   static const common_replace_value = 'common.replace_value';
   static const common_new_total = 'common.new_total';
   static const common_annual_yield = 'common.annual_yield';
-  static const common_average_yield = 'common.average_yield';
   static const common_payback = 'common.payback';
   static const common_payback_years = 'common.payback_years';
   static const common_payback_recovered = 'common.payback_recovered';
   static const common_gross = 'common.gross';
   static const common_net = 'common.net';
   static const common_oh_no = 'common.oh_no';
+  static const common_save_failed = 'common.save_failed';
   static const common = 'common';
   static const restore_title = 'restore.title';
   static const restore_confirmation = 'restore.confirmation';
@@ -96,7 +93,6 @@ abstract class LocaleKeys {
   static const button_cancel = 'button.cancel';
   static const button_close = 'button.close';
   static const button_retry = 'button.retry';
-  static const button_ok = 'button.ok';
   static const button_validate = 'button.validate';
   static const button_save = 'button.save';
   static const button_update_data = 'button.update_data';
@@ -192,10 +188,6 @@ abstract class LocaleKeys {
   static const filters_sort_by_final_amount_asc =
       'filters.sort_by_final_amount_asc';
   static const filters = 'filters';
-  static const theme_mode_dark = 'theme_mode.dark';
-  static const theme_mode_light = 'theme_mode.light';
-  static const theme_mode_system = 'theme_mode.system';
-  static const theme_mode = 'theme_mode';
   static const history_title = 'history.title';
   static const history_since = 'history.since';
   static const history_month = 'history.month';

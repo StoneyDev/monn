@@ -35,7 +35,6 @@
     "total_amount_invested": "Montant total investi",
     "tracking_earnings": "Suivi des gains",
     "withdrawal": "Retrait",
-    "add_savings": "Ajouter une épargne",
     "add_savings_book": "Ajouter un livret",
     "part": "Part",
     "worth": "Valeur",
@@ -54,11 +53,9 @@
     "receive_at": "Reçu le",
     "sold_on": "Vendu le",
     "bought_on": "Acheté le {}",
-    "without_income_tax": "(sans IR: 18.6%)",
     "purchasing_tracking": "Suivi des achats",
     "price_and_purchase_date": "Prix à {} le {}",
     "opening_account": "Ouvert depuis {} ans / {}",
-    "deletion_warning": "Voulez-vous vraiment supprimer ?",
     "backup": "Sauvegarde",
     "no_backup": "Aucune sauvegarde",
     "import": "Importer",
@@ -71,13 +68,13 @@
     "replace_value": "Remplacer la valeur",
     "new_total": "Nouveau total",
     "annual_yield": "Rendement annuel",
-    "average_yield": "Rendement moyen",
     "payback": "Récupération",
     "payback_years": "{} ans",
     "payback_recovered": "Récupéré",
     "gross": "Brut",
     "net": "Net",
-    "oh_no": "Oh non !"
+    "oh_no": "Oh non !",
+    "save_failed": "L'enregistrement a échoué"
   },
   "restore": {
     "title": "Restaurer",
@@ -94,7 +91,6 @@
     "cancel": "Annuler",
     "close": "Fermer",
     "retry": "Réessayer",
-    "ok": "OK",
     "validate": "Valider",
     "save": "Sauvegarder",
     "update_data": "Mettre à jour les données"
@@ -193,11 +189,6 @@
     "sort_by_start_amount_asc": "Montant initial (croissant)",
     "sort_by_final_amount_desc": "Montant actuel (décroissant)",
     "sort_by_final_amount_asc": "Montant actuel (croissant)"
-  },
-  "theme_mode": {
-    "dark": "Sombre",
-    "light": "Clair",
-    "system": "Système"
   },
   "history": {
     "title": "Évolution du patrimoine",

@@ -1,15 +1,11 @@
-import 'package:drift/drift.dart' show Value;
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_riverpod/legacy.dart';
 import 'package:iconoir_flutter/iconoir_flutter.dart' as iconoir;
-import 'package:monn/features/amount/presentation/amount_screen.dart';
 import 'package:monn/features/cto/data/cto_repository.dart';
 import 'package:monn/features/cto/presentation/cto_form_screen/controllers/cto_form_controller.dart';
 import 'package:monn/features/cto/presentation/cto_form_screen/cto_form_screen.dart';
-import 'package:monn/features/portfolio/data/savings_repository.dart';
-import 'package:monn/features/portfolio/presentation/controllers/edit_savings_controller.dart';
+import 'package:monn/features/portfolio/presentation/start_amount_button.dart';
 import 'package:monn/generated/locale_keys.g.dart';
 import 'package:monn/shared/domain/savings.dart';
 import 'package:monn/shared/extensions/context_ui.dart';
@@ -26,15 +22,12 @@ import 'package:monn/shared/widgets/payout_report.dart';
 import 'package:monn/utils/app_colors.dart';
 import 'package:wolt_modal_sheet/wolt_modal_sheet.dart';
 
-final _startAmountProvider = StateProvider<String>((_) => '');
-
 class CtoScreen extends ConsumerWidget {
   const CtoScreen({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final locale = context.locale.toString();
-    final savingsCto = ref.watch(getSavingsProvider(type: .cto));
     final ctos = ref.watch(watchCtosProvider);
     final report = ref.watch(watchPayoutReportCtoProvider).value;
 
@@ -65,47 +58,7 @@ class CtoScreen extends ConsumerWidget {
                           context,
                         ).textTheme.headlineMedium?.copyWith(fontWeight: .w900),
                       ),
-                      switch (savingsCto) {
-                        AsyncData(:final value) => OutlinedButton(
-                          child: Text(
-                            (value?.startAmount ?? 0).simpleCurrency(locale),
-                            style: Theme.of(context).textTheme.titleMedium
-                                ?.copyWith(color: AppColors.lightGray),
-                          ),
-                          onPressed: () => context.push<void>(
-                            fullscreenDialog: true,
-                            AmountScreen(
-                              initialValue: value?.startAmount ?? 0,
-                              onChanged: (value) =>
-                                  ref
-                                          .read(_startAmountProvider.notifier)
-                                          .state =
-                                      value,
-                              onSubmit: () async {
-                                final newValue = ref.read(_startAmountProvider);
-                                final newSaving = SavingsEntriesCompanion(
-                                  id: .absentIfNull(value?.id),
-                                  type: Value(SavingsType.cto.name),
-                                  startAmount: Value(.parse(newValue)),
-                                );
-
-                                final success = await ref
-                                    .read(
-                                      editSavingsControllerProvider.notifier,
-                                    )
-                                    .submit(newSaving);
-                                if (!context.mounted || !success) return;
-
-                                ref
-                                  ..invalidate(_startAmountProvider)
-                                  ..invalidate(getSavingsProvider(type: .cto));
-                                Navigator.pop(context);
-                              },
-                            ),
-                          ),
-                        ),
-                        _ => const SizedBox.shrink(),
-                      },
+                      const StartAmountButton(.cto),
                     ],
                   ),
                   PayoutReport(netProfit: report?.totalNetProfit ?? 0),
@@ -155,6 +108,7 @@ class _CtoCard extends ConsumerWidget {
 
     return MonnCard(
       onTap: () async {
+        ref.invalidate(ctoFormControllerProvider);
         ref
             .read(ctoFormControllerProvider.notifier)
             .set(

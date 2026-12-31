@@ -46,7 +46,7 @@ Stream<List<CrowdfundingEntry>> watchCrowdfundings(Ref ref) async* {
 Stream<PayoutReportData> watchPayoutReportCrowdfunding(Ref ref) async* {
   final repository = ref.watch(crowdfundingRepositoryProvider);
   final startAmount = await ref.watch(
-    getSavingsProvider(
+    watchSavingProvider(
       type: SavingsType.crowdfunding,
     ).selectAsync((data) => data?.startAmount ?? 0),
   );

@@ -1,4 +1,5 @@
 import 'package:drift/drift.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:monn/features/pea/data/pea_repository.dart';
 import 'package:monn/shared/local/database.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -11,15 +12,17 @@ typedef PeaForm = ({String equity, String costAverage, bool isDirty});
 class PeaFormController extends _$PeaFormController {
   @override
   PeaForm build() {
-    final pea = ref.watch(getPeaProvider);
-
-    return pea.maybeWhen(
-      data: (value) => (
-        equity: (value?.equity ?? '').toString(),
-        costAverage: (value?.costAverage ?? '').toString(),
-        isDirty: false,
+    // Only the edited fields: a price refresh must not reset the draft.
+    final (equity, costAverage) = ref.watch(
+      getPeaProvider.select(
+        (pea) => (pea.value?.equity, pea.value?.costAverage),
       ),
-      orElse: () => (equity: '', costAverage: '', isDirty: false),
+    );
+
+    return (
+      equity: '${equity ?? ''}',
+      costAverage: '${costAverage ?? ''}',
+      isDirty: false,
     );
   }
 
@@ -51,20 +54,15 @@ class PeaFormController extends _$PeaFormController {
   Future<bool> submit() async {
     final repository = ref.read(peaRepositoryProvider);
 
-    final newEquity = int.parse(state.equity);
-    final newCostAverage = double.parse(state.costAverage);
-
-    await ref.read(getPeaProvider.future);
-
-    if (!ref.mounted) return false;
-
-    final companion = PeaEntriesCompanion(
-      id: const Value(1),
-      equity: Value(newEquity),
-      costAverage: Value(newCostAverage),
+    final result = await AsyncValue.guard(
+      () => repository.editPea(
+        PeaEntriesCompanion(
+          id: const Value(1),
+          equity: Value(.parse(state.equity)),
+          costAverage: Value(.parse(state.costAverage)),
+        ),
+      ),
     );
-
-    final result = await AsyncValue.guard(() => repository.editPea(companion));
 
     if (!ref.mounted) return false;
 

@@ -42,7 +42,7 @@ final class CashFormControllerProvider
 }
 
 String _$cashFormControllerHash() =>
-    r'01f20572d04e403aa1504031838b9f3492882d59';
+    r'100ece50863649e164760f9b56d35db11378e0cc';
 
 abstract class _$CashFormController extends $Notifier<CashForm> {
   CashForm build();

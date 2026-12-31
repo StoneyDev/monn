@@ -1,9 +1,9 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:monn/features/portfolio/data/savings_repository.dart';
 import 'package:monn/features/savings_book/presentation/savings_book_form_screen/controllers/savings_book_form_controller.dart';
 import 'package:monn/generated/locale_keys.g.dart';
+import 'package:monn/shared/extensions/context_ui.dart';
 import 'package:monn/shared/widgets/fields/monn_field_number.dart';
 import 'package:monn/shared/widgets/fields/monn_field_text.dart';
 import 'package:monn/shared/widgets/monn_app_bar.dart';
@@ -60,11 +60,10 @@ class _SavingsBookFormScreenState extends ConsumerState<SavingsBookFormScreen> {
             final success = await ref
                 .read(savingsBookFormControllerProvider.notifier)
                 .submit();
-            if (!context.mounted || !success) return;
+            if (!context.mounted) return;
+            if (!success) return context.showSaveError();
 
-            ref
-              ..invalidate(savingsBookFormControllerProvider)
-              ..invalidate(getSavingsProvider(type: .savingsBook));
+            ref.invalidate(savingsBookFormControllerProvider);
             Navigator.pop(context);
           },
         ),

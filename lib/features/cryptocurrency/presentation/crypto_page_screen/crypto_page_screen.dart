@@ -75,6 +75,7 @@ class CryptoPageScreen extends ConsumerWidget {
                           ),
                         ),
                         onPressed: () async {
+                          ref.invalidate(cryptoFormControllerProvider);
                           ref
                               .read(cryptoFormControllerProvider.notifier)
                               .set(crypto: cryptoWithTx.crypto);

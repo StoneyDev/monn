@@ -191,9 +191,6 @@ class _AddCounterStrikeScreenState
                 child: MonnButton(
                   text: context.tr(LocaleKeys.button_validate),
                   onPressed: () async {
-                    final imageId = ref
-                        .watch(counterStrikeFormControllerProvider)
-                        .imageId;
                     final isNotValidate =
                         !(formKey.currentState?.validate() ?? false);
 
@@ -206,7 +203,8 @@ class _AddCounterStrikeScreenState
                         .read(counterStrikeFormControllerProvider.notifier)
                         .submit();
 
-                    if (!context.mounted || !success) return;
+                    if (!context.mounted) return;
+                    if (!success) return context.showSaveError();
 
                     ref.invalidate(counterStrikeFormControllerProvider);
                     Navigator.pop(context);

@@ -47,7 +47,7 @@ void main() {
       );
 
       // Act
-      final listener = MockListener<AsyncValue<BudgetForm>>();
+      final listener = MockListener<AsyncValue<BudgetEntry>>();
       container.listen(
         budgetFormControllerProvider,
         listener.call,
@@ -102,7 +102,7 @@ void main() {
       expect(result.electricity, 0);
     });
 
-    test('set() updates specific fields while preserving others', () async {
+    test('edit() updates specific fields while preserving others', () async {
       // Arrange
       const existingBudget = BudgetEntry(
         id: 1,
@@ -137,7 +137,7 @@ void main() {
       // Act
       container
           .read(budgetFormControllerProvider.notifier)
-          .set(freelanceIncome: 6000, electricity: 150);
+          .edit((b) => b.copyWith(freelanceIncome: 6000, electricity: 150));
 
       final result = container.read(budgetFormControllerProvider).value!;
 
@@ -185,7 +185,7 @@ void main() {
         // Update form
         container
             .read(budgetFormControllerProvider.notifier)
-            .set(freelanceIncome: 6000, rent: 1500);
+            .edit((b) => b.copyWith(freelanceIncome: 6000, rent: 1500));
 
         // Act
         final success = await container
@@ -196,15 +196,7 @@ void main() {
         expect(success, true);
         verify(
           mockRepository.saveBudget(
-            argThat(
-              isA<BudgetEntriesCompanion>()
-                  .having(
-                    (b) => b.freelanceIncome.value,
-                    'freelanceIncome',
-                    6000,
-                  )
-                  .having((b) => b.rent.value, 'rent', 1500),
-            ),
+            existingBudget.copyWith(freelanceIncome: 6000, rent: 1500),
           ),
         ).called(1);
       },

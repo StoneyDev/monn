@@ -124,7 +124,8 @@ class PerScreen extends ConsumerWidget {
           onSubmit: () async {
             final success = await formNotifier.submit();
 
-            if (!context.mounted || !success) return;
+            if (!context.mounted) return;
+            if (!success) return context.showSaveError();
 
             ref.invalidate(perFormControllerProvider);
             Navigator.pop(context);
@@ -155,7 +156,8 @@ class PerScreen extends ConsumerWidget {
           onSubmit: () async {
             final success = await formNotifier.submit();
 
-            if (!context.mounted || !success) return;
+            if (!context.mounted) return;
+            if (!success) return context.showSaveError();
 
             ref.invalidate(perFormControllerProvider);
             Navigator.pop(context);

@@ -57,48 +57,6 @@ final class CryptocurrencyRepositoryProvider
 String _$cryptocurrencyRepositoryHash() =>
     r'8ac20e264be6323622d84a1aec23adf53788f7c7';
 
-@ProviderFor(watchCryptocurrencies)
-final watchCryptocurrenciesProvider = WatchCryptocurrenciesProvider._();
-
-final class WatchCryptocurrenciesProvider
-    extends
-        $FunctionalProvider<
-          AsyncValue<List<CryptocurrencyEntry>>,
-          List<CryptocurrencyEntry>,
-          Stream<List<CryptocurrencyEntry>>
-        >
-    with
-        $FutureModifier<List<CryptocurrencyEntry>>,
-        $StreamProvider<List<CryptocurrencyEntry>> {
-  WatchCryptocurrenciesProvider._()
-    : super(
-        from: null,
-        argument: null,
-        retry: null,
-        name: r'watchCryptocurrenciesProvider',
-        isAutoDispose: true,
-        dependencies: null,
-        $allTransitiveDependencies: null,
-      );
-
-  @override
-  String debugGetCreateSourceHash() => _$watchCryptocurrenciesHash();
-
-  @$internal
-  @override
-  $StreamProviderElement<List<CryptocurrencyEntry>> $createElement(
-    $ProviderPointer pointer,
-  ) => $StreamProviderElement(pointer);
-
-  @override
-  Stream<List<CryptocurrencyEntry>> create(Ref ref) {
-    return watchCryptocurrencies(ref);
-  }
-}
-
-String _$watchCryptocurrenciesHash() =>
-    r'a7a1bc32ec85e478ccb3e36ad89aca794a642256';
-
 @ProviderFor(getCryptocurrency)
 final getCryptocurrencyProvider = GetCryptocurrencyFamily._();
 
@@ -218,4 +176,4 @@ final class WatchPayoutReportCryptoProvider
 }
 
 String _$watchPayoutReportCryptoHash() =>
-    r'32747a4a42720493cfbdd8ecc4fe87d3918dd310';
+    r'90fd06e0cb4f0dab1807add34c505b13a460c75d';
