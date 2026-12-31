@@ -129,7 +129,9 @@ class SankeyDiagram extends StatelessWidget {
                 painter: _SankeyPainter(
                   layout: layout,
                   positions: positions,
-                  incomeColor: theme.colorScheme.primary,
+                  incomeColor: theme.colorScheme.onSurfaceVariant.withValues(
+                    alpha: .4,
+                  ),
                 ),
                 child: _SankeyLabels(
                   layout: layout,
