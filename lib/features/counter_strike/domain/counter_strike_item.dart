@@ -38,7 +38,7 @@ enum CounterStrikeExterior {
 class CounterStrikeItem {
   const CounterStrikeItem({
     required this.name,
-    required this.imageUrl,
+    required this.imageId,
     required this.category,
     this.exteriors = const [],
     this.hasStatTrak = false,
@@ -48,7 +48,7 @@ class CounterStrikeItem {
       _$CounterStrikeItemFromJson(json);
 
   final String name;
-  final String imageUrl;
+  final String imageId;
   final CounterStrikeCategory category;
   final List<CounterStrikeExterior> exteriors;
   final bool hasStatTrak;

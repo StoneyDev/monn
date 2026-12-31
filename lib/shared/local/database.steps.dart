@@ -2198,7 +2198,7 @@ final class Schema6 extends i0.VersionedSchema {
         _column_67,
         _column_77,
         _column_105,
-        _column_106,
+        _column_69,
         _column_70,
         _column_71,
         _column_72,
@@ -2361,8 +2361,8 @@ class Shape22 extends i0.VersionedTable {
       columnsByName['last_update']! as i1.GeneratedColumn<int>;
   i1.GeneratedColumn<String> get marketHashName =>
       columnsByName['market_hash_name']! as i1.GeneratedColumn<String>;
-  i1.GeneratedColumn<String> get imageUrl =>
-      columnsByName['image_url']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<String> get imageId =>
+      columnsByName['image_id']! as i1.GeneratedColumn<String>;
   i1.GeneratedColumn<double> get purchaseValue =>
       columnsByName['purchase_value']! as i1.GeneratedColumn<double>;
   i1.GeneratedColumn<double> get currentValue =>
@@ -2376,14 +2376,6 @@ class Shape22 extends i0.VersionedTable {
 i1.GeneratedColumn<String> _column_105(String aliasedName) =>
     i1.GeneratedColumn<String>(
       'market_hash_name',
-      aliasedName,
-      false,
-      type: i1.DriftSqlType.string,
-      $customConstraints: 'NOT NULL',
-    );
-i1.GeneratedColumn<String> _column_106(String aliasedName) =>
-    i1.GeneratedColumn<String>(
-      'image_url',
       aliasedName,
       false,
       type: i1.DriftSqlType.string,

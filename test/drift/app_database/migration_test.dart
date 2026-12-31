@@ -2,6 +2,7 @@ import 'package:drift/drift.dart';
 import 'package:drift_dev/api/migrations_native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:monn/shared/local/database.dart';
+import 'package:monn/shared/local/legacy_counter_strike_items.dart';
 
 import 'generated/schema.dart';
 import 'generated/schema_v1.dart' as v1;
@@ -130,18 +131,19 @@ void main() {
     final schema = await verifier.schemaAt(5);
     final oldDb = v5.DatabaseAtV5(schema.newConnection());
     addTearDown(oldDb.close);
-    for (final (imageId, wear) in [
-      ('glock18RameseSReach', .2),
-      ('ursusFade', null),
-      ('prisma2Case', null),
-    ]) {
+    const legacyItems = {
+      'glock18RameseSReach': .2,
+      'ursusFade': null,
+      'prisma2Case': null,
+    };
+    for (final MapEntry(key: legacyId, value: wear) in legacyItems.entries) {
       await oldDb
           .into(oldDb.counterStrikeEntries)
           .insert(
             v5.CounterStrikeEntriesCompanion.insert(
               boughtAt: 0,
               lastUpdate: 0,
-              imageId: imageId,
+              imageId: legacyId,
               purchaseValue: 10,
               currentValue: 20,
               quantity: 3,
@@ -159,10 +161,10 @@ void main() {
       '★ Ursus Knife | Fade',
       'Prisma 2 Case',
     ]);
-    expect(
-      entries.map((entry) => entry.imageUrl),
-      everyElement(startsWith('https://')),
-    );
+    expect(entries.map((entry) => entry.imageId), [
+      for (final legacyId in legacyItems.keys)
+        legacyCounterStrikeItems[legacyId]!.imageId,
+    ]);
     expect(entries.map((entry) => entry.currentValue), [20, 20, 20]);
   });
 }

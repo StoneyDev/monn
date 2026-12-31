@@ -3,13 +3,17 @@ import 'package:flutter/material.dart';
 import 'package:iconoir_flutter/iconoir_flutter.dart' as iconoir;
 
 class CounterStrikeImage extends StatelessWidget {
-  const CounterStrikeImage(this.url, {super.key});
+  const CounterStrikeImage(this.id, {super.key});
 
-  final String url;
+  /// Identifier of the image on Steam's servers.
+  final String id;
+
+  static const _baseUrl =
+      'https://community.akamai.steamstatic.com/economy/image';
 
   @override
   Widget build(BuildContext context) => CachedNetworkImage(
-    imageUrl: '$url/360fx270f',
+    imageUrl: '$_baseUrl/$id/360fx270f',
     fit: .contain,
     fadeInDuration: Durations.short3,
     errorWidget: (context, _, _) => iconoir.MediaImage(

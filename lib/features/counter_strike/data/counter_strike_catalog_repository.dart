@@ -76,7 +76,7 @@ String _buildCatalog((String, String) sources) {
     ];
     final item = CounterStrikeItem(
       name: skin['name'] as String,
-      imageUrl: skin['image'] as String,
+      imageId: _imageId(skin),
       category:
           CounterStrikeCategory.values.asNameMap()[category.toLowerCase()] ??
           .equipment,
@@ -96,7 +96,7 @@ String _buildCatalog((String, String) sources) {
 
     items[name] = CounterStrikeItem(
       name: name,
-      imageUrl: crate['image'] as String,
+      imageId: _imageId(crate),
       category: crate['type'] == 'Case' ? .cases : .capsules,
     );
   }
@@ -107,6 +107,8 @@ String _buildCatalog((String, String) sources) {
         .sortedBy<num>((item) => item.category.index),
   );
 }
+
+String _imageId(_Json item) => (item['image'] as String).split('/').last;
 
 @Riverpod(keepAlive: true)
 CounterStrikeCatalogRepository counterStrikeCatalogRepository(Ref ref) {

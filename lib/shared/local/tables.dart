@@ -38,7 +38,7 @@ class CounterStrikeEntries extends Table {
   DateTimeColumn get boughtAt => dateTime()();
   DateTimeColumn get lastUpdate => dateTime().nullable()();
   TextColumn get marketHashName => text()();
-  TextColumn get imageUrl => text()();
+  TextColumn get imageId => text()();
   RealColumn get purchaseValue => real()();
   RealColumn get currentValue => real()();
   IntColumn get quantity => integer()();

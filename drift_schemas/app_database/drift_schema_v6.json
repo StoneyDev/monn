@@ -361,8 +361,8 @@
             "dsl_features": []
           },
           {
-            "name": "image_url",
-            "getter_name": "imageUrl",
+            "name": "image_id",
+            "getter_name": "imageId",
             "moor_type": "string",
             "nullable": false,
             "customConstraints": null,
@@ -1268,7 +1268,7 @@
       "sql": [
         {
           "dialect": "sqlite",
-          "sql": "CREATE TABLE IF NOT EXISTS \"counter_strike_entries\" (\"id\" INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT, \"bought_at\" INTEGER NOT NULL, \"last_update\" INTEGER NULL, \"market_hash_name\" TEXT NOT NULL, \"image_url\" TEXT NOT NULL, \"purchase_value\" REAL NOT NULL, \"current_value\" REAL NOT NULL, \"quantity\" INTEGER NOT NULL, \"wear\" REAL NULL);"
+          "sql": "CREATE TABLE IF NOT EXISTS \"counter_strike_entries\" (\"id\" INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT, \"bought_at\" INTEGER NOT NULL, \"last_update\" INTEGER NULL, \"market_hash_name\" TEXT NOT NULL, \"image_id\" TEXT NOT NULL, \"purchase_value\" REAL NOT NULL, \"current_value\" REAL NOT NULL, \"quantity\" INTEGER NOT NULL, \"wear\" REAL NULL);"
         }
       ]
     },

@@ -38,11 +38,11 @@ class _AddCounterStrikeScreenState
   Widget build(BuildContext context) {
     final entry = widget.entry;
     final formNotifier = ref.read(counterStrikeFormControllerProvider.notifier);
-    final (:name, :imageUrl, :exterior, :isStatTrak) = ref.watch(
+    final (:name, :imageId, :exterior, :isStatTrak) = ref.watch(
       counterStrikeFormControllerProvider.select(
         (form) => (
           name: form.name,
-          imageUrl: form.imageUrl,
+          imageId: form.imageId,
           exterior: form.exterior,
           isStatTrak: form.isStatTrak,
         ),
@@ -70,7 +70,7 @@ class _AddCounterStrikeScreenState
             children: [
               _ItemField(
                 name: name,
-                imageUrl: imageUrl,
+                imageId: imageId,
                 onTap: () async {
                   final item = await context.push<CounterStrikeItem>(
                     const CounterStrikePickerScreen(),
@@ -173,12 +173,12 @@ class _AddCounterStrikeScreenState
 class _ItemField extends StatelessWidget {
   const _ItemField({
     required this.name,
-    required this.imageUrl,
+    required this.imageId,
     required this.onTap,
   });
 
   final String name;
-  final String imageUrl;
+  final String imageId;
   final void Function() onTap;
 
   @override
@@ -197,7 +197,7 @@ class _ItemField extends StatelessWidget {
               aspectRatio: 4 / 3,
               child: isEmpty
                   ? iconoir.MediaImagePlus(color: theme.colorScheme.primary)
-                  : CounterStrikeImage(imageUrl),
+                  : CounterStrikeImage(imageId),
             ),
           ),
           Text(

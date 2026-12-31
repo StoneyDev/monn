@@ -19,7 +19,7 @@ void main() {
           boughtAt: now,
           lastUpdate: Value(lastUpdate),
           marketHashName: name,
-          imageUrl: '',
+          imageId: '',
           purchaseValue: 10,
           currentValue: 10,
           quantity: 1,

@@ -9,7 +9,7 @@ part of 'counter_strike_item.dart';
 CounterStrikeItem _$CounterStrikeItemFromJson(Map<String, dynamic> json) =>
     CounterStrikeItem(
       name: json['name'] as String,
-      imageUrl: json['image_url'] as String,
+      imageId: json['image_id'] as String,
       category: $enumDecode(_$CounterStrikeCategoryEnumMap, json['category']),
       exteriors:
           (json['exteriors'] as List<dynamic>?)
@@ -22,7 +22,7 @@ CounterStrikeItem _$CounterStrikeItemFromJson(Map<String, dynamic> json) =>
 Map<String, dynamic> _$CounterStrikeItemToJson(CounterStrikeItem instance) =>
     <String, dynamic>{
       'name': instance.name,
-      'image_url': instance.imageUrl,
+      'image_id': instance.imageId,
       'category': _$CounterStrikeCategoryEnumMap[instance.category]!,
       'exteriors': instance.exteriors
           .map((e) => _$CounterStrikeExteriorEnumMap[e]!)

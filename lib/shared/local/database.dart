@@ -74,11 +74,10 @@ class AppDatabase extends _$AppDatabase {
             entries,
             columnTransformer: {
               entries.marketHashName: const CustomExpression('image_id'),
-              entries.imageUrl: const Constant(''),
             },
           ),
         );
-        for (final MapEntry(key: imageId, value: item)
+        for (final MapEntry(key: legacyId, value: item)
             in legacyCounterStrikeItems.entries) {
           await customStatement(
             '''
@@ -91,10 +90,10 @@ class AppDatabase extends _$AppDatabase {
                   WHEN wear < 0.38 THEN ' (Field-Tested)'
                   WHEN wear < 0.45 THEN ' (Well-Worn)'
                   ELSE ' (Battle-Scarred)' END,
-                image_url = ?2
-            WHERE market_hash_name = ?3
+                image_id = ?2
+            WHERE image_id = ?3
             ''',
-            [item.name, item.imageUrl, imageId],
+            [item.name, item.imageId, legacyId],
           );
         }
       },

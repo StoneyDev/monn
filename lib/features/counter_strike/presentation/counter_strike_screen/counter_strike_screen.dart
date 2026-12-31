@@ -112,7 +112,7 @@ class _CounterStrikeItem extends ConsumerWidget {
                   width: 80,
                   child: AspectRatio(
                     aspectRatio: 4 / 3,
-                    child: CounterStrikeImage(data.imageUrl),
+                    child: CounterStrikeImage(data.imageId),
                   ),
                 ),
               ),

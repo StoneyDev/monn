@@ -10,7 +10,7 @@ part 'counter_strike_form_controller.g.dart';
 typedef CounterStrikeForm = ({
   CounterStrikeEntry? entry,
   String name,
-  String imageUrl,
+  String imageId,
   CounterStrikeExterior? exterior,
   bool isStatTrak,
   String wear,
@@ -26,7 +26,7 @@ class CounterStrikeFormController extends _$CounterStrikeFormController {
   CounterStrikeForm build() => (
     entry: null,
     name: '',
-    imageUrl: '',
+    imageId: '',
     exterior: null,
     isStatTrak: false,
     wear: '',
@@ -41,7 +41,7 @@ class CounterStrikeFormController extends _$CounterStrikeFormController {
     state = (
       entry: entry,
       name: variant.name,
-      imageUrl: entry.imageUrl,
+      imageId: entry.imageId,
       exterior: variant.exterior,
       isStatTrak: variant.isStatTrak,
       wear: entry.wear?.toString() ?? '',
@@ -55,7 +55,7 @@ class CounterStrikeFormController extends _$CounterStrikeFormController {
   void pick(CounterStrikeItem item) => state = (
     entry: state.entry,
     name: item.name,
-    imageUrl: item.imageUrl,
+    imageId: item.imageId,
     exterior: _exteriorOf(item, state.wear),
     isStatTrak: state.isStatTrak && item.hasStatTrak,
     wear: state.wear,
@@ -81,7 +81,7 @@ class CounterStrikeFormController extends _$CounterStrikeFormController {
     state = (
       entry: state.entry,
       name: state.name,
-      imageUrl: state.imageUrl,
+      imageId: state.imageId,
       exterior: state.exterior,
       isStatTrak: isStatTrak ?? state.isStatTrak,
       wear: wear ?? state.wear,
@@ -117,7 +117,7 @@ class CounterStrikeFormController extends _$CounterStrikeFormController {
     return CounterStrikeEntriesCompanion(
       id: .absentIfNull(entry?.id),
       marketHashName: Value(marketHashName),
-      imageUrl: Value(state.imageUrl),
+      imageId: Value(state.imageId),
       wear: Value(state.exterior == null ? null : double.tryParse(state.wear)),
       quantity: Value(int.parse(state.quantity)),
       purchaseValue: Value(purchaseValue),

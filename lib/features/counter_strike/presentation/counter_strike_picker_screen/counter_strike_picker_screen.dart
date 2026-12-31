@@ -199,7 +199,7 @@ class _ItemCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: .stretch,
         children: [
-          Expanded(child: CounterStrikeImage(item.imageUrl)),
+          Expanded(child: CounterStrikeImage(item.imageId)),
           if (weapon.isNotEmpty)
             Text(
               weapon.join(' | '),

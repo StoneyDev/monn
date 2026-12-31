@@ -30,6 +30,7 @@ void main() {
       'AK-47 | Bloodsport',
       'Prisma Case',
     ]);
+    expect(catalog[1].imageId, 'AK-47 | Bloodsport');
     expect(catalog[1].exteriors, [
       CounterStrikeExterior.factoryNew,
       CounterStrikeExterior.fieldTested,
@@ -76,7 +77,7 @@ class _FakeCatalogApi implements CounterStrikeCatalogApi {
     List<String> wears,
   ) => {
     'name': name,
-    'image': '',
+    'image': 'https://steam.test/economy/image/$name',
     'category': {'name': category},
     'wears': [
       for (final wear in wears) {'name': wear},

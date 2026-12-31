@@ -1585,12 +1585,12 @@ class $CounterStrikeEntriesTable extends CounterStrikeEntries
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _imageUrlMeta = const VerificationMeta(
-    'imageUrl',
+  static const VerificationMeta _imageIdMeta = const VerificationMeta(
+    'imageId',
   );
   @override
-  late final GeneratedColumn<String> imageUrl = GeneratedColumn<String>(
-    'image_url',
+  late final GeneratedColumn<String> imageId = GeneratedColumn<String>(
+    'image_id',
     aliasedName,
     false,
     type: DriftSqlType.string,
@@ -1644,7 +1644,7 @@ class $CounterStrikeEntriesTable extends CounterStrikeEntries
     boughtAt,
     lastUpdate,
     marketHashName,
-    imageUrl,
+    imageId,
     purchaseValue,
     currentValue,
     quantity,
@@ -1690,13 +1690,13 @@ class $CounterStrikeEntriesTable extends CounterStrikeEntries
     } else if (isInserting) {
       context.missing(_marketHashNameMeta);
     }
-    if (data.containsKey('image_url')) {
+    if (data.containsKey('image_id')) {
       context.handle(
-        _imageUrlMeta,
-        imageUrl.isAcceptableOrUnknown(data['image_url']!, _imageUrlMeta),
+        _imageIdMeta,
+        imageId.isAcceptableOrUnknown(data['image_id']!, _imageIdMeta),
       );
     } else if (isInserting) {
-      context.missing(_imageUrlMeta);
+      context.missing(_imageIdMeta);
     }
     if (data.containsKey('purchase_value')) {
       context.handle(
@@ -1759,9 +1759,9 @@ class $CounterStrikeEntriesTable extends CounterStrikeEntries
         DriftSqlType.string,
         data['${effectivePrefix}market_hash_name'],
       )!,
-      imageUrl: attachedDatabase.typeMapping.read(
+      imageId: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
-        data['${effectivePrefix}image_url'],
+        data['${effectivePrefix}image_id'],
       )!,
       purchaseValue: attachedDatabase.typeMapping.read(
         DriftSqlType.double,
@@ -1794,7 +1794,7 @@ class CounterStrikeEntry extends DataClass
   final DateTime boughtAt;
   final DateTime? lastUpdate;
   final String marketHashName;
-  final String imageUrl;
+  final String imageId;
   final double purchaseValue;
   final double currentValue;
   final int quantity;
@@ -1804,7 +1804,7 @@ class CounterStrikeEntry extends DataClass
     required this.boughtAt,
     this.lastUpdate,
     required this.marketHashName,
-    required this.imageUrl,
+    required this.imageId,
     required this.purchaseValue,
     required this.currentValue,
     required this.quantity,
@@ -1819,7 +1819,7 @@ class CounterStrikeEntry extends DataClass
       map['last_update'] = Variable<DateTime>(lastUpdate);
     }
     map['market_hash_name'] = Variable<String>(marketHashName);
-    map['image_url'] = Variable<String>(imageUrl);
+    map['image_id'] = Variable<String>(imageId);
     map['purchase_value'] = Variable<double>(purchaseValue);
     map['current_value'] = Variable<double>(currentValue);
     map['quantity'] = Variable<int>(quantity);
@@ -1837,7 +1837,7 @@ class CounterStrikeEntry extends DataClass
           ? const Value.absent()
           : Value(lastUpdate),
       marketHashName: Value(marketHashName),
-      imageUrl: Value(imageUrl),
+      imageId: Value(imageId),
       purchaseValue: Value(purchaseValue),
       currentValue: Value(currentValue),
       quantity: Value(quantity),
@@ -1855,7 +1855,7 @@ class CounterStrikeEntry extends DataClass
       boughtAt: serializer.fromJson<DateTime>(json['boughtAt']),
       lastUpdate: serializer.fromJson<DateTime?>(json['lastUpdate']),
       marketHashName: serializer.fromJson<String>(json['marketHashName']),
-      imageUrl: serializer.fromJson<String>(json['imageUrl']),
+      imageId: serializer.fromJson<String>(json['imageId']),
       purchaseValue: serializer.fromJson<double>(json['purchaseValue']),
       currentValue: serializer.fromJson<double>(json['currentValue']),
       quantity: serializer.fromJson<int>(json['quantity']),
@@ -1870,7 +1870,7 @@ class CounterStrikeEntry extends DataClass
       'boughtAt': serializer.toJson<DateTime>(boughtAt),
       'lastUpdate': serializer.toJson<DateTime?>(lastUpdate),
       'marketHashName': serializer.toJson<String>(marketHashName),
-      'imageUrl': serializer.toJson<String>(imageUrl),
+      'imageId': serializer.toJson<String>(imageId),
       'purchaseValue': serializer.toJson<double>(purchaseValue),
       'currentValue': serializer.toJson<double>(currentValue),
       'quantity': serializer.toJson<int>(quantity),
@@ -1883,7 +1883,7 @@ class CounterStrikeEntry extends DataClass
     DateTime? boughtAt,
     Value<DateTime?> lastUpdate = const Value.absent(),
     String? marketHashName,
-    String? imageUrl,
+    String? imageId,
     double? purchaseValue,
     double? currentValue,
     int? quantity,
@@ -1893,7 +1893,7 @@ class CounterStrikeEntry extends DataClass
     boughtAt: boughtAt ?? this.boughtAt,
     lastUpdate: lastUpdate.present ? lastUpdate.value : this.lastUpdate,
     marketHashName: marketHashName ?? this.marketHashName,
-    imageUrl: imageUrl ?? this.imageUrl,
+    imageId: imageId ?? this.imageId,
     purchaseValue: purchaseValue ?? this.purchaseValue,
     currentValue: currentValue ?? this.currentValue,
     quantity: quantity ?? this.quantity,
@@ -1909,7 +1909,7 @@ class CounterStrikeEntry extends DataClass
       marketHashName: data.marketHashName.present
           ? data.marketHashName.value
           : this.marketHashName,
-      imageUrl: data.imageUrl.present ? data.imageUrl.value : this.imageUrl,
+      imageId: data.imageId.present ? data.imageId.value : this.imageId,
       purchaseValue: data.purchaseValue.present
           ? data.purchaseValue.value
           : this.purchaseValue,
@@ -1928,7 +1928,7 @@ class CounterStrikeEntry extends DataClass
           ..write('boughtAt: $boughtAt, ')
           ..write('lastUpdate: $lastUpdate, ')
           ..write('marketHashName: $marketHashName, ')
-          ..write('imageUrl: $imageUrl, ')
+          ..write('imageId: $imageId, ')
           ..write('purchaseValue: $purchaseValue, ')
           ..write('currentValue: $currentValue, ')
           ..write('quantity: $quantity, ')
@@ -1943,7 +1943,7 @@ class CounterStrikeEntry extends DataClass
     boughtAt,
     lastUpdate,
     marketHashName,
-    imageUrl,
+    imageId,
     purchaseValue,
     currentValue,
     quantity,
@@ -1957,7 +1957,7 @@ class CounterStrikeEntry extends DataClass
           other.boughtAt == this.boughtAt &&
           other.lastUpdate == this.lastUpdate &&
           other.marketHashName == this.marketHashName &&
-          other.imageUrl == this.imageUrl &&
+          other.imageId == this.imageId &&
           other.purchaseValue == this.purchaseValue &&
           other.currentValue == this.currentValue &&
           other.quantity == this.quantity &&
@@ -1970,7 +1970,7 @@ class CounterStrikeEntriesCompanion
   final Value<DateTime> boughtAt;
   final Value<DateTime?> lastUpdate;
   final Value<String> marketHashName;
-  final Value<String> imageUrl;
+  final Value<String> imageId;
   final Value<double> purchaseValue;
   final Value<double> currentValue;
   final Value<int> quantity;
@@ -1980,7 +1980,7 @@ class CounterStrikeEntriesCompanion
     this.boughtAt = const Value.absent(),
     this.lastUpdate = const Value.absent(),
     this.marketHashName = const Value.absent(),
-    this.imageUrl = const Value.absent(),
+    this.imageId = const Value.absent(),
     this.purchaseValue = const Value.absent(),
     this.currentValue = const Value.absent(),
     this.quantity = const Value.absent(),
@@ -1991,14 +1991,14 @@ class CounterStrikeEntriesCompanion
     required DateTime boughtAt,
     this.lastUpdate = const Value.absent(),
     required String marketHashName,
-    required String imageUrl,
+    required String imageId,
     required double purchaseValue,
     required double currentValue,
     required int quantity,
     this.wear = const Value.absent(),
   }) : boughtAt = Value(boughtAt),
        marketHashName = Value(marketHashName),
-       imageUrl = Value(imageUrl),
+       imageId = Value(imageId),
        purchaseValue = Value(purchaseValue),
        currentValue = Value(currentValue),
        quantity = Value(quantity);
@@ -2007,7 +2007,7 @@ class CounterStrikeEntriesCompanion
     Expression<DateTime>? boughtAt,
     Expression<DateTime>? lastUpdate,
     Expression<String>? marketHashName,
-    Expression<String>? imageUrl,
+    Expression<String>? imageId,
     Expression<double>? purchaseValue,
     Expression<double>? currentValue,
     Expression<int>? quantity,
@@ -2018,7 +2018,7 @@ class CounterStrikeEntriesCompanion
       if (boughtAt != null) 'bought_at': boughtAt,
       if (lastUpdate != null) 'last_update': lastUpdate,
       if (marketHashName != null) 'market_hash_name': marketHashName,
-      if (imageUrl != null) 'image_url': imageUrl,
+      if (imageId != null) 'image_id': imageId,
       if (purchaseValue != null) 'purchase_value': purchaseValue,
       if (currentValue != null) 'current_value': currentValue,
       if (quantity != null) 'quantity': quantity,
@@ -2031,7 +2031,7 @@ class CounterStrikeEntriesCompanion
     Value<DateTime>? boughtAt,
     Value<DateTime?>? lastUpdate,
     Value<String>? marketHashName,
-    Value<String>? imageUrl,
+    Value<String>? imageId,
     Value<double>? purchaseValue,
     Value<double>? currentValue,
     Value<int>? quantity,
@@ -2042,7 +2042,7 @@ class CounterStrikeEntriesCompanion
       boughtAt: boughtAt ?? this.boughtAt,
       lastUpdate: lastUpdate ?? this.lastUpdate,
       marketHashName: marketHashName ?? this.marketHashName,
-      imageUrl: imageUrl ?? this.imageUrl,
+      imageId: imageId ?? this.imageId,
       purchaseValue: purchaseValue ?? this.purchaseValue,
       currentValue: currentValue ?? this.currentValue,
       quantity: quantity ?? this.quantity,
@@ -2065,8 +2065,8 @@ class CounterStrikeEntriesCompanion
     if (marketHashName.present) {
       map['market_hash_name'] = Variable<String>(marketHashName.value);
     }
-    if (imageUrl.present) {
-      map['image_url'] = Variable<String>(imageUrl.value);
+    if (imageId.present) {
+      map['image_id'] = Variable<String>(imageId.value);
     }
     if (purchaseValue.present) {
       map['purchase_value'] = Variable<double>(purchaseValue.value);
@@ -2090,7 +2090,7 @@ class CounterStrikeEntriesCompanion
           ..write('boughtAt: $boughtAt, ')
           ..write('lastUpdate: $lastUpdate, ')
           ..write('marketHashName: $marketHashName, ')
-          ..write('imageUrl: $imageUrl, ')
+          ..write('imageId: $imageId, ')
           ..write('purchaseValue: $purchaseValue, ')
           ..write('currentValue: $currentValue, ')
           ..write('quantity: $quantity, ')
@@ -6801,7 +6801,7 @@ typedef $$CounterStrikeEntriesTableCreateCompanionBuilder =
       required DateTime boughtAt,
       Value<DateTime?> lastUpdate,
       required String marketHashName,
-      required String imageUrl,
+      required String imageId,
       required double purchaseValue,
       required double currentValue,
       required int quantity,
@@ -6813,7 +6813,7 @@ typedef $$CounterStrikeEntriesTableUpdateCompanionBuilder =
       Value<DateTime> boughtAt,
       Value<DateTime?> lastUpdate,
       Value<String> marketHashName,
-      Value<String> imageUrl,
+      Value<String> imageId,
       Value<double> purchaseValue,
       Value<double> currentValue,
       Value<int> quantity,
@@ -6849,8 +6849,8 @@ class $$CounterStrikeEntriesTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
-  ColumnFilters<String> get imageUrl => $composableBuilder(
-    column: $table.imageUrl,
+  ColumnFilters<String> get imageId => $composableBuilder(
+    column: $table.imageId,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -6904,8 +6904,8 @@ class $$CounterStrikeEntriesTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<String> get imageUrl => $composableBuilder(
-    column: $table.imageUrl,
+  ColumnOrderings<String> get imageId => $composableBuilder(
+    column: $table.imageId,
     builder: (column) => ColumnOrderings(column),
   );
 
@@ -6955,8 +6955,8 @@ class $$CounterStrikeEntriesTableAnnotationComposer
     builder: (column) => column,
   );
 
-  GeneratedColumn<String> get imageUrl =>
-      $composableBuilder(column: $table.imageUrl, builder: (column) => column);
+  GeneratedColumn<String> get imageId =>
+      $composableBuilder(column: $table.imageId, builder: (column) => column);
 
   GeneratedColumn<double> get purchaseValue => $composableBuilder(
     column: $table.purchaseValue,
@@ -7022,7 +7022,7 @@ class $$CounterStrikeEntriesTableTableManager
                 Value<DateTime> boughtAt = const Value.absent(),
                 Value<DateTime?> lastUpdate = const Value.absent(),
                 Value<String> marketHashName = const Value.absent(),
-                Value<String> imageUrl = const Value.absent(),
+                Value<String> imageId = const Value.absent(),
                 Value<double> purchaseValue = const Value.absent(),
                 Value<double> currentValue = const Value.absent(),
                 Value<int> quantity = const Value.absent(),
@@ -7032,7 +7032,7 @@ class $$CounterStrikeEntriesTableTableManager
                 boughtAt: boughtAt,
                 lastUpdate: lastUpdate,
                 marketHashName: marketHashName,
-                imageUrl: imageUrl,
+                imageId: imageId,
                 purchaseValue: purchaseValue,
                 currentValue: currentValue,
                 quantity: quantity,
@@ -7044,7 +7044,7 @@ class $$CounterStrikeEntriesTableTableManager
                 required DateTime boughtAt,
                 Value<DateTime?> lastUpdate = const Value.absent(),
                 required String marketHashName,
-                required String imageUrl,
+                required String imageId,
                 required double purchaseValue,
                 required double currentValue,
                 required int quantity,
@@ -7054,7 +7054,7 @@ class $$CounterStrikeEntriesTableTableManager
                 boughtAt: boughtAt,
                 lastUpdate: lastUpdate,
                 marketHashName: marketHashName,
-                imageUrl: imageUrl,
+                imageId: imageId,
                 purchaseValue: purchaseValue,
                 currentValue: currentValue,
                 quantity: quantity,
