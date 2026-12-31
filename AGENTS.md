@@ -275,6 +275,7 @@ class CryptoFormController extends _$CryptoFormController {
 **IMPORTANT**: Form controllers:
 - Use `keepAlive: true` to prevent premature disposal
 - Use Dart 3 records (not Freezed) for simpler state
+- Exception: a form that mirrors one Drift row (`BudgetFormController`) uses that row and its `copyWith`
 - Combine form state + update + submit in ONE controller
 - Are invalidated before opening their form (add **and** edit) and after a successful submit
 

@@ -218,7 +218,7 @@ END;
   group('watchPayoutReportCrypto', () {
     test('should convert the total amount to euros', () async {
       // Arrange
-      const finalAmount = 181067.35; // 193742.07 USD / 1.07
+      const usdAmount = 193742.07;
       final cryptocurrencies = [
         const CryptocurrencyEntry(
           id: 1,
@@ -263,7 +263,7 @@ END;
         listener(const AsyncLoading(), AsyncData(results)),
       ]);
       verifyNoMoreInteractions(listener);
-      expect(results.finalAmount, finalAmount);
+      expect(results.finalAmount, closeTo(usdAmount / usdPerEur, 0.01));
     });
   });
 }

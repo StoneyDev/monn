@@ -53,7 +53,7 @@ class CounterStrikeFormController extends _$CounterStrikeFormController {
     final repository = ref.read(counterStrikeRepositoryProvider);
 
     final companion = CounterStrikeEntriesCompanion(
-      id: state.id != null ? Value(state.id!) : const Value.absent(),
+      id: .absentIfNull(state.id),
       wear: Value(double.tryParse(state.wear ?? '')),
       quantity: Value(int.parse(state.quantity)),
       currentValue: Value(double.parse(state.currentValue)),

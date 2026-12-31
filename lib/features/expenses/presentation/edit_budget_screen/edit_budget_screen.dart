@@ -41,8 +41,9 @@ class _EditBudgetScreenState extends ConsumerState<EditBudgetScreen> {
                     _BudgetField(
                       label: context.tr(LocaleKeys.expenses_freelance),
                       value: value.freelanceIncome,
-                      onChanged: (amount) =>
-                          notifier.set(freelanceIncome: amount),
+                      onChanged: (amount) => notifier.edit(
+                        (budget) => budget.copyWith(freelanceIncome: amount),
+                      ),
                     ),
                   ],
                 ),
@@ -52,33 +53,44 @@ class _EditBudgetScreenState extends ConsumerState<EditBudgetScreen> {
                     _BudgetField(
                       label: context.tr(LocaleKeys.expenses_rent),
                       value: value.rent,
-                      onChanged: (amount) => notifier.set(rent: amount),
+                      onChanged: (amount) => notifier.edit(
+                        (budget) => budget.copyWith(rent: amount),
+                      ),
                     ),
                     _BudgetField(
                       label: context.tr(LocaleKeys.expenses_electricity),
                       value: value.electricity,
-                      onChanged: (amount) => notifier.set(electricity: amount),
+                      onChanged: (amount) => notifier.edit(
+                        (budget) => budget.copyWith(electricity: amount),
+                      ),
                     ),
                     _BudgetField(
                       label: context.tr(LocaleKeys.expenses_gas),
                       value: value.gas,
-                      onChanged: (amount) => notifier.set(gas: amount),
+                      onChanged: (amount) => notifier.edit(
+                        (budget) => budget.copyWith(gas: amount),
+                      ),
                     ),
                     _BudgetField(
                       label: context.tr(LocaleKeys.expenses_water),
                       value: value.water,
-                      onChanged: (amount) => notifier.set(water: amount),
+                      onChanged: (amount) => notifier.edit(
+                        (budget) => budget.copyWith(water: amount),
+                      ),
                     ),
                     _BudgetField(
                       label: context.tr(LocaleKeys.expenses_internet),
                       value: value.internet,
-                      onChanged: (amount) => notifier.set(internet: amount),
+                      onChanged: (amount) => notifier.edit(
+                        (budget) => budget.copyWith(internet: amount),
+                      ),
                     ),
                     _BudgetField(
                       label: context.tr(LocaleKeys.expenses_home_insurance),
                       value: value.homeInsurance,
-                      onChanged: (amount) =>
-                          notifier.set(homeInsurance: amount),
+                      onChanged: (amount) => notifier.edit(
+                        (budget) => budget.copyWith(homeInsurance: amount),
+                      ),
                     ),
                   ],
                 ),
@@ -88,8 +100,9 @@ class _EditBudgetScreenState extends ConsumerState<EditBudgetScreen> {
                     _BudgetField(
                       label: context.tr(LocaleKeys.expenses_public_transport),
                       value: value.publicTransport,
-                      onChanged: (amount) =>
-                          notifier.set(publicTransport: amount),
+                      onChanged: (amount) => notifier.edit(
+                        (budget) => budget.copyWith(publicTransport: amount),
+                      ),
                     ),
                   ],
                 ),
@@ -99,12 +112,16 @@ class _EditBudgetScreenState extends ConsumerState<EditBudgetScreen> {
                     _BudgetField(
                       label: context.tr(LocaleKeys.expenses_groceries),
                       value: value.groceries,
-                      onChanged: (amount) => notifier.set(groceries: amount),
+                      onChanged: (amount) => notifier.edit(
+                        (budget) => budget.copyWith(groceries: amount),
+                      ),
                     ),
                     _BudgetField(
                       label: context.tr(LocaleKeys.expenses_restaurants),
                       value: value.restaurants,
-                      onChanged: (amount) => notifier.set(restaurants: amount),
+                      onChanged: (amount) => notifier.edit(
+                        (budget) => budget.copyWith(restaurants: amount),
+                      ),
                     ),
                   ],
                 ),
@@ -114,8 +131,9 @@ class _EditBudgetScreenState extends ConsumerState<EditBudgetScreen> {
                     _BudgetField(
                       label: context.tr(LocaleKeys.expenses_health_insurance),
                       value: value.healthInsurance,
-                      onChanged: (amount) =>
-                          notifier.set(healthInsurance: amount),
+                      onChanged: (amount) => notifier.edit(
+                        (budget) => budget.copyWith(healthInsurance: amount),
+                      ),
                     ),
                   ],
                 ),
@@ -125,13 +143,17 @@ class _EditBudgetScreenState extends ConsumerState<EditBudgetScreen> {
                     _BudgetField(
                       label: context.tr(LocaleKeys.expenses_phone),
                       value: value.phone,
-                      onChanged: (amount) => notifier.set(phone: amount),
+                      onChanged: (amount) => notifier.edit(
+                        (budget) => budget.copyWith(phone: amount),
+                      ),
                     ),
                     _BudgetField(
                       label: context.tr(LocaleKeys.expenses_ai),
                       value: value.ai,
                       textInputAction: .done,
-                      onChanged: (amount) => notifier.set(ai: amount),
+                      onChanged: (amount) => notifier.edit(
+                        (budget) => budget.copyWith(ai: amount),
+                      ),
                     ),
                   ],
                 ),

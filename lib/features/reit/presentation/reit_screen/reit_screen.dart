@@ -80,14 +80,14 @@ class ReitScreen extends ConsumerWidget {
                   title: context.tr(LocaleKeys.common_gross),
                   data: context.tr(
                     LocaleKeys.common_per_year,
-                    args: [taxResult.reitDividends.simpleCurrency(locale)],
+                    args: [taxResult.dividends.simpleCurrency(locale)],
                   ),
                 ),
                 MonnFinancialInfo(
                   title: context.tr(LocaleKeys.common_net),
                   data: context.tr(
                     LocaleKeys.common_per_year,
-                    args: [taxResult.reitNetAfterTax.simpleCurrency(locale)],
+                    args: [taxResult.netAfterTax.simpleCurrency(locale)],
                   ),
                 ),
               ],

@@ -13,7 +13,7 @@ part of 'budget_form_controller.dart';
 final budgetFormControllerProvider = BudgetFormControllerProvider._();
 
 final class BudgetFormControllerProvider
-    extends $AsyncNotifierProvider<BudgetFormController, BudgetForm> {
+    extends $AsyncNotifierProvider<BudgetFormController, BudgetEntry> {
   BudgetFormControllerProvider._()
     : super(
         from: null,
@@ -34,19 +34,19 @@ final class BudgetFormControllerProvider
 }
 
 String _$budgetFormControllerHash() =>
-    r'3c19979ee4356cc097b29a748e88bab65a2dbe0a';
+    r'943fc54921b06d5fecff67fa42775a223cb01529';
 
-abstract class _$BudgetFormController extends $AsyncNotifier<BudgetForm> {
-  FutureOr<BudgetForm> build();
+abstract class _$BudgetFormController extends $AsyncNotifier<BudgetEntry> {
+  FutureOr<BudgetEntry> build();
   @$mustCallSuper
   @override
   WhenComplete runBuild() {
-    final ref = this.ref as $Ref<AsyncValue<BudgetForm>, BudgetForm>;
+    final ref = this.ref as $Ref<AsyncValue<BudgetEntry>, BudgetEntry>;
     final element =
         ref.element
             as $ClassProviderElement<
-              AnyNotifier<AsyncValue<BudgetForm>, BudgetForm>,
-              AsyncValue<BudgetForm>,
+              AnyNotifier<AsyncValue<BudgetEntry>, BudgetEntry>,
+              AsyncValue<BudgetEntry>,
               Object?,
               Object?
             >;

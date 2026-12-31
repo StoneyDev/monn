@@ -64,11 +64,7 @@ class CrowdfundingFormController extends _$CrowdfundingFormController {
           taxPercentage: Value(taxPercentage),
           taxProfit: Value(taxProfit),
           netProfit: Value(
-            isLoss
-                ? null
-                : taxProfit == null
-                ? brutProfit
-                : _round(brutProfit - taxProfit),
+            isLoss ? null : _round(brutProfit - (taxProfit ?? 0)),
           ),
         ),
       );

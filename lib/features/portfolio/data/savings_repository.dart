@@ -17,16 +17,21 @@ class SavingsRepository {
   Stream<SavingsEntry?> watchSaving(SavingsType type) =>
       _selectSaving(type).watchSingleOrNull();
 
-  Future<void> editSaving(SavingsEntriesCompanion newSaving) {
-    return _db.into(_db.savingsEntries).insertOnConflictUpdate(newSaving);
-  }
+  Future<void> setSavingsStartAmount(SavingsType type, double startAmount) {
+    final saving = SavingsEntriesCompanion.insert(
+      type: type.name,
+      startAmount: Value(startAmount),
+    );
 
-  Future<void> setSavingsStartAmount(
-    SavingsType type,
-    double startAmount,
-  ) async {
-    final existing = await _selectSaving(type).getSingleOrNull();
-    await _writeSavingsStartAmount(type, startAmount, existing);
+    return _db
+        .into(_db.savingsEntries)
+        .insert(
+          saving,
+          onConflict: DoUpdate(
+            (_) => saving,
+            target: [_db.savingsEntries.type],
+          ),
+        );
   }
 
   Future<void> incrementSavingsStartAmount(
@@ -34,30 +39,12 @@ class SavingsRepository {
     double delta,
   ) async {
     final existing = await _selectSaving(type).getSingleOrNull();
-    await _writeSavingsStartAmount(
-      type,
-      (existing?.startAmount ?? 0) + delta,
-      existing,
-    );
+    await setSavingsStartAmount(type, (existing?.startAmount ?? 0) + delta);
   }
 
   SimpleSelectStatement<$SavingsEntriesTable, SavingsEntry> _selectSaving(
     SavingsType type,
   ) => _db.select(_db.savingsEntries)..where((t) => t.type.equals(type.name));
-
-  Future<void> _writeSavingsStartAmount(
-    SavingsType type,
-    double startAmount,
-    SavingsEntry? existing,
-  ) {
-    return editSaving(
-      SavingsEntriesCompanion(
-        id: existing != null ? Value(existing.id) : const Value.absent(),
-        type: Value(type.name),
-        startAmount: Value(startAmount),
-      ),
-    );
-  }
 }
 
 @Riverpod(keepAlive: true)

@@ -35,10 +35,10 @@ class CryptocurrencyScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final locale = context.locale.toString();
     final chart = ref.watch(watchCryptoChartProvider);
-    final cryptoData = ref.watch(
+    final startAmount = ref.watch(
       watchSavingProvider(
         type: SavingsType.cryptocurrency,
-      ).select((value) => value.value),
+      ).select((saving) => saving.value?.startAmount ?? 0),
     );
     final finalAmount = ref.watch(
       watchPayoutReportCryptoProvider.select(
@@ -65,14 +65,14 @@ class CryptocurrencyScreen extends ConsumerWidget {
                     onTap: () => ScaffoldMessenger.of(context).showSnackBar(
                       MonnSnackBar.info(
                         message:
-                            '${context.tr(LocaleKeys.common_total_amount_invested)}: ${(cryptoData?.startAmount ?? 0).simpleCurrency(locale)}',
+                            '${context.tr(LocaleKeys.common_total_amount_invested)}: ${startAmount.simpleCurrency(locale)}',
                       ),
                     ),
                     onLongPress: () => context.push<void>(
                       fullscreenDialog: true,
                       StartAmountScreen(
                         type: .cryptocurrency,
-                        initialValue: cryptoData?.startAmount ?? 0,
+                        initialValue: startAmount,
                       ),
                     ),
                   ),
@@ -103,7 +103,7 @@ class CryptocurrencyScreen extends ConsumerWidget {
                       MonnLine(
                         title: context.tr(LocaleKeys.common_rate_of_return),
                         value: Text(
-                          '${totalReturnRate(initialValue: cryptoData?.startAmount ?? 0, finalValue: finalAmount).toStringAsFixed(2)}%',
+                          '${totalReturnRate(initialValue: startAmount, finalValue: finalAmount).toStringAsFixed(2)}%',
                           textAlign: TextAlign.right,
                         ),
                       ),
@@ -113,7 +113,7 @@ class CryptocurrencyScreen extends ConsumerWidget {
                           context.tr(
                             LocaleKeys.common_per_year,
                             args: [
-                              '${annualGrowthRate(initialValue: cryptoData?.startAmount ?? 0, duration: DateTime(2022, 04, 24).numberYears(), finalValue: finalAmount).toStringAsFixed(2)}%',
+                              '${annualGrowthRate(initialValue: startAmount, duration: DateTime(2022, 04, 24).numberYears(), finalValue: finalAmount).toStringAsFixed(2)}%',
                             ],
                           ),
                           textAlign: TextAlign.right,

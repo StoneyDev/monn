@@ -6,6 +6,7 @@
 
 import 'dart:async' as _i5;
 
+import 'package:drift/drift.dart' as _i11;
 import 'package:mockito/mockito.dart' as _i1;
 import 'package:monn/features/crowdfunding/data/crowdfunding_repository.dart'
     as _i4;
@@ -16,13 +17,13 @@ import 'package:monn/features/cryptocurrency/domain/cryptocurrency_with_transact
     as _i2;
 import 'package:monn/features/expenses/data/expenses_repository.dart' as _i10;
 import 'package:monn/features/life_insurance/data/life_insurance_repository.dart'
-    as _i11;
-import 'package:monn/features/per/data/per_repository.dart' as _i12;
+    as _i12;
+import 'package:monn/features/per/data/per_repository.dart' as _i13;
 import 'package:monn/features/portfolio/data/savings_repository.dart' as _i6;
-import 'package:monn/features/reit/data/reit_repository.dart' as _i13;
-import 'package:monn/features/reit/domain/reit_with_dividends.dart' as _i14;
+import 'package:monn/features/reit/data/reit_repository.dart' as _i14;
+import 'package:monn/features/reit/domain/reit_with_dividends.dart' as _i15;
 import 'package:monn/features/savings_book/data/savings_book_repository.dart'
-    as _i15;
+    as _i16;
 import 'package:monn/shared/domain/savings.dart' as _i7;
 import 'package:monn/shared/local/database.dart' as _i3;
 
@@ -110,15 +111,6 @@ class MockSavingsRepository extends _i1.Mock implements _i6.SavingsRepository {
             returnValueForMissingStub: _i5.Stream<_i3.SavingsEntry?>.empty(),
           )
           as _i5.Stream<_i3.SavingsEntry?>);
-
-  @override
-  _i5.Future<void> editSaving(_i3.SavingsEntriesCompanion? newSaving) =>
-      (super.noSuchMethod(
-            Invocation.method(#editSaving, [newSaving]),
-            returnValue: _i5.Future<void>.value(),
-            returnValueForMissingStub: _i5.Future<void>.value(),
-          )
-          as _i5.Future<void>);
 
   @override
   _i5.Future<void> setSavingsStartAmount(
@@ -269,7 +261,7 @@ class MockExpensesRepository extends _i1.Mock
           as _i5.Stream<_i3.BudgetEntry?>);
 
   @override
-  _i5.Future<void> saveBudget(_i3.BudgetEntriesCompanion? budget) =>
+  _i5.Future<void> saveBudget(_i11.Insertable<_i3.BudgetEntry>? budget) =>
       (super.noSuchMethod(
             Invocation.method(#saveBudget, [budget]),
             returnValue: _i5.Future<void>.value(),
@@ -282,7 +274,7 @@ class MockExpensesRepository extends _i1.Mock
 ///
 /// See the documentation for Mockito's code generation for more information.
 class MockLifeInsuranceRepository extends _i1.Mock
-    implements _i11.LifeInsuranceRepository {
+    implements _i12.LifeInsuranceRepository {
   @override
   _i5.Stream<_i3.LifeInsuranceEntry?> watchLifeInsurance() =>
       (super.noSuchMethod(
@@ -308,7 +300,7 @@ class MockLifeInsuranceRepository extends _i1.Mock
 /// A class which mocks [PerRepository].
 ///
 /// See the documentation for Mockito's code generation for more information.
-class MockPerRepository extends _i1.Mock implements _i12.PerRepository {
+class MockPerRepository extends _i1.Mock implements _i13.PerRepository {
   @override
   _i5.Stream<_i3.PerEntry?> watchPer() =>
       (super.noSuchMethod(
@@ -331,16 +323,16 @@ class MockPerRepository extends _i1.Mock implements _i12.PerRepository {
 /// A class which mocks [ReitRepository].
 ///
 /// See the documentation for Mockito's code generation for more information.
-class MockReitRepository extends _i1.Mock implements _i13.ReitRepository {
+class MockReitRepository extends _i1.Mock implements _i14.ReitRepository {
   @override
-  _i5.Stream<List<_i14.ReitWithDividends>> watchReits() =>
+  _i5.Stream<List<_i15.ReitWithDividends>> watchReits() =>
       (super.noSuchMethod(
             Invocation.method(#watchReits, []),
-            returnValue: _i5.Stream<List<_i14.ReitWithDividends>>.empty(),
+            returnValue: _i5.Stream<List<_i15.ReitWithDividends>>.empty(),
             returnValueForMissingStub:
-                _i5.Stream<List<_i14.ReitWithDividends>>.empty(),
+                _i5.Stream<List<_i15.ReitWithDividends>>.empty(),
           )
-          as _i5.Stream<List<_i14.ReitWithDividends>>);
+          as _i5.Stream<List<_i15.ReitWithDividends>>);
 
   @override
   _i5.Future<void> addReit(_i3.ReitEntriesCompanion? reit) =>
@@ -374,7 +366,7 @@ class MockReitRepository extends _i1.Mock implements _i13.ReitRepository {
 ///
 /// See the documentation for Mockito's code generation for more information.
 class MockSavingsBookRepository extends _i1.Mock
-    implements _i15.SavingsBookRepository {
+    implements _i16.SavingsBookRepository {
   @override
   _i5.Stream<List<_i3.SavingsBookEntry>> watchSavingsBooks() =>
       (super.noSuchMethod(
