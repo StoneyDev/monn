@@ -288,7 +288,7 @@ class CodegenLoader extends AssetLoader{
     "sort": {
       "current_value": "Prix actuel",
       "purchase_value": "Prix d'achat",
-      "gain": "Gain %",
+      "gain": "Gain",
       "bought_at": "Achat récent",
       "demand": "Demande"
     }
@@ -568,7 +568,7 @@ static const Map<String,dynamic> _en = {
     "sort": {
       "current_value": "Current price",
       "purchase_value": "Purchase price",
-      "gain": "Gain %",
+      "gain": "Gain",
       "bought_at": "Recent purchase",
       "demand": "Demand"
     }

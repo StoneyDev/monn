@@ -272,7 +272,7 @@
     "sort": {
       "current_value": "Prix actuel",
       "purchase_value": "Prix d'achat",
-      "gain": "Gain %",
+      "gain": "Gain",
       "bought_at": "Achat récent",
       "demand": "Demande"
     }

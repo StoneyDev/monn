@@ -284,8 +284,15 @@ class _Detail extends StatelessWidget {
         boughtAt.slashFormat(locale),
         style: style,
       ),
-      CounterStrikeEntry(:final gainRate?, lastUpdate: _?) =>
-        CounterStrikeChange(gainRate),
+      CounterStrikeEntry(:final totalGain?, lastUpdate: _?) => Text(
+        '${totalGain > 0 ? '+' : ''}${totalGain.simpleCurrency(locale)}',
+        style: TextStyle(
+          color: totalGain.isNegative
+              ? context.negativeColor
+              : context.positiveColor,
+          fontWeight: .bold,
+        ),
+      ),
       _ => const _Warning(LocaleKeys.counter_strike_no_price),
     };
   }

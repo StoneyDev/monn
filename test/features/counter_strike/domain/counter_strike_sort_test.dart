@@ -49,8 +49,8 @@ void main() {
         'Imported',
       ],
       CounterStrikeSort.gain: [
-        'Cases',
         'Rifle',
+        'Cases',
         'Knife',
         'Imported knife',
         'Imported',

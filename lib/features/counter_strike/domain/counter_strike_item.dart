@@ -130,11 +130,8 @@ extension CounterStrikeEntryX on CounterStrikeEntry {
     null => null,
   };
 
-  double? get gainRate => switch (purchaseValue) {
-    final value? => totalReturnRate(
-      initialValue: value,
-      finalValue: currentValue,
-    ),
+  double? get totalGain => switch (purchaseValue) {
+    final value? => (currentValue - value) * quantity,
     null => null,
   };
 

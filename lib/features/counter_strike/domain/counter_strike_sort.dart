@@ -20,7 +20,7 @@ enum CounterStrikeSort {
             -(switch (this) {
                   currentValue || incomplete => null,
                   purchaseValue => entry.totalPurchase,
-                  gain => entry.gainRate,
+                  gain => entry.totalGain,
                   priceTrend => entry.priceTrend,
                   demand => switch (entry.stockDays) {
                     final days? => -days,
