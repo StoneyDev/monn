@@ -6,6 +6,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:monn/features/counter_strike/data/counter_strike_catalog_api.dart';
 import 'package:monn/features/counter_strike/domain/counter_strike_item.dart';
+import 'package:monn/shared/extensions/file_cache.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -26,8 +27,7 @@ class CounterStrikeCatalogRepository {
     final cache = await _cacheFile();
     if (!cache.existsSync()) return await refresh();
 
-    final expiresAt = cache.lastModifiedSync().add(_cacheDuration);
-    if (DateTime.now().isAfter(expiresAt)) {
+    if (!cache.isYoungerThan(_cacheDuration)) {
       try {
         return await refresh();
       } on DioException {
@@ -35,7 +35,12 @@ class CounterStrikeCatalogRepository {
       }
     }
 
-    return await compute(_decodeCatalog, await cache.readAsString());
+    try {
+      return await compute(_decodeCatalog, await cache.readAsString());
+    } on Object {
+      // Unreadable, or saved by a version of the app with other fields.
+      return await refresh();
+    }
   }
 
   Future<List<CounterStrikeItem>> refresh() async {
@@ -45,11 +50,7 @@ class CounterStrikeCatalogRepository {
     ]);
     final catalog = await compute(_buildCatalog, (skins, crates));
 
-    // Renamed once complete, so an interrupted write cannot corrupt the cache.
-    final cache = await _cacheFile();
-    final download = File('${cache.path}.download');
-    await download.writeAsString(catalog, flush: true);
-    await download.rename(cache.path);
+    await (await _cacheFile()).replaceWith(utf8.encode(catalog));
 
     return await compute(_decodeCatalog, catalog);
   }

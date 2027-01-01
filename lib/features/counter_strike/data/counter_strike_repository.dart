@@ -63,10 +63,7 @@ class CounterStrikeRepository {
           in listings.entries) {
         batch.update(
           _db.counterStrikeEntries,
-          CounterStrikeEntriesCompanion(
-            listings: Value(count),
-            listingsUpdate: Value(.now()),
-          ),
+          CounterStrikeEntriesCompanion(listings: Value(count)),
           where: (row) => row.marketHashName.equals(marketHashName),
         );
       }

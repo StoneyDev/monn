@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
@@ -13,6 +14,13 @@ import 'package:monn/shared/local/local_database.dart';
 import '../../../utils.dart';
 
 void main() {
+  late Directory directory;
+
+  setUp(() async {
+    directory = await Directory.systemTemp.createTemp('monn_skinport_');
+    addTearDown(() => directory.delete(recursive: true));
+  });
+
   test('should_priceOnlyQuotedItems_when_entriesAreStale', () async {
     final db = AppDatabase(NativeDatabase.memory());
     addTearDown(db.close);
@@ -47,7 +55,9 @@ void main() {
     final container = createContainer(
       overrides: [
         appDatabaseProvider.overrideWithValue(db),
-        skinportRepositoryProvider.overrideWithValue(SkinportRepository(api)),
+        skinportRepositoryProvider.overrideWithValue(
+          SkinportRepository(api, () async => directory),
+        ),
       ],
     )..listen(refreshCounterStrikePricesProvider, (_, _) {});
 
@@ -72,6 +82,17 @@ void main() {
     ]);
     expect(entries.last.lastUpdate, isNull);
   });
+
+  test('should_downloadMarketOnce_when_askedTwiceTheSameDay', () async {
+    final api = _FakeSkinportApi([]);
+    final repository = SkinportRepository(api, () async => directory);
+    await repository.getListings({'Doppler'});
+
+    final listings = await repository.getListings({'Sold this week'});
+
+    expect(api.downloads, 1);
+    expect(listings, {'Sold this week': 12});
+  });
 }
 
 SkinportSales _sales(
@@ -93,13 +114,17 @@ class _FakeSkinportApi implements SkinportApi {
 
   final List<SkinportSales> sales;
   String? requested;
+  int downloads = 0;
 
   /// 12 "Sold this week", and a "Doppler" in two phases of 3 and 4 copies.
   @override
-  Future<List<int>> getItems() async => base64Decode(
-    'G98AyI3UYM2YY0G0zdQvf1EtfqoioigYxMnGwhgmkVSVTg5AUnqA2dcCiShpi7AFHOTFyoqW'
-    'dxLCRw2PP1Myj/IMaqKcFVgYdAwE2jNq7BH/uPae/UYo2lF665fsctLPp5qQeHuxzt4Mw0k=',
-  );
+  Future<List<int>> getItems() async {
+    downloads++;
+    return base64Decode(
+      'G98AyI3UYM2YY0G0zdQvf1EtfqoioigYxMnGwhgmkVSVTg5AUnqA2dcCiShpi7AFHOTFyoqW'
+      'dxLCRw2PP1Myj/IMaqKcFVgYdAwE2jNq7BH/uPae/UYo2lF665fsctLPp5qQeHuxzt4Mw0k=',
+    );
+  }
 
   @override
   Future<List<SkinportSales>> getSalesHistory(String marketHashNames) async {

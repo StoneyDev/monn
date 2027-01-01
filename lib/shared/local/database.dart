@@ -80,7 +80,6 @@ class AppDatabase extends _$AppDatabase {
               entries.monthSales,
               entries.monthPrice,
               entries.listings,
-              entries.listingsUpdate,
             ],
           ),
         );

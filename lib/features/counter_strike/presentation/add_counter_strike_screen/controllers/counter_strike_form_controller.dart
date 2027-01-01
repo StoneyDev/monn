@@ -158,7 +158,6 @@ class CounterStrikeFormController extends _$CounterStrikeFormController {
       monthSales: market,
       monthPrice: market,
       listings: market,
-      listingsUpdate: market,
     );
   }
 

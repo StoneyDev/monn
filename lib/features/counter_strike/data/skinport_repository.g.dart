@@ -55,7 +55,7 @@ final class SkinportRepositoryProvider
 }
 
 String _$skinportRepositoryHash() =>
-    r'fe73285d77cb92d77a8f1ad54a9c04535a4ffa74';
+    r'fd35025c825ab4684fe1eb92ff00e80a3d089976';
 
 @ProviderFor(refreshCounterStrikePrices)
 final refreshCounterStrikePricesProvider =
@@ -90,4 +90,4 @@ final class RefreshCounterStrikePricesProvider
 }
 
 String _$refreshCounterStrikePricesHash() =>
-    r'ab7f218faaa5f1db1f239d645343b26aa6724649';
+    r'a16a91c3d5b228c2a3f0e4dce57710f2e3fc1959';

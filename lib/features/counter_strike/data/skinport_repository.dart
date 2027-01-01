@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:brotli/brotli.dart';
 import 'package:collection/collection.dart';
@@ -7,18 +8,24 @@ import 'package:flutter/foundation.dart';
 import 'package:monn/features/counter_strike/data/counter_strike_repository.dart';
 import 'package:monn/features/counter_strike/data/skinport_api.dart';
 import 'package:monn/features/counter_strike/domain/skinport_sales.dart';
+import 'package:monn/shared/extensions/file_cache.dart';
 import 'package:monn/utils/never_retry.dart';
+import 'package:path/path.dart' as p;
+import 'package:path_provider/path_provider.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'skinport_repository.g.dart';
 
 class SkinportRepository {
-  const SkinportRepository(this._api);
+  const SkinportRepository(this._api, this._directory);
 
   /// Skinport refuses longer requests.
   static const _maxNames = 100;
 
+  static const _listingsDuration = Duration(days: 1);
+
   final SkinportApi _api;
+  final Future<Directory> Function() _directory;
 
   /// Sales in euros by `market_hash_name`. Items that were not sold recently
   /// are absent, as are Dopplers, whose phase is unknown.
@@ -37,9 +44,30 @@ class SkinportRepository {
     };
   }
 
-  /// Number of copies for sale by `market_hash_name`.
-  Future<Map<String, int>> getListings(Set<String> marketHashNames) async =>
-      await compute(_countListings, (await _api.getItems(), marketHashNames));
+  Future<bool> hasFreshListings() async =>
+      (await _listingsFile()).isYoungerThan(_listingsDuration);
+
+  /// Number of copies for sale by `market_hash_name`. The whole market comes at
+  /// once, so it is kept for the items added during the day.
+  Future<Map<String, int>> getListings(Set<String> marketHashNames) async {
+    final cache = await _listingsFile();
+    if (cache.isYoungerThan(_listingsDuration)) {
+      try {
+        final items = await cache.readAsBytes();
+        return await compute(_countListings, (items, marketHashNames));
+      } on Object {
+        // Unreadable, so downloaded again.
+      }
+    }
+
+    final items = await _api.getItems();
+    final listings = await compute(_countListings, (items, marketHashNames));
+    await cache.replaceWith(items);
+    return listings;
+  }
+
+  Future<File> _listingsFile() async =>
+      File(p.join((await _directory()).path, 'skinport_items.json.br'));
 }
 
 Map<String, int> _countListings((List<int>, Set<String>) message) {
@@ -73,6 +101,7 @@ SkinportRepository skinportRepository(Ref ref) {
         ),
       ),
     ),
+    getApplicationCacheDirectory,
   );
 }
 
@@ -83,6 +112,8 @@ Future<void> refreshCounterStrikePrices(Ref ref) async {
   final now = DateTime.now();
 
   final entries = await repository.getCounterStrikes();
+  if (entries.isEmpty) return;
+
   final staleNames = {
     for (final entry in entries)
       if (entry.lastUpdate == null ||
@@ -94,12 +125,10 @@ Future<void> refreshCounterStrikePrices(Ref ref) async {
     await repository.updateSales(await skinportRepository.getSales(staleNames));
   }
 
-  final hasStaleListings = entries.any(
-    (entry) =>
-        entry.listingsUpdate == null ||
-        now.isAfter(entry.listingsUpdate!.add(const Duration(days: 1))),
-  );
-  if (!hasStaleListings) return;
+  if (entries.every((entry) => entry.listings != null) &&
+      await skinportRepository.hasFreshListings()) {
+    return;
+  }
 
   await repository.updateListings(
     await skinportRepository.getListings({

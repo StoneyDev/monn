@@ -1429,14 +1429,6 @@ class CounterStrikeEntries extends Table
     requiredDuringInsert: false,
     $customConstraints: 'NULL',
   );
-  late final GeneratedColumn<int> listingsUpdate = GeneratedColumn<int>(
-    'listings_update',
-    aliasedName,
-    true,
-    type: DriftSqlType.int,
-    requiredDuringInsert: false,
-    $customConstraints: 'NULL',
-  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -1452,7 +1444,6 @@ class CounterStrikeEntries extends Table
     monthSales,
     monthPrice,
     listings,
-    listingsUpdate,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -1520,10 +1511,6 @@ class CounterStrikeEntries extends Table
         DriftSqlType.int,
         data['${effectivePrefix}listings'],
       ),
-      listingsUpdate: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}listings_update'],
-      ),
     );
   }
 
@@ -1551,7 +1538,6 @@ class CounterStrikeEntriesData extends DataClass
   final int? monthSales;
   final double? monthPrice;
   final int? listings;
-  final int? listingsUpdate;
   const CounterStrikeEntriesData({
     required this.id,
     this.boughtAt,
@@ -1566,7 +1552,6 @@ class CounterStrikeEntriesData extends DataClass
     this.monthSales,
     this.monthPrice,
     this.listings,
-    this.listingsUpdate,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -1600,9 +1585,6 @@ class CounterStrikeEntriesData extends DataClass
     if (!nullToAbsent || listings != null) {
       map['listings'] = Variable<int>(listings);
     }
-    if (!nullToAbsent || listingsUpdate != null) {
-      map['listings_update'] = Variable<int>(listingsUpdate);
-    }
     return map;
   }
 
@@ -1635,9 +1617,6 @@ class CounterStrikeEntriesData extends DataClass
       listings: listings == null && nullToAbsent
           ? const Value.absent()
           : Value(listings),
-      listingsUpdate: listingsUpdate == null && nullToAbsent
-          ? const Value.absent()
-          : Value(listingsUpdate),
     );
   }
 
@@ -1660,7 +1639,6 @@ class CounterStrikeEntriesData extends DataClass
       monthSales: serializer.fromJson<int?>(json['monthSales']),
       monthPrice: serializer.fromJson<double?>(json['monthPrice']),
       listings: serializer.fromJson<int?>(json['listings']),
-      listingsUpdate: serializer.fromJson<int?>(json['listingsUpdate']),
     );
   }
   @override
@@ -1680,7 +1658,6 @@ class CounterStrikeEntriesData extends DataClass
       'monthSales': serializer.toJson<int?>(monthSales),
       'monthPrice': serializer.toJson<double?>(monthPrice),
       'listings': serializer.toJson<int?>(listings),
-      'listingsUpdate': serializer.toJson<int?>(listingsUpdate),
     };
   }
 
@@ -1698,7 +1675,6 @@ class CounterStrikeEntriesData extends DataClass
     Value<int?> monthSales = const Value.absent(),
     Value<double?> monthPrice = const Value.absent(),
     Value<int?> listings = const Value.absent(),
-    Value<int?> listingsUpdate = const Value.absent(),
   }) => CounterStrikeEntriesData(
     id: id ?? this.id,
     boughtAt: boughtAt.present ? boughtAt.value : this.boughtAt,
@@ -1715,9 +1691,6 @@ class CounterStrikeEntriesData extends DataClass
     monthSales: monthSales.present ? monthSales.value : this.monthSales,
     monthPrice: monthPrice.present ? monthPrice.value : this.monthPrice,
     listings: listings.present ? listings.value : this.listings,
-    listingsUpdate: listingsUpdate.present
-        ? listingsUpdate.value
-        : this.listingsUpdate,
   );
   CounterStrikeEntriesData copyWithCompanion(
     CounterStrikeEntriesCompanion data,
@@ -1748,9 +1721,6 @@ class CounterStrikeEntriesData extends DataClass
           ? data.monthPrice.value
           : this.monthPrice,
       listings: data.listings.present ? data.listings.value : this.listings,
-      listingsUpdate: data.listingsUpdate.present
-          ? data.listingsUpdate.value
-          : this.listingsUpdate,
     );
   }
 
@@ -1769,8 +1739,7 @@ class CounterStrikeEntriesData extends DataClass
           ..write('weekSales: $weekSales, ')
           ..write('monthSales: $monthSales, ')
           ..write('monthPrice: $monthPrice, ')
-          ..write('listings: $listings, ')
-          ..write('listingsUpdate: $listingsUpdate')
+          ..write('listings: $listings')
           ..write(')'))
         .toString();
   }
@@ -1790,7 +1759,6 @@ class CounterStrikeEntriesData extends DataClass
     monthSales,
     monthPrice,
     listings,
-    listingsUpdate,
   );
   @override
   bool operator ==(Object other) =>
@@ -1808,8 +1776,7 @@ class CounterStrikeEntriesData extends DataClass
           other.weekSales == this.weekSales &&
           other.monthSales == this.monthSales &&
           other.monthPrice == this.monthPrice &&
-          other.listings == this.listings &&
-          other.listingsUpdate == this.listingsUpdate);
+          other.listings == this.listings);
 }
 
 class CounterStrikeEntriesCompanion
@@ -1827,7 +1794,6 @@ class CounterStrikeEntriesCompanion
   final Value<int?> monthSales;
   final Value<double?> monthPrice;
   final Value<int?> listings;
-  final Value<int?> listingsUpdate;
   const CounterStrikeEntriesCompanion({
     this.id = const Value.absent(),
     this.boughtAt = const Value.absent(),
@@ -1842,7 +1808,6 @@ class CounterStrikeEntriesCompanion
     this.monthSales = const Value.absent(),
     this.monthPrice = const Value.absent(),
     this.listings = const Value.absent(),
-    this.listingsUpdate = const Value.absent(),
   });
   CounterStrikeEntriesCompanion.insert({
     this.id = const Value.absent(),
@@ -1858,7 +1823,6 @@ class CounterStrikeEntriesCompanion
     this.monthSales = const Value.absent(),
     this.monthPrice = const Value.absent(),
     this.listings = const Value.absent(),
-    this.listingsUpdate = const Value.absent(),
   }) : marketHashName = Value(marketHashName),
        imageId = Value(imageId),
        currentValue = Value(currentValue),
@@ -1877,7 +1841,6 @@ class CounterStrikeEntriesCompanion
     Expression<int>? monthSales,
     Expression<double>? monthPrice,
     Expression<int>? listings,
-    Expression<int>? listingsUpdate,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -1893,7 +1856,6 @@ class CounterStrikeEntriesCompanion
       if (monthSales != null) 'month_sales': monthSales,
       if (monthPrice != null) 'month_price': monthPrice,
       if (listings != null) 'listings': listings,
-      if (listingsUpdate != null) 'listings_update': listingsUpdate,
     });
   }
 
@@ -1911,7 +1873,6 @@ class CounterStrikeEntriesCompanion
     Value<int?>? monthSales,
     Value<double?>? monthPrice,
     Value<int?>? listings,
-    Value<int?>? listingsUpdate,
   }) {
     return CounterStrikeEntriesCompanion(
       id: id ?? this.id,
@@ -1927,7 +1888,6 @@ class CounterStrikeEntriesCompanion
       monthSales: monthSales ?? this.monthSales,
       monthPrice: monthPrice ?? this.monthPrice,
       listings: listings ?? this.listings,
-      listingsUpdate: listingsUpdate ?? this.listingsUpdate,
     );
   }
 
@@ -1973,9 +1933,6 @@ class CounterStrikeEntriesCompanion
     if (listings.present) {
       map['listings'] = Variable<int>(listings.value);
     }
-    if (listingsUpdate.present) {
-      map['listings_update'] = Variable<int>(listingsUpdate.value);
-    }
     return map;
   }
 
@@ -1994,8 +1951,7 @@ class CounterStrikeEntriesCompanion
           ..write('weekSales: $weekSales, ')
           ..write('monthSales: $monthSales, ')
           ..write('monthPrice: $monthPrice, ')
-          ..write('listings: $listings, ')
-          ..write('listingsUpdate: $listingsUpdate')
+          ..write('listings: $listings')
           ..write(')'))
         .toString();
   }

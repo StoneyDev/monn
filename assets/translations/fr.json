@@ -229,6 +229,8 @@
     "steam_private": "Inventaire privé : rendez-le public dans les réglages de confidentialité Steam",
     "steam_rate_limit": "Trop de requêtes, réessayez plus tard",
     "steam_not_found": "Profil Steam introuvable",
+    "save_error": "Enregistrement impossible",
+    "refresh_error": "Actualisation impossible : dernières données affichées",
     "steam_too_large": "Inventaire trop grand : Steam n'en renvoie que 1 000 objets",
     "import_all": "Tout importer",
     "sync_title": "Mettre à jour vos items ?",

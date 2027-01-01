@@ -17,6 +17,7 @@ import 'package:monn/shared/widgets/fields/monn_field_number.dart';
 import 'package:monn/shared/widgets/monn_app_bar.dart';
 import 'package:monn/shared/widgets/monn_button.dart';
 import 'package:monn/shared/widgets/monn_card.dart';
+import 'package:monn/shared/widgets/monn_snack_bar.dart';
 import 'package:monn/utils/app_colors.dart';
 
 class AddCounterStrikeScreen extends ConsumerStatefulWidget {
@@ -158,7 +159,15 @@ class _AddCounterStrikeScreenState
               if (!isFormValid || !isItemValid) return;
 
               final success = await formNotifier.submit();
-              if (!context.mounted || !success) return;
+              if (!context.mounted) return;
+              if (!success) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  MonnSnackBar.error(
+                    message: context.tr(LocaleKeys.counter_strike_save_error),
+                  ),
+                );
+                return;
+              }
 
               ref
                 ..invalidate(counterStrikeFormControllerProvider)

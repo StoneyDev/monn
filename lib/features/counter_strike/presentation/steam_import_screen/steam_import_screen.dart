@@ -58,8 +58,16 @@ class _SteamImportScreenState extends ConsumerState<SteamImportScreen> {
 
     final repository = ref.read(counterStrikeRepositoryProvider);
     await _saveSettings();
-    await repository.applySync(sync);
+    final result = await AsyncValue.guard(() => repository.applySync(sync));
     if (!mounted) return;
+    if (result.hasError) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        MonnSnackBar.error(
+          message: context.tr(LocaleKeys.counter_strike_save_error),
+        ),
+      );
+      return;
+    }
 
     ref.invalidate(refreshCounterStrikePricesProvider);
 

@@ -47,7 +47,6 @@ class CounterStrikeEntries extends Table {
   IntColumn get monthSales => integer().nullable()();
   RealColumn get monthPrice => real().nullable()();
   IntColumn get listings => integer().nullable()();
-  DateTimeColumn get listingsUpdate => dateTime().nullable()();
 }
 
 class PeaEntries extends Table {

@@ -22,6 +22,7 @@ import 'package:monn/shared/extensions/double_ui.dart';
 import 'package:monn/shared/extensions/string_ui.dart';
 import 'package:monn/shared/local/database.dart';
 import 'package:monn/shared/widgets/monn_app_bar.dart';
+import 'package:monn/shared/widgets/monn_snack_bar.dart';
 import 'package:monn/utils/app_colors.dart';
 
 class CounterStrikeScreen extends ConsumerStatefulWidget {
@@ -47,7 +48,16 @@ class _CounterStrikeScreenState extends ConsumerState<CounterStrikeScreen> {
   @override
   Widget build(BuildContext context) {
     // Prices the items that were just added when coming back to this screen.
-    ref.watch(refreshCounterStrikePricesProvider);
+    ref
+      ..watch(refreshCounterStrikePricesProvider)
+      ..listen(refreshCounterStrikePricesProvider, (_, refresh) {
+        if (refresh.isLoading || !refresh.hasError) return;
+        ScaffoldMessenger.of(context).showSnackBar(
+          MonnSnackBar.error(
+            message: context.tr(LocaleKeys.counter_strike_refresh_error),
+          ),
+        );
+      });
     final locale = context.locale.toString();
     final counterStrikes = ref.watch(watchCounterStrikesProvider);
     final isCompact = ref.watch(compactViewControllerProvider).value;
@@ -169,22 +179,20 @@ class _ItemsState extends ConsumerState<_Items> {
         SliverPadding(
           padding: const .fromLTRB(16, 0, 16, 96),
           sliver: widget.isCompact
-              ? SliverToBoxAdapter(
-                  child: CounterStrikeTileGroup([
-                    for (final entry in entries)
-                      CounterStrikeTile(
-                        variant: entry.variant,
-                        imageId: entry.imageId,
-                        quantity: entry.quantity,
-                        price: entry.currentValue,
-                        detail: _Detail(entry, sort: sort),
-                        footer: entry.demand == null
-                            ? null
-                            : _Market(entry, sort: sort),
-                        onTap: () => _edit(entry),
-                      ),
-                  ]),
-                )
+              ? SliverCounterStrikeTileGroup([
+                  for (final entry in entries)
+                    CounterStrikeTile(
+                      variant: entry.variant,
+                      imageId: entry.imageId,
+                      quantity: entry.quantity,
+                      price: entry.currentValue,
+                      detail: _Detail(entry, sort: sort),
+                      footer: entry.demand == null
+                          ? null
+                          : _Market(entry, sort: sort),
+                      onTap: () => _edit(entry),
+                    ),
+                ])
               : SliverList.separated(
                   itemCount: entries.length,
                   separatorBuilder: (_, _) => const SizedBox(height: 16),

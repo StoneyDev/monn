@@ -2207,7 +2207,6 @@ final class Schema6 extends i0.VersionedSchema {
         _column_109,
         _column_110,
         _column_111,
-        _column_112,
       ],
       attachedDatabase: database,
     ),
@@ -2384,8 +2383,6 @@ class Shape22 extends i0.VersionedTable {
       columnsByName['month_price']! as i1.GeneratedColumn<double>;
   i1.GeneratedColumn<int> get listings =>
       columnsByName['listings']! as i1.GeneratedColumn<int>;
-  i1.GeneratedColumn<int> get listingsUpdate =>
-      columnsByName['listings_update']! as i1.GeneratedColumn<int>;
 }
 
 i1.GeneratedColumn<int> _column_105(String aliasedName) =>
@@ -2439,14 +2436,6 @@ i1.GeneratedColumn<double> _column_110(String aliasedName) =>
 i1.GeneratedColumn<int> _column_111(String aliasedName) =>
     i1.GeneratedColumn<int>(
       'listings',
-      aliasedName,
-      true,
-      type: i1.DriftSqlType.int,
-      $customConstraints: 'NULL',
-    );
-i1.GeneratedColumn<int> _column_112(String aliasedName) =>
-    i1.GeneratedColumn<int>(
-      'listings_update',
       aliasedName,
       true,
       type: i1.DriftSqlType.int,

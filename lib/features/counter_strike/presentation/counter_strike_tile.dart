@@ -12,17 +12,52 @@ class CounterStrikeTileGroup extends StatelessWidget {
   final List<CounterStrikeTile> tiles;
 
   @override
+  Widget build(BuildContext context) => Column(
+    children: [
+      for (final (index, tile) in tiles.indexed)
+        _GroupedTile(
+          tile,
+          isFirst: index == 0,
+          isLast: index == tiles.length - 1,
+        ),
+    ],
+  );
+}
+
+/// A [CounterStrikeTileGroup] that only builds its visible tiles.
+class SliverCounterStrikeTileGroup extends StatelessWidget {
+  const SliverCounterStrikeTileGroup(this.tiles, {super.key});
+
+  final List<CounterStrikeTile> tiles;
+
+  @override
+  Widget build(BuildContext context) => SliverList.builder(
+    itemCount: tiles.length,
+    itemBuilder: (_, index) => _GroupedTile(
+      tiles[index],
+      isFirst: index == 0,
+      isLast: index == tiles.length - 1,
+    ),
+  );
+}
+
+class _GroupedTile extends StatelessWidget {
+  const _GroupedTile(this.tile, {required this.isFirst, required this.isLast});
+
+  final CounterStrikeTile tile;
+  final bool isFirst;
+  final bool isLast;
+
+  @override
   Widget build(BuildContext context) => Material(
     color: Theme.of(context).colorScheme.surfaceContainer,
-    borderRadius: const .all(.circular(24)),
+    borderRadius: .vertical(
+      top: isFirst ? const .circular(24) : .zero,
+      bottom: isLast ? const .circular(24) : .zero,
+    ),
     clipBehavior: .antiAlias,
     child: Column(
-      children: [
-        for (final (index, tile) in tiles.indexed) ...[
-          if (index > 0) const Divider(indent: 16, endIndent: 16),
-          tile,
-        ],
-      ],
+      children: [if (!isFirst) const Divider(indent: 16, endIndent: 16), tile],
     ),
   );
 }

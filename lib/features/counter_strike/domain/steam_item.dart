@@ -96,9 +96,6 @@ extension SteamItems on Iterable<SteamItem> {
             marketHashName: item.marketHashName,
             quantity: quantity,
             // Counted for another name.
-            listingsUpdate: item.marketHashName == entry.marketHashName
-                ? const .absent()
-                : const Value(null),
             listings: item.marketHashName == entry.marketHashName
                 ? const .absent()
                 : const Value(null),

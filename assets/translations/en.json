@@ -229,6 +229,8 @@
     "steam_private": "Private inventory: make it public in the Steam privacy settings",
     "steam_rate_limit": "Too many requests, try again later",
     "steam_not_found": "Steam profile not found",
+    "save_error": "Could not save",
+    "refresh_error": "Could not refresh: showing the latest known data",
     "steam_too_large": "Inventory too large: Steam only returns 1,000 items",
     "import_all": "Import all",
     "sync_title": "Update your items?",

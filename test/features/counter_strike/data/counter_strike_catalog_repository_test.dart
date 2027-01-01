@@ -47,6 +47,16 @@ void main() {
 
     expect(catalog, hasLength(3));
   });
+
+  test('should_downloadAgain_when_cacheIsUnreadable', () async {
+    await repository.getCatalog();
+    (directory.listSync().single as File).writeAsStringSync('[{"name": 1}]');
+
+    final catalog = await repository.getCatalog();
+
+    expect(api.downloads, 2);
+    expect(catalog, hasLength(3));
+  });
 }
 
 class _FakeCatalogApi implements CounterStrikeCatalogApi {
