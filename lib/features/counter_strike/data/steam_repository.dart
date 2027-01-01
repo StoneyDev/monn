@@ -17,9 +17,9 @@ class SteamRepository {
 
   final SteamApi _api;
 
-  /// The CS2 inventory behind a [profile] link, which has to be public.
-  Future<List<SteamItem>> getInventory(String profile) async {
-    final response = await _api.getInventory(await _steamId(profile));
+  /// The CS2 inventory of a Steam [username], which has to be public.
+  Future<List<SteamItem>> getInventory(String username) async {
+    final response = await _api.getInventory(await _steamId(username));
     final inventory = jsonDecode(response) as _Json;
     final descriptions = {
       for (final description in _list(inventory, 'descriptions'))
@@ -49,12 +49,8 @@ class SteamRepository {
     ];
   }
 
-  Future<String> _steamId(String profile) async {
-    final steamId = RegExp(r'\d{17}').stringMatch(profile);
-    if (steamId != null) return steamId;
-
-    final name = RegExp('/id/([^/?#]+)').firstMatch(profile)?[1] ?? profile;
-    final xml = await _api.getProfile(name);
+  Future<String> _steamId(String username) async {
+    final xml = await _api.getProfile(username);
     return RegExp(r'<steamID64>(\d+)').firstMatch(xml)?[1] ??
         (throw const FormatException('Unknown Steam profile'));
   }

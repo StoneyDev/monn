@@ -9,34 +9,34 @@ part of 'steam_import_controller.dart';
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
 
-@ProviderFor(SteamProfileController)
-final steamProfileControllerProvider = SteamProfileControllerProvider._();
+@ProviderFor(SteamUsernameController)
+final steamUsernameControllerProvider = SteamUsernameControllerProvider._();
 
-final class SteamProfileControllerProvider
-    extends $AsyncNotifierProvider<SteamProfileController, String> {
-  SteamProfileControllerProvider._()
+final class SteamUsernameControllerProvider
+    extends $AsyncNotifierProvider<SteamUsernameController, String> {
+  SteamUsernameControllerProvider._()
     : super(
         from: null,
         argument: null,
         retry: null,
-        name: r'steamProfileControllerProvider',
+        name: r'steamUsernameControllerProvider',
         isAutoDispose: true,
         dependencies: null,
         $allTransitiveDependencies: null,
       );
 
   @override
-  String debugGetCreateSourceHash() => _$steamProfileControllerHash();
+  String debugGetCreateSourceHash() => _$steamUsernameControllerHash();
 
   @$internal
   @override
-  SteamProfileController create() => SteamProfileController();
+  SteamUsernameController create() => SteamUsernameController();
 }
 
-String _$steamProfileControllerHash() =>
-    r'82dcdd01fad6ad14c1c9a35872c18d578d4d24fd';
+String _$steamUsernameControllerHash() =>
+    r'04e1433806582f2cbda51158c8eaeb7458e1eb54';
 
-abstract class _$SteamProfileController extends $AsyncNotifier<String> {
+abstract class _$SteamUsernameController extends $AsyncNotifier<String> {
   FutureOr<String> build();
   @$mustCallSuper
   @override
@@ -55,13 +55,13 @@ abstract class _$SteamProfileController extends $AsyncNotifier<String> {
 }
 
 /// The items of the inventory that Monn can track, from the most valuable, or
-/// null without a profile.
+/// null without a username.
 
 @ProviderFor(getSteamItems)
 final getSteamItemsProvider = GetSteamItemsProvider._();
 
 /// The items of the inventory that Monn can track, from the most valuable, or
-/// null without a profile.
+/// null without a username.
 
 final class GetSteamItemsProvider
     extends
@@ -72,7 +72,7 @@ final class GetSteamItemsProvider
         >
     with $FutureModifier<List<SteamItem>?>, $FutureProvider<List<SteamItem>?> {
   /// The items of the inventory that Monn can track, from the most valuable, or
-  /// null without a profile.
+  /// null without a username.
   GetSteamItemsProvider._()
     : super(
         from: null,
@@ -99,4 +99,4 @@ final class GetSteamItemsProvider
   }
 }
 
-String _$getSteamItemsHash() => r'875652c9e1153bc790e80b7376393b01eaf86e17';
+String _$getSteamItemsHash() => r'b7ff80c443511d3808e52186bdc33fffd7016443';

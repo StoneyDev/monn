@@ -27,12 +27,12 @@ class SteamImportScreen extends ConsumerStatefulWidget {
 }
 
 class _SteamImportScreenState extends ConsumerState<SteamImportScreen> {
-  String? editedProfile;
+  String? editedUsername;
   double minimumValue = 10;
 
   @override
   Widget build(BuildContext context) {
-    final savedProfile = ref.watch(steamProfileControllerProvider).value;
+    final savedUsername = ref.watch(steamUsernameControllerProvider).value;
     final items = ref.watch(getSteamItemsProvider);
 
     return Scaffold(
@@ -42,11 +42,11 @@ class _SteamImportScreenState extends ConsumerState<SteamImportScreen> {
       body: ListView(
         padding: const .all(16),
         children: [
-          if (savedProfile != null)
+          if (savedUsername != null)
             MonnFieldText(
-              label: context.tr(LocaleKeys.counter_strike_steam_profile),
-              initialValue: savedProfile,
-              onChanged: (profile) => editedProfile = profile,
+              label: context.tr(LocaleKeys.counter_strike_steam_username),
+              initialValue: savedUsername,
+              onChanged: (username) => editedUsername = username,
               textInputAction: .next,
             ),
           const SizedBox(height: 16),
@@ -90,10 +90,10 @@ class _SteamImportScreenState extends ConsumerState<SteamImportScreen> {
             text: context.tr(LocaleKeys.button_search),
             onPressed: () async {
               FocusScope.of(context).unfocus();
-              if (editedProfile case final profile?) {
+              if (editedUsername case final username?) {
                 await ref
-                    .read(steamProfileControllerProvider.notifier)
-                    .save(profile.trim());
+                    .read(steamUsernameControllerProvider.notifier)
+                    .save(username.trim());
               }
               if (context.mounted) ref.invalidate(getSteamItemsProvider);
             },

@@ -7,9 +7,9 @@ part 'steam_api.g.dart';
 abstract class SteamApi {
   factory SteamApi(Dio dio) = _SteamApi;
 
-  @GET('id/{name}/?xml=1')
+  @GET('id/{username}/?xml=1')
   @DioResponseType(ResponseType.plain)
-  Future<String> getProfile(@Path() String name);
+  Future<String> getProfile(@Path() String username);
 
   @GET('inventory/{steamId}/730/2?l=english&count=1000')
   @DioResponseType(ResponseType.plain)

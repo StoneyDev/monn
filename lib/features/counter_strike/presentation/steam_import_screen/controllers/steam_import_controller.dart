@@ -9,23 +9,23 @@ import 'package:shared_preferences/shared_preferences.dart';
 part 'steam_import_controller.g.dart';
 
 @riverpod
-class SteamProfileController extends _$SteamProfileController {
+class SteamUsernameController extends _$SteamUsernameController {
   late SharedPreferencesWithCache _prefsCache;
 
   @override
   Future<String> build() async {
     _prefsCache = await SharedPreferencesWithCache.create(
       cacheOptions: const SharedPreferencesWithCacheOptions(
-        allowList: <String>{'steamProfile'},
+        allowList: <String>{'steamUsername'},
       ),
     );
 
-    return _prefsCache.getString('steamProfile') ?? '';
+    return _prefsCache.getString('steamUsername') ?? '';
   }
 
-  Future<void> save(String profile) async {
-    state = AsyncData(profile);
-    await _prefsCache.setString('steamProfile', profile);
+  Future<void> save(String username) async {
+    state = AsyncData(username);
+    await _prefsCache.setString('steamUsername', username);
   }
 }
 
@@ -33,20 +33,20 @@ class SteamProfileController extends _$SteamProfileController {
 Duration? _neverRetry(int _, Object _) => null;
 
 /// The items of the inventory that Monn can track, from the most valuable, or
-/// null without a profile.
+/// null without a username.
 @Riverpod(retry: _neverRetry)
 Future<List<SteamItem>?> getSteamItems(Ref ref) async {
   final steamRepository = ref.watch(steamRepositoryProvider);
   final skinportRepository = ref.watch(skinportRepositoryProvider);
-  final (profile, catalog) = await (
-    ref.watch(steamProfileControllerProvider.future),
+  final (username, catalog) = await (
+    ref.watch(steamUsernameControllerProvider.future),
     ref.watch(getCounterStrikeCatalogProvider.future),
   ).wait;
-  if (profile.isEmpty) return null;
+  if (username.isEmpty) return null;
 
   final names = {for (final item in catalog) item.name};
   final items = [
-    for (final item in await steamRepository.getInventory(profile))
+    for (final item in await steamRepository.getInventory(username))
       if (names.contains(item.variant.name)) item,
   ];
   if (items.isEmpty) return items;

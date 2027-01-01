@@ -23,7 +23,7 @@ class _SteamApi implements SteamApi {
   final ParseErrorLogger? errorLogger;
 
   @override
-  Future<String> getProfile(String name) async {
+  Future<String> getProfile(String username) async {
     final _extra = <String, dynamic>{};
     final queryParameters = <String, dynamic>{};
     final _headers = <String, dynamic>{};
@@ -37,7 +37,7 @@ class _SteamApi implements SteamApi {
           )
           .compose(
             _dio.options,
-            'id/${name}/?xml=1',
+            'id/${username}/?xml=1',
             queryParameters: queryParameters,
             data: _data,
           )

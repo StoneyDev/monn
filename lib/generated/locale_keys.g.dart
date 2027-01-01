@@ -213,7 +213,7 @@ abstract class  LocaleKeys {
   static const counter_strike_wear_to_specify = 'counter_strike.wear_to_specify';
   static const counter_strike_no_price = 'counter_strike.no_price';
   static const counter_strike_steam_import = 'counter_strike.steam_import';
-  static const counter_strike_steam_profile = 'counter_strike.steam_profile';
+  static const counter_strike_steam_username = 'counter_strike.steam_username';
   static const counter_strike_minimum_value = 'counter_strike.minimum_value';
   static const counter_strike_nothing_to_import = 'counter_strike.nothing_to_import';
   static const counter_strike_unknown_price = 'counter_strike.unknown_price';

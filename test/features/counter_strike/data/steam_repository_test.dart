@@ -10,9 +10,7 @@ void main() {
   test('should_groupCopiesAndReadFloat_when_inventoryIsPublic', () async {
     const repository = SteamRepository(_FakeSteamApi());
 
-    final items = await repository.getInventory(
-      'https://steamcommunity.com/id/someone/',
-    );
+    final items = await repository.getInventory('someone');
 
     expect(
       items.map((item) => (item.marketHashName, item.quantity, item.wear)),
@@ -64,7 +62,7 @@ class _FakeSteamApi implements SteamApi {
   static const _steamId = '76561190000000000';
 
   @override
-  Future<String> getProfile(String name) async =>
+  Future<String> getProfile(String username) async =>
       '<profile><steamID64>$_steamId</steamID64></profile>';
 
   @override
