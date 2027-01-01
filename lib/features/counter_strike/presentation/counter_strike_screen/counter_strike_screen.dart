@@ -175,7 +175,9 @@ class _ItemsState extends ConsumerState<_Items> {
                         quantity: entry.quantity,
                         price: entry.currentValue,
                         detail: _Detail(entry, sort: sort),
-                        footer: entry.weekSales == null ? null : _Trends(entry),
+                        footer: entry.weekSales == null
+                            ? null
+                            : _Trends(entry, sort: sort),
                         onTap: () => _edit(entry),
                       ),
                   ]),
@@ -288,9 +290,10 @@ class _Detail extends StatelessWidget {
 }
 
 class _Trends extends StatelessWidget {
-  const _Trends(this.entry);
+  const _Trends(this.entry, {required this.sort});
 
   final CounterStrikeEntry entry;
+  final CounterStrikeSort sort;
 
   @override
   Widget build(BuildContext context) {
@@ -302,7 +305,8 @@ class _Trends extends StatelessWidget {
       spacing: 16,
       children: [
         for (final (label, trend) in [
-          (LocaleKeys.counter_strike_price, entry.priceTrend),
+          if (sort == .priceTrend)
+            (LocaleKeys.counter_strike_price, entry.priceTrend),
           (LocaleKeys.counter_strike_demand, entry.demandTrend),
         ])
           Row(
