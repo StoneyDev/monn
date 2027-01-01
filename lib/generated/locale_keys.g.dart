@@ -229,6 +229,10 @@ abstract class  LocaleKeys {
   static const counter_strike_to_complete = 'counter_strike.to_complete';
   static const counter_strike_compact_view = 'counter_strike.compact_view';
   static const counter_strike_large_view = 'counter_strike.large_view';
+  static const counter_strike_price_trend = 'counter_strike.price_trend';
+  static const counter_strike_demand = 'counter_strike.demand';
+  static const counter_strike_few_sales = 'counter_strike.few_sales';
+  static const counter_strike_sales = 'counter_strike.sales';
   static const counter_strike_category_all = 'counter_strike.category.all';
   static const counter_strike_category_knives = 'counter_strike.category.knives';
   static const counter_strike_category_gloves = 'counter_strike.category.gloves';

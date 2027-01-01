@@ -6,6 +6,8 @@ enum CounterStrikeSort {
   currentValue,
   purchaseValue,
   gain,
+  priceTrend,
+  demand,
   boughtAt,
   incomplete;
 
@@ -19,6 +21,8 @@ enum CounterStrikeSort {
                   currentValue || incomplete => null,
                   purchaseValue => entry.totalPurchase,
                   gain => entry.gainRate,
+                  priceTrend => entry.priceTrend,
+                  demand => entry.weekSales,
                   boughtAt => entry.boughtAt?.millisecondsSinceEpoch,
                 } ??
                 double.negativeInfinity),

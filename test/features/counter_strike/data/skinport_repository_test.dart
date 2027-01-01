@@ -3,6 +3,7 @@ import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:monn/features/counter_strike/data/skinport_api.dart';
 import 'package:monn/features/counter_strike/data/skinport_repository.dart';
+import 'package:monn/features/counter_strike/domain/counter_strike_item.dart';
 import 'package:monn/features/counter_strike/domain/skinport_sales.dart';
 import 'package:monn/shared/local/database.dart';
 import 'package:monn/shared/local/local_database.dart';
@@ -14,26 +15,30 @@ void main() {
     final db = AppDatabase(NativeDatabase.memory());
     addTearDown(db.close);
     final now = DateTime.now();
-    CounterStrikeEntriesCompanion entry(String name, {DateTime? lastUpdate}) =>
-        CounterStrikeEntriesCompanion.insert(
-          boughtAt: Value(now),
-          lastUpdate: Value(lastUpdate),
-          marketHashName: name,
-          imageId: '',
-          purchaseValue: const Value(10),
-          currentValue: 10,
-          quantity: 1,
-        );
+    CounterStrikeEntriesCompanion entry(
+      String name, {
+      DateTime? lastUpdate,
+      int? weekSales,
+    }) => CounterStrikeEntriesCompanion.insert(
+      boughtAt: Value(now),
+      lastUpdate: Value(lastUpdate),
+      marketHashName: name,
+      imageId: '',
+      purchaseValue: const Value(10),
+      currentValue: 10,
+      quantity: 1,
+      weekSales: Value(weekSales),
+    );
     await db.batch(
       (batch) => batch.insertAll(db.counterStrikeEntries, [
-        entry('Fresh', lastUpdate: now),
+        entry('Fresh', lastUpdate: now, weekSales: 0),
         entry('Sold this week'),
         entry('Sold last month'),
         entry('Doppler'),
       ]),
     );
     final api = _FakeSkinportApi([
-      _sales('Sold this week', week: 20, month: 30),
+      _sales('Sold this week', week: 36, month: 30, volumes: (14, 30)),
       _sales('Sold last month', month: 30),
       _sales('Doppler', week: 500, version: 'Ruby'),
     ]);
@@ -48,7 +53,20 @@ void main() {
 
     final entries = await db.select(db.counterStrikeEntries).get();
     expect(api.requested, 'Sold this week,Sold last month,Doppler');
-    expect(entries.map((entry) => entry.currentValue), [10, 20, 30, 10]);
+    expect(entries.map((entry) => entry.currentValue), [10, 36, 30, 10]);
+    expect(entries.map((entry) => entry.weekSales), [0, 14, 0, null]);
+    expect(entries.map((entry) => entry.priceTrend?.round()), [
+      null,
+      20,
+      null,
+      null,
+    ]);
+    expect(entries.map((entry) => entry.demandTrend?.round()), [
+      null,
+      100,
+      null,
+      null,
+    ]);
     expect(entries.last.lastUpdate, isNull);
   });
 }
@@ -58,11 +76,12 @@ SkinportSales _sales(
   double? week,
   double? month,
   String? version,
+  (int, int) volumes = (0, 0),
 }) => SkinportSales(
   marketHashName: name,
   version: version,
-  last7Days: SkinportPeriod(median: week),
-  last30Days: SkinportPeriod(median: month),
+  last7Days: SkinportPeriod(median: week, volume: volumes.$1),
+  last30Days: SkinportPeriod(median: month, volume: volumes.$2),
   last90Days: const SkinportPeriod(),
 );
 

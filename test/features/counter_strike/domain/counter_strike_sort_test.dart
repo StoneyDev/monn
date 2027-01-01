@@ -5,11 +5,18 @@ import 'package:monn/shared/local/database.dart';
 void main() {
   test('should_orderEntries_when_sorting', () {
     final entries = [
-      _entry('Cases', quantity: 10, value: 1, purchase: .5, year: 2024),
+      _entry(
+        'Cases',
+        quantity: 10,
+        value: 1,
+        purchase: .5,
+        year: 2024,
+        weekSales: 900,
+      ),
       _entry('Imported', value: 50),
       _entry('Knife', value: 160, purchase: 180, year: 2025),
       _entry('Rifle', value: 200, purchase: 150, year: 2023),
-      _entry('Imported knife', value: 300),
+      _entry('Imported knife', value: 300, weekSales: 9),
     ];
 
     final names = {
@@ -39,6 +46,20 @@ void main() {
         'Imported knife',
         'Imported',
       ],
+      CounterStrikeSort.priceTrend: [
+        'Cases',
+        'Imported knife',
+        'Rifle',
+        'Knife',
+        'Imported',
+      ],
+      CounterStrikeSort.demand: [
+        'Cases',
+        'Imported knife',
+        'Rifle',
+        'Knife',
+        'Imported',
+      ],
       CounterStrikeSort.boughtAt: [
         'Knife',
         'Cases',
@@ -57,6 +78,7 @@ CounterStrikeEntry _entry(
   double? purchase,
   int? year,
   int quantity = 1,
+  int? weekSales,
 }) => CounterStrikeEntry(
   id: 0,
   marketHashName: name,
@@ -65,4 +87,6 @@ CounterStrikeEntry _entry(
   purchaseValue: purchase,
   boughtAt: year == null ? null : DateTime(year),
   quantity: quantity,
+  weekSales: weekSales,
+  monthPrice: value / (weekSales ?? 1),
 );

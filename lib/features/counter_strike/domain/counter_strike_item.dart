@@ -136,6 +136,27 @@ extension CounterStrikeEntryX on CounterStrikeEntry {
     null => null,
   };
 
+  /// Price of the last 7 days against the last 30, in percent.
+  double? get priceTrend => switch (monthPrice) {
+    final price? when _hasEnoughSales => totalReturnRate(
+      initialValue: price,
+      finalValue: currentValue,
+    ),
+    _ => null,
+  };
+
+  /// Sales of the last 7 days against the pace of the last 30, in percent.
+  double? get demandTrend => switch ((weekSales, monthSales)) {
+    (final week?, final month?) when _hasEnoughSales => totalReturnRate(
+      initialValue: month * 7 / 30,
+      finalValue: week.toDouble(),
+    ),
+    _ => null,
+  };
+
+  /// A couple of sales says nothing about a trend.
+  bool get _hasEnoughSales => (weekSales ?? 0) >= 5;
+
   /// Items imported from Steam come without their purchase.
   bool get isIncomplete =>
       purchaseValue == null || boughtAt == null || variant.isMissingExterior;

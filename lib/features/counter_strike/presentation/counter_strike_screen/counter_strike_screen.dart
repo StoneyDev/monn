@@ -9,6 +9,7 @@ import 'package:monn/features/counter_strike/domain/counter_strike_sort.dart';
 import 'package:monn/features/counter_strike/presentation/add_counter_strike_screen/add_counter_strike_screen.dart';
 import 'package:monn/features/counter_strike/presentation/add_counter_strike_screen/controllers/counter_strike_form_controller.dart';
 import 'package:monn/features/counter_strike/presentation/counter_strike_card.dart';
+import 'package:monn/features/counter_strike/presentation/counter_strike_change.dart';
 import 'package:monn/features/counter_strike/presentation/counter_strike_screen/controllers/compact_view_controller.dart';
 import 'package:monn/features/counter_strike/presentation/counter_strike_tile.dart';
 import 'package:monn/features/counter_strike/presentation/steam_import_screen/steam_import_screen.dart';
@@ -22,11 +23,26 @@ import 'package:monn/shared/local/database.dart';
 import 'package:monn/shared/widgets/monn_app_bar.dart';
 import 'package:monn/utils/app_colors.dart';
 
-class CounterStrikeScreen extends ConsumerWidget {
+class CounterStrikeScreen extends ConsumerStatefulWidget {
   const CounterStrikeScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<CounterStrikeScreen> createState() =>
+      _CounterStrikeScreenState();
+}
+
+class _CounterStrikeScreenState extends ConsumerState<CounterStrikeScreen> {
+  @override
+  void initState() {
+    super.initState();
+    // The dashboard keeps the last refresh alive.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) ref.invalidate(refreshCounterStrikePricesProvider);
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
     // Prices the items that were just added when coming back to this screen.
     ref.watch(refreshCounterStrikePricesProvider);
     final locale = context.locale.toString();
@@ -210,6 +226,10 @@ class _SortChips extends StatelessWidget {
                   LocaleKeys.counter_strike_sort_purchase_value,
                 ),
                 .gain => context.tr(LocaleKeys.counter_strike_sort_gain),
+                .priceTrend => context.tr(
+                  LocaleKeys.counter_strike_price_trend,
+                ),
+                .demand => context.tr(LocaleKeys.counter_strike_demand),
                 .boughtAt => context.tr(
                   LocaleKeys.counter_strike_sort_bought_at,
                 ),
@@ -251,7 +271,8 @@ class _Detail extends StatelessWidget {
         boughtAt.slashFormat(locale),
         style: style,
       ),
-      CounterStrikeEntry(:final gainRate?, lastUpdate: _?) => _Change(gainRate),
+      CounterStrikeEntry(:final gainRate?, lastUpdate: _?) =>
+        CounterStrikeChange(gainRate),
       _ => const _Warning(LocaleKeys.counter_strike_no_price),
     };
   }
@@ -275,32 +296,4 @@ class _Warning extends StatelessWidget {
       Text(context.tr(localeKey), style: const TextStyle(fontWeight: .bold)),
     ],
   );
-}
-
-class _Change extends StatelessWidget {
-  const _Change(this.rate);
-
-  final double rate;
-
-  @override
-  Widget build(BuildContext context) {
-    final color = rate.isNegative
-        ? context.negativeColor
-        : context.positiveColor;
-
-    return Row(
-      mainAxisSize: .min,
-      spacing: 4,
-      children: [
-        if (rate > 0)
-          iconoir.ArrowUpCircleSolid(color: color, height: 16, width: 16)
-        else if (rate < 0)
-          iconoir.ArrowDownCircleSolid(color: color, height: 16, width: 16),
-        Text(
-          '${rate.abs().toStringAsFixed(2)}%',
-          style: TextStyle(color: color, fontWeight: .bold),
-        ),
-      ],
-    );
-  }
 }

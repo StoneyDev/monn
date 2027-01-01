@@ -29,7 +29,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase(super.e);
 
   @override
-  int get schemaVersion => 7;
+  int get schemaVersion => 8;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -99,6 +99,12 @@ class AppDatabase extends _$AppDatabase {
       },
       from6To7: (m, schema) async {
         await m.alterTable(TableMigration(schema.counterStrikeEntries));
+      },
+      from7To8: (m, schema) async {
+        final entries = schema.counterStrikeEntries;
+        await m.addColumn(entries, entries.weekSales);
+        await m.addColumn(entries, entries.monthSales);
+        await m.addColumn(entries, entries.monthPrice);
       },
     ),
     beforeOpen: (_) async {

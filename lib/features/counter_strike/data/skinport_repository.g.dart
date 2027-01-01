@@ -90,4 +90,4 @@ final class RefreshCounterStrikePricesProvider
 }
 
 String _$refreshCounterStrikePricesHash() =>
-    r'976e4d0d1a0e5cb4f11d5f14e0f56d3e6887b335';
+    r'e4f9d617234ae18f8e962722a1273ce9ebb55924';

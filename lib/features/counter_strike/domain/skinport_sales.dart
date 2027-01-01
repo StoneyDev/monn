@@ -33,10 +33,13 @@ class SkinportSales {
 
 @JsonSerializable(createToJson: false)
 class SkinportPeriod {
-  const SkinportPeriod({this.median});
+  const SkinportPeriod({this.median, this.volume = 0});
 
   factory SkinportPeriod.fromJson(Map<String, dynamic> json) =>
       _$SkinportPeriodFromJson(json);
 
   final double? median;
+
+  /// Number of sales.
+  final int volume;
 }

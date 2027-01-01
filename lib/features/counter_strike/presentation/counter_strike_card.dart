@@ -1,7 +1,9 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:monn/features/counter_strike/domain/counter_strike_item.dart';
+import 'package:monn/features/counter_strike/presentation/counter_strike_change.dart';
 import 'package:monn/features/counter_strike/presentation/counter_strike_image.dart';
+import 'package:monn/generated/locale_keys.g.dart';
 import 'package:monn/shared/extensions/double_ui.dart';
 import 'package:monn/shared/local/database.dart';
 import 'package:monn/shared/widgets/monn_card.dart';
@@ -85,8 +87,64 @@ class CounterStrikeCard extends StatelessWidget {
               ),
             ],
           ),
+          if (entry.weekSales case final weekSales?) ...[
+            const Divider(),
+            Row(
+              crossAxisAlignment: .start,
+              spacing: 12,
+              children: [
+                Expanded(
+                  child: _Trend(
+                    label: context.tr(LocaleKeys.counter_strike_price_trend),
+                    trend: entry.priceTrend,
+                  ),
+                ),
+                Expanded(
+                  child: _Trend(
+                    label: context.tr(LocaleKeys.counter_strike_demand),
+                    value: context.plural(
+                      LocaleKeys.counter_strike_sales,
+                      weekSales,
+                    ),
+                    trend: entry.demandTrend,
+                  ),
+                ),
+              ],
+            ),
+          ],
         ],
       ),
     );
   }
+}
+
+class _Trend extends StatelessWidget {
+  const _Trend({required this.label, required this.trend, this.value});
+
+  final String label;
+  final String? value;
+  final double? trend;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: .start,
+    spacing: 2,
+    children: [
+      Text(label, style: const TextStyle(color: AppColors.lightGray)),
+      Wrap(
+        spacing: 8,
+        children: [
+          if (value case final value?)
+            Text(value, style: const TextStyle(fontWeight: .bold)),
+          if (trend case final trend?)
+            CounterStrikeChange(trend)
+          else if (value == null)
+            Text(
+              context.tr(LocaleKeys.counter_strike_few_sales),
+              style: const TextStyle(fontWeight: .bold),
+            ),
+        ],
+      ),
+    ],
+  );
 }

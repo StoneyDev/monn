@@ -43,6 +43,9 @@ class CounterStrikeEntries extends Table {
   RealColumn get currentValue => real()();
   IntColumn get quantity => integer()();
   RealColumn get wear => real().nullable()();
+  IntColumn get weekSales => integer().nullable()();
+  IntColumn get monthSales => integer().nullable()();
+  RealColumn get monthPrice => real().nullable()();
 }
 
 class PeaEntries extends Table {

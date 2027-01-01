@@ -2,6 +2,7 @@ import 'package:brotli/brotli.dart';
 import 'package:dio/dio.dart';
 import 'package:monn/features/counter_strike/data/counter_strike_repository.dart';
 import 'package:monn/features/counter_strike/data/skinport_api.dart';
+import 'package:monn/features/counter_strike/domain/skinport_sales.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'skinport_repository.g.dart';
@@ -11,15 +12,17 @@ class SkinportRepository {
 
   final SkinportApi _api;
 
-  /// Median sale price in euros by `market_hash_name`. Items that were not sold
-  /// recently are absent, as are Dopplers, whose phase is unknown.
-  Future<Map<String, double>> getPrices(Set<String> marketHashNames) async {
+  /// Sales in euros by `market_hash_name`. Items that were not sold recently
+  /// are absent, as are Dopplers, whose phase is unknown.
+  Future<Map<String, SkinportSales>> getSales(
+    Set<String> marketHashNames,
+  ) async {
     final sales = await _api.getSalesHistory(marketHashNames.join(','));
 
     return {
       for (final sale in sales)
-        if (sale.price case final price? when sale.version == null)
-          sale.marketHashName: price,
+        if (sale.price != null && sale.version == null)
+          sale.marketHashName: sale,
     };
   }
 }
@@ -51,10 +54,11 @@ Future<void> refreshCounterStrikePrices(Ref ref) async {
   final staleNames = {
     for (final entry in await repository.getCounterStrikes())
       if (entry.lastUpdate == null ||
+          entry.weekSales == null ||
           now.isAfter(entry.lastUpdate!.add(const Duration(minutes: 30))))
         entry.marketHashName,
   };
   if (staleNames.isEmpty) return;
 
-  await repository.updatePrices(await skinportRepository.getPrices(staleNames));
+  await repository.updateSales(await skinportRepository.getSales(staleNames));
 }

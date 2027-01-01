@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:iconoir_flutter/iconoir_flutter.dart' as iconoir;
 import 'package:monn/features/counter_strike/data/counter_strike_repository.dart';
+import 'package:monn/features/counter_strike/data/skinport_repository.dart';
 import 'package:monn/features/counter_strike/domain/steam_item.dart';
 import 'package:monn/features/counter_strike/presentation/add_counter_strike_screen/add_counter_strike_screen.dart';
 import 'package:monn/features/counter_strike/presentation/add_counter_strike_screen/controllers/counter_strike_form_controller.dart';
@@ -58,6 +59,8 @@ class _SteamImportScreenState extends ConsumerState<SteamImportScreen> {
     await _saveSettings();
     await repository.applySync(sync);
     if (!mounted) return;
+
+    ref.invalidate(refreshCounterStrikePricesProvider);
 
     ScaffoldMessenger.of(context).showSnackBar(
       MonnSnackBar.success(

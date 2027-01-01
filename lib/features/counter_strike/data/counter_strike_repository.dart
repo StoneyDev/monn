@@ -1,4 +1,5 @@
 import 'package:drift/drift.dart';
+import 'package:monn/features/counter_strike/domain/skinport_sales.dart';
 import 'package:monn/features/counter_strike/domain/steam_item.dart';
 import 'package:monn/shared/domain/payout_report_data.dart';
 import 'package:monn/shared/local/database.dart';
@@ -56,14 +57,16 @@ class CounterStrikeRepository {
     });
   }
 
-  Future<void> updatePrices(Map<String, double> prices) {
+  Future<void> updateSales(Map<String, SkinportSales> sales) {
     return _db.batch((batch) {
-      for (final MapEntry(key: marketHashName, value: price)
-          in prices.entries) {
+      for (final MapEntry(key: marketHashName, value: sale) in sales.entries) {
         batch.update(
           _db.counterStrikeEntries,
           CounterStrikeEntriesCompanion(
-            currentValue: Value(price),
+            currentValue: .absentIfNull(sale.price),
+            weekSales: Value(sale.last7Days.volume),
+            monthSales: Value(sale.last30Days.volume),
+            monthPrice: Value(sale.last30Days.median),
             lastUpdate: Value(.now()),
           ),
           where: (row) => row.marketHashName.equals(marketHashName),

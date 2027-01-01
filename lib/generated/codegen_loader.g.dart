@@ -255,6 +255,14 @@ class CodegenLoader extends AssetLoader{
     "to_complete": "À compléter",
     "compact_view": "Vue compacte",
     "large_view": "Grandes images",
+    "price_trend": "Tendance prix",
+    "demand": "Demande 7 j",
+    "few_sales": "Peu de ventes",
+    "sales": {
+      "zero": "0 vente",
+      "one": "{} vente",
+      "other": "{} ventes"
+    },
     "category": {
       "all": "Tous",
       "knives": "Couteaux",
@@ -516,6 +524,14 @@ static const Map<String,dynamic> _en = {
     "to_complete": "To complete",
     "compact_view": "Compact view",
     "large_view": "Large images",
+    "price_trend": "Price trend",
+    "demand": "Demand 7 d",
+    "few_sales": "Few sales",
+    "sales": {
+      "zero": "0 sales",
+      "one": "{} sale",
+      "other": "{} sales"
+    },
     "category": {
       "all": "All",
       "knives": "Knives",

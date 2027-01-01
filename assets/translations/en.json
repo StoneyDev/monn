@@ -239,6 +239,14 @@
     "to_complete": "To complete",
     "compact_view": "Compact view",
     "large_view": "Large images",
+    "price_trend": "Price trend",
+    "demand": "Demand 7 d",
+    "few_sales": "Few sales",
+    "sales": {
+      "zero": "0 sales",
+      "one": "{} sale",
+      "other": "{} sales"
+    },
     "category": {
       "all": "All",
       "knives": "Knives",

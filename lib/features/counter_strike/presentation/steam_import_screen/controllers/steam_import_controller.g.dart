@@ -99,4 +99,4 @@ final class GetSteamItemsProvider
   }
 }
 
-String _$getSteamItemsHash() => r'831bb5577dd101e982a753e039fcf2e7c748a5e2';
+String _$getSteamItemsHash() => r'580dff456bc62c42336da35d4f738c4d53575aab';

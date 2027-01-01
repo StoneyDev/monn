@@ -22,4 +22,7 @@ SkinportSales _$SkinportSalesFromJson(Map<String, dynamic> json) =>
     );
 
 SkinportPeriod _$SkinportPeriodFromJson(Map<String, dynamic> json) =>
-    SkinportPeriod(median: (json['median'] as num?)?.toDouble());
+    SkinportPeriod(
+      median: (json['median'] as num?)?.toDouble(),
+      volume: (json['volume'] as num?)?.toInt() ?? 0,
+    );

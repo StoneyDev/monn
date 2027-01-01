@@ -1638,6 +1638,39 @@ class $CounterStrikeEntriesTable extends CounterStrikeEntries
     type: DriftSqlType.double,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _weekSalesMeta = const VerificationMeta(
+    'weekSales',
+  );
+  @override
+  late final GeneratedColumn<int> weekSales = GeneratedColumn<int>(
+    'week_sales',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _monthSalesMeta = const VerificationMeta(
+    'monthSales',
+  );
+  @override
+  late final GeneratedColumn<int> monthSales = GeneratedColumn<int>(
+    'month_sales',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _monthPriceMeta = const VerificationMeta(
+    'monthPrice',
+  );
+  @override
+  late final GeneratedColumn<double> monthPrice = GeneratedColumn<double>(
+    'month_price',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -1649,6 +1682,9 @@ class $CounterStrikeEntriesTable extends CounterStrikeEntries
     currentValue,
     quantity,
     wear,
+    weekSales,
+    monthSales,
+    monthPrice,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -1730,6 +1766,24 @@ class $CounterStrikeEntriesTable extends CounterStrikeEntries
         wear.isAcceptableOrUnknown(data['wear']!, _wearMeta),
       );
     }
+    if (data.containsKey('week_sales')) {
+      context.handle(
+        _weekSalesMeta,
+        weekSales.isAcceptableOrUnknown(data['week_sales']!, _weekSalesMeta),
+      );
+    }
+    if (data.containsKey('month_sales')) {
+      context.handle(
+        _monthSalesMeta,
+        monthSales.isAcceptableOrUnknown(data['month_sales']!, _monthSalesMeta),
+      );
+    }
+    if (data.containsKey('month_price')) {
+      context.handle(
+        _monthPriceMeta,
+        monthPrice.isAcceptableOrUnknown(data['month_price']!, _monthPriceMeta),
+      );
+    }
     return context;
   }
 
@@ -1775,6 +1829,18 @@ class $CounterStrikeEntriesTable extends CounterStrikeEntries
         DriftSqlType.double,
         data['${effectivePrefix}wear'],
       ),
+      weekSales: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}week_sales'],
+      ),
+      monthSales: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}month_sales'],
+      ),
+      monthPrice: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}month_price'],
+      ),
     );
   }
 
@@ -1795,6 +1861,9 @@ class CounterStrikeEntry extends DataClass
   final double currentValue;
   final int quantity;
   final double? wear;
+  final int? weekSales;
+  final int? monthSales;
+  final double? monthPrice;
   const CounterStrikeEntry({
     required this.id,
     this.boughtAt,
@@ -1805,6 +1874,9 @@ class CounterStrikeEntry extends DataClass
     required this.currentValue,
     required this.quantity,
     this.wear,
+    this.weekSales,
+    this.monthSales,
+    this.monthPrice,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -1826,6 +1898,15 @@ class CounterStrikeEntry extends DataClass
     if (!nullToAbsent || wear != null) {
       map['wear'] = Variable<double>(wear);
     }
+    if (!nullToAbsent || weekSales != null) {
+      map['week_sales'] = Variable<int>(weekSales);
+    }
+    if (!nullToAbsent || monthSales != null) {
+      map['month_sales'] = Variable<int>(monthSales);
+    }
+    if (!nullToAbsent || monthPrice != null) {
+      map['month_price'] = Variable<double>(monthPrice);
+    }
     return map;
   }
 
@@ -1846,6 +1927,15 @@ class CounterStrikeEntry extends DataClass
       currentValue: Value(currentValue),
       quantity: Value(quantity),
       wear: wear == null && nullToAbsent ? const Value.absent() : Value(wear),
+      weekSales: weekSales == null && nullToAbsent
+          ? const Value.absent()
+          : Value(weekSales),
+      monthSales: monthSales == null && nullToAbsent
+          ? const Value.absent()
+          : Value(monthSales),
+      monthPrice: monthPrice == null && nullToAbsent
+          ? const Value.absent()
+          : Value(monthPrice),
     );
   }
 
@@ -1864,6 +1954,9 @@ class CounterStrikeEntry extends DataClass
       currentValue: serializer.fromJson<double>(json['currentValue']),
       quantity: serializer.fromJson<int>(json['quantity']),
       wear: serializer.fromJson<double?>(json['wear']),
+      weekSales: serializer.fromJson<int?>(json['weekSales']),
+      monthSales: serializer.fromJson<int?>(json['monthSales']),
+      monthPrice: serializer.fromJson<double?>(json['monthPrice']),
     );
   }
   @override
@@ -1879,6 +1972,9 @@ class CounterStrikeEntry extends DataClass
       'currentValue': serializer.toJson<double>(currentValue),
       'quantity': serializer.toJson<int>(quantity),
       'wear': serializer.toJson<double?>(wear),
+      'weekSales': serializer.toJson<int?>(weekSales),
+      'monthSales': serializer.toJson<int?>(monthSales),
+      'monthPrice': serializer.toJson<double?>(monthPrice),
     };
   }
 
@@ -1892,6 +1988,9 @@ class CounterStrikeEntry extends DataClass
     double? currentValue,
     int? quantity,
     Value<double?> wear = const Value.absent(),
+    Value<int?> weekSales = const Value.absent(),
+    Value<int?> monthSales = const Value.absent(),
+    Value<double?> monthPrice = const Value.absent(),
   }) => CounterStrikeEntry(
     id: id ?? this.id,
     boughtAt: boughtAt.present ? boughtAt.value : this.boughtAt,
@@ -1904,6 +2003,9 @@ class CounterStrikeEntry extends DataClass
     currentValue: currentValue ?? this.currentValue,
     quantity: quantity ?? this.quantity,
     wear: wear.present ? wear.value : this.wear,
+    weekSales: weekSales.present ? weekSales.value : this.weekSales,
+    monthSales: monthSales.present ? monthSales.value : this.monthSales,
+    monthPrice: monthPrice.present ? monthPrice.value : this.monthPrice,
   );
   CounterStrikeEntry copyWithCompanion(CounterStrikeEntriesCompanion data) {
     return CounterStrikeEntry(
@@ -1924,6 +2026,13 @@ class CounterStrikeEntry extends DataClass
           : this.currentValue,
       quantity: data.quantity.present ? data.quantity.value : this.quantity,
       wear: data.wear.present ? data.wear.value : this.wear,
+      weekSales: data.weekSales.present ? data.weekSales.value : this.weekSales,
+      monthSales: data.monthSales.present
+          ? data.monthSales.value
+          : this.monthSales,
+      monthPrice: data.monthPrice.present
+          ? data.monthPrice.value
+          : this.monthPrice,
     );
   }
 
@@ -1938,7 +2047,10 @@ class CounterStrikeEntry extends DataClass
           ..write('purchaseValue: $purchaseValue, ')
           ..write('currentValue: $currentValue, ')
           ..write('quantity: $quantity, ')
-          ..write('wear: $wear')
+          ..write('wear: $wear, ')
+          ..write('weekSales: $weekSales, ')
+          ..write('monthSales: $monthSales, ')
+          ..write('monthPrice: $monthPrice')
           ..write(')'))
         .toString();
   }
@@ -1954,6 +2066,9 @@ class CounterStrikeEntry extends DataClass
     currentValue,
     quantity,
     wear,
+    weekSales,
+    monthSales,
+    monthPrice,
   );
   @override
   bool operator ==(Object other) =>
@@ -1967,7 +2082,10 @@ class CounterStrikeEntry extends DataClass
           other.purchaseValue == this.purchaseValue &&
           other.currentValue == this.currentValue &&
           other.quantity == this.quantity &&
-          other.wear == this.wear);
+          other.wear == this.wear &&
+          other.weekSales == this.weekSales &&
+          other.monthSales == this.monthSales &&
+          other.monthPrice == this.monthPrice);
 }
 
 class CounterStrikeEntriesCompanion
@@ -1981,6 +2099,9 @@ class CounterStrikeEntriesCompanion
   final Value<double> currentValue;
   final Value<int> quantity;
   final Value<double?> wear;
+  final Value<int?> weekSales;
+  final Value<int?> monthSales;
+  final Value<double?> monthPrice;
   const CounterStrikeEntriesCompanion({
     this.id = const Value.absent(),
     this.boughtAt = const Value.absent(),
@@ -1991,6 +2112,9 @@ class CounterStrikeEntriesCompanion
     this.currentValue = const Value.absent(),
     this.quantity = const Value.absent(),
     this.wear = const Value.absent(),
+    this.weekSales = const Value.absent(),
+    this.monthSales = const Value.absent(),
+    this.monthPrice = const Value.absent(),
   });
   CounterStrikeEntriesCompanion.insert({
     this.id = const Value.absent(),
@@ -2002,6 +2126,9 @@ class CounterStrikeEntriesCompanion
     required double currentValue,
     required int quantity,
     this.wear = const Value.absent(),
+    this.weekSales = const Value.absent(),
+    this.monthSales = const Value.absent(),
+    this.monthPrice = const Value.absent(),
   }) : marketHashName = Value(marketHashName),
        imageId = Value(imageId),
        currentValue = Value(currentValue),
@@ -2016,6 +2143,9 @@ class CounterStrikeEntriesCompanion
     Expression<double>? currentValue,
     Expression<int>? quantity,
     Expression<double>? wear,
+    Expression<int>? weekSales,
+    Expression<int>? monthSales,
+    Expression<double>? monthPrice,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -2027,6 +2157,9 @@ class CounterStrikeEntriesCompanion
       if (currentValue != null) 'current_value': currentValue,
       if (quantity != null) 'quantity': quantity,
       if (wear != null) 'wear': wear,
+      if (weekSales != null) 'week_sales': weekSales,
+      if (monthSales != null) 'month_sales': monthSales,
+      if (monthPrice != null) 'month_price': monthPrice,
     });
   }
 
@@ -2040,6 +2173,9 @@ class CounterStrikeEntriesCompanion
     Value<double>? currentValue,
     Value<int>? quantity,
     Value<double?>? wear,
+    Value<int?>? weekSales,
+    Value<int?>? monthSales,
+    Value<double?>? monthPrice,
   }) {
     return CounterStrikeEntriesCompanion(
       id: id ?? this.id,
@@ -2051,6 +2187,9 @@ class CounterStrikeEntriesCompanion
       currentValue: currentValue ?? this.currentValue,
       quantity: quantity ?? this.quantity,
       wear: wear ?? this.wear,
+      weekSales: weekSales ?? this.weekSales,
+      monthSales: monthSales ?? this.monthSales,
+      monthPrice: monthPrice ?? this.monthPrice,
     );
   }
 
@@ -2084,6 +2223,15 @@ class CounterStrikeEntriesCompanion
     if (wear.present) {
       map['wear'] = Variable<double>(wear.value);
     }
+    if (weekSales.present) {
+      map['week_sales'] = Variable<int>(weekSales.value);
+    }
+    if (monthSales.present) {
+      map['month_sales'] = Variable<int>(monthSales.value);
+    }
+    if (monthPrice.present) {
+      map['month_price'] = Variable<double>(monthPrice.value);
+    }
     return map;
   }
 
@@ -2098,7 +2246,10 @@ class CounterStrikeEntriesCompanion
           ..write('purchaseValue: $purchaseValue, ')
           ..write('currentValue: $currentValue, ')
           ..write('quantity: $quantity, ')
-          ..write('wear: $wear')
+          ..write('wear: $wear, ')
+          ..write('weekSales: $weekSales, ')
+          ..write('monthSales: $monthSales, ')
+          ..write('monthPrice: $monthPrice')
           ..write(')'))
         .toString();
   }
@@ -6810,6 +6961,9 @@ typedef $$CounterStrikeEntriesTableCreateCompanionBuilder =
       required double currentValue,
       required int quantity,
       Value<double?> wear,
+      Value<int?> weekSales,
+      Value<int?> monthSales,
+      Value<double?> monthPrice,
     });
 typedef $$CounterStrikeEntriesTableUpdateCompanionBuilder =
     CounterStrikeEntriesCompanion Function({
@@ -6822,6 +6976,9 @@ typedef $$CounterStrikeEntriesTableUpdateCompanionBuilder =
       Value<double> currentValue,
       Value<int> quantity,
       Value<double?> wear,
+      Value<int?> weekSales,
+      Value<int?> monthSales,
+      Value<double?> monthPrice,
     });
 
 class $$CounterStrikeEntriesTableFilterComposer
@@ -6875,6 +7032,21 @@ class $$CounterStrikeEntriesTableFilterComposer
 
   ColumnFilters<double> get wear => $composableBuilder(
     column: $table.wear,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get weekSales => $composableBuilder(
+    column: $table.weekSales,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get monthSales => $composableBuilder(
+    column: $table.monthSales,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get monthPrice => $composableBuilder(
+    column: $table.monthPrice,
     builder: (column) => ColumnFilters(column),
   );
 }
@@ -6932,6 +7104,21 @@ class $$CounterStrikeEntriesTableOrderingComposer
     column: $table.wear,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<int> get weekSales => $composableBuilder(
+    column: $table.weekSales,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get monthSales => $composableBuilder(
+    column: $table.monthSales,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get monthPrice => $composableBuilder(
+    column: $table.monthPrice,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$CounterStrikeEntriesTableAnnotationComposer
@@ -6977,6 +7164,19 @@ class $$CounterStrikeEntriesTableAnnotationComposer
 
   GeneratedColumn<double> get wear =>
       $composableBuilder(column: $table.wear, builder: (column) => column);
+
+  GeneratedColumn<int> get weekSales =>
+      $composableBuilder(column: $table.weekSales, builder: (column) => column);
+
+  GeneratedColumn<int> get monthSales => $composableBuilder(
+    column: $table.monthSales,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<double> get monthPrice => $composableBuilder(
+    column: $table.monthPrice,
+    builder: (column) => column,
+  );
 }
 
 class $$CounterStrikeEntriesTableTableManager
@@ -7031,6 +7231,9 @@ class $$CounterStrikeEntriesTableTableManager
                 Value<double> currentValue = const Value.absent(),
                 Value<int> quantity = const Value.absent(),
                 Value<double?> wear = const Value.absent(),
+                Value<int?> weekSales = const Value.absent(),
+                Value<int?> monthSales = const Value.absent(),
+                Value<double?> monthPrice = const Value.absent(),
               }) => CounterStrikeEntriesCompanion(
                 id: id,
                 boughtAt: boughtAt,
@@ -7041,6 +7244,9 @@ class $$CounterStrikeEntriesTableTableManager
                 currentValue: currentValue,
                 quantity: quantity,
                 wear: wear,
+                weekSales: weekSales,
+                monthSales: monthSales,
+                monthPrice: monthPrice,
               ),
           createCompanionCallback:
               ({
@@ -7053,6 +7259,9 @@ class $$CounterStrikeEntriesTableTableManager
                 required double currentValue,
                 required int quantity,
                 Value<double?> wear = const Value.absent(),
+                Value<int?> weekSales = const Value.absent(),
+                Value<int?> monthSales = const Value.absent(),
+                Value<double?> monthPrice = const Value.absent(),
               }) => CounterStrikeEntriesCompanion.insert(
                 id: id,
                 boughtAt: boughtAt,
@@ -7063,6 +7272,9 @@ class $$CounterStrikeEntriesTableTableManager
                 currentValue: currentValue,
                 quantity: quantity,
                 wear: wear,
+                weekSales: weekSales,
+                monthSales: monthSales,
+                monthPrice: monthPrice,
               ),
           withReferenceMapper: (p0) => p0
               .map(

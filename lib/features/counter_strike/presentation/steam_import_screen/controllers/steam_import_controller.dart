@@ -57,11 +57,12 @@ Future<List<SteamItem>?> getSteamItems(Ref ref) async {
   ];
   if (items.isEmpty) return items;
 
-  final prices = await skinportRepository.getPrices({
+  final sales = await skinportRepository.getSales({
     for (final item in items) item.marketHashName,
   });
 
   return [
-    for (final item in items) item.copyWith(price: prices[item.marketHashName]),
+    for (final item in items)
+      item.copyWith(price: sales[item.marketHashName]?.price),
   ].sortedBy<num>((item) => -item.value);
 }
