@@ -46,9 +46,9 @@ class CounterStrikeFormController extends _$CounterStrikeFormController {
       exterior: variant.exterior,
       isStatTrak: variant.isStatTrak,
       wear: entry.wear?.toString() ?? '',
-      purchaseValue: entry.purchaseValue.toString(),
+      purchaseValue: entry.purchaseValue?.toString() ?? '',
       currentValue: entry.currentValue.toString(),
-      boughtAt: entry.boughtAt,
+      boughtAt: entry.boughtAt ?? DateTime.now(),
       quantity: entry.quantity.toString(),
     );
   }

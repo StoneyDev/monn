@@ -110,4 +110,7 @@ class CounterStrikeVariant {
 extension CounterStrikeEntryX on CounterStrikeEntry {
   CounterStrikeVariant get variant =>
       CounterStrikeVariant.parse(marketHashName);
+
+  /// Items imported from Steam come without their purchase.
+  bool get isMissingPurchase => purchaseValue == null || boughtAt == null;
 }

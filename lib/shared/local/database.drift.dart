@@ -1559,9 +1559,9 @@ class $CounterStrikeEntriesTable extends CounterStrikeEntries
   late final GeneratedColumn<DateTime> boughtAt = GeneratedColumn<DateTime>(
     'bought_at',
     aliasedName,
-    false,
+    true,
     type: DriftSqlType.dateTime,
-    requiredDuringInsert: true,
+    requiredDuringInsert: false,
   );
   static const VerificationMeta _lastUpdateMeta = const VerificationMeta(
     'lastUpdate',
@@ -1603,9 +1603,9 @@ class $CounterStrikeEntriesTable extends CounterStrikeEntries
   late final GeneratedColumn<double> purchaseValue = GeneratedColumn<double>(
     'purchase_value',
     aliasedName,
-    false,
+    true,
     type: DriftSqlType.double,
-    requiredDuringInsert: true,
+    requiredDuringInsert: false,
   );
   static const VerificationMeta _currentValueMeta = const VerificationMeta(
     'currentValue',
@@ -1670,8 +1670,6 @@ class $CounterStrikeEntriesTable extends CounterStrikeEntries
         _boughtAtMeta,
         boughtAt.isAcceptableOrUnknown(data['bought_at']!, _boughtAtMeta),
       );
-    } else if (isInserting) {
-      context.missing(_boughtAtMeta);
     }
     if (data.containsKey('last_update')) {
       context.handle(
@@ -1706,8 +1704,6 @@ class $CounterStrikeEntriesTable extends CounterStrikeEntries
           _purchaseValueMeta,
         ),
       );
-    } else if (isInserting) {
-      context.missing(_purchaseValueMeta);
     }
     if (data.containsKey('current_value')) {
       context.handle(
@@ -1750,7 +1746,7 @@ class $CounterStrikeEntriesTable extends CounterStrikeEntries
       boughtAt: attachedDatabase.typeMapping.read(
         DriftSqlType.dateTime,
         data['${effectivePrefix}bought_at'],
-      )!,
+      ),
       lastUpdate: attachedDatabase.typeMapping.read(
         DriftSqlType.dateTime,
         data['${effectivePrefix}last_update'],
@@ -1766,7 +1762,7 @@ class $CounterStrikeEntriesTable extends CounterStrikeEntries
       purchaseValue: attachedDatabase.typeMapping.read(
         DriftSqlType.double,
         data['${effectivePrefix}purchase_value'],
-      )!,
+      ),
       currentValue: attachedDatabase.typeMapping.read(
         DriftSqlType.double,
         data['${effectivePrefix}current_value'],
@@ -1791,21 +1787,21 @@ class $CounterStrikeEntriesTable extends CounterStrikeEntries
 class CounterStrikeEntry extends DataClass
     implements Insertable<CounterStrikeEntry> {
   final int id;
-  final DateTime boughtAt;
+  final DateTime? boughtAt;
   final DateTime? lastUpdate;
   final String marketHashName;
   final String imageId;
-  final double purchaseValue;
+  final double? purchaseValue;
   final double currentValue;
   final int quantity;
   final double? wear;
   const CounterStrikeEntry({
     required this.id,
-    required this.boughtAt,
+    this.boughtAt,
     this.lastUpdate,
     required this.marketHashName,
     required this.imageId,
-    required this.purchaseValue,
+    this.purchaseValue,
     required this.currentValue,
     required this.quantity,
     this.wear,
@@ -1814,13 +1810,17 @@ class CounterStrikeEntry extends DataClass
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
     map['id'] = Variable<int>(id);
-    map['bought_at'] = Variable<DateTime>(boughtAt);
+    if (!nullToAbsent || boughtAt != null) {
+      map['bought_at'] = Variable<DateTime>(boughtAt);
+    }
     if (!nullToAbsent || lastUpdate != null) {
       map['last_update'] = Variable<DateTime>(lastUpdate);
     }
     map['market_hash_name'] = Variable<String>(marketHashName);
     map['image_id'] = Variable<String>(imageId);
-    map['purchase_value'] = Variable<double>(purchaseValue);
+    if (!nullToAbsent || purchaseValue != null) {
+      map['purchase_value'] = Variable<double>(purchaseValue);
+    }
     map['current_value'] = Variable<double>(currentValue);
     map['quantity'] = Variable<int>(quantity);
     if (!nullToAbsent || wear != null) {
@@ -1832,13 +1832,17 @@ class CounterStrikeEntry extends DataClass
   CounterStrikeEntriesCompanion toCompanion(bool nullToAbsent) {
     return CounterStrikeEntriesCompanion(
       id: Value(id),
-      boughtAt: Value(boughtAt),
+      boughtAt: boughtAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(boughtAt),
       lastUpdate: lastUpdate == null && nullToAbsent
           ? const Value.absent()
           : Value(lastUpdate),
       marketHashName: Value(marketHashName),
       imageId: Value(imageId),
-      purchaseValue: Value(purchaseValue),
+      purchaseValue: purchaseValue == null && nullToAbsent
+          ? const Value.absent()
+          : Value(purchaseValue),
       currentValue: Value(currentValue),
       quantity: Value(quantity),
       wear: wear == null && nullToAbsent ? const Value.absent() : Value(wear),
@@ -1852,11 +1856,11 @@ class CounterStrikeEntry extends DataClass
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return CounterStrikeEntry(
       id: serializer.fromJson<int>(json['id']),
-      boughtAt: serializer.fromJson<DateTime>(json['boughtAt']),
+      boughtAt: serializer.fromJson<DateTime?>(json['boughtAt']),
       lastUpdate: serializer.fromJson<DateTime?>(json['lastUpdate']),
       marketHashName: serializer.fromJson<String>(json['marketHashName']),
       imageId: serializer.fromJson<String>(json['imageId']),
-      purchaseValue: serializer.fromJson<double>(json['purchaseValue']),
+      purchaseValue: serializer.fromJson<double?>(json['purchaseValue']),
       currentValue: serializer.fromJson<double>(json['currentValue']),
       quantity: serializer.fromJson<int>(json['quantity']),
       wear: serializer.fromJson<double?>(json['wear']),
@@ -1867,11 +1871,11 @@ class CounterStrikeEntry extends DataClass
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return <String, dynamic>{
       'id': serializer.toJson<int>(id),
-      'boughtAt': serializer.toJson<DateTime>(boughtAt),
+      'boughtAt': serializer.toJson<DateTime?>(boughtAt),
       'lastUpdate': serializer.toJson<DateTime?>(lastUpdate),
       'marketHashName': serializer.toJson<String>(marketHashName),
       'imageId': serializer.toJson<String>(imageId),
-      'purchaseValue': serializer.toJson<double>(purchaseValue),
+      'purchaseValue': serializer.toJson<double?>(purchaseValue),
       'currentValue': serializer.toJson<double>(currentValue),
       'quantity': serializer.toJson<int>(quantity),
       'wear': serializer.toJson<double?>(wear),
@@ -1880,21 +1884,23 @@ class CounterStrikeEntry extends DataClass
 
   CounterStrikeEntry copyWith({
     int? id,
-    DateTime? boughtAt,
+    Value<DateTime?> boughtAt = const Value.absent(),
     Value<DateTime?> lastUpdate = const Value.absent(),
     String? marketHashName,
     String? imageId,
-    double? purchaseValue,
+    Value<double?> purchaseValue = const Value.absent(),
     double? currentValue,
     int? quantity,
     Value<double?> wear = const Value.absent(),
   }) => CounterStrikeEntry(
     id: id ?? this.id,
-    boughtAt: boughtAt ?? this.boughtAt,
+    boughtAt: boughtAt.present ? boughtAt.value : this.boughtAt,
     lastUpdate: lastUpdate.present ? lastUpdate.value : this.lastUpdate,
     marketHashName: marketHashName ?? this.marketHashName,
     imageId: imageId ?? this.imageId,
-    purchaseValue: purchaseValue ?? this.purchaseValue,
+    purchaseValue: purchaseValue.present
+        ? purchaseValue.value
+        : this.purchaseValue,
     currentValue: currentValue ?? this.currentValue,
     quantity: quantity ?? this.quantity,
     wear: wear.present ? wear.value : this.wear,
@@ -1967,11 +1973,11 @@ class CounterStrikeEntry extends DataClass
 class CounterStrikeEntriesCompanion
     extends UpdateCompanion<CounterStrikeEntry> {
   final Value<int> id;
-  final Value<DateTime> boughtAt;
+  final Value<DateTime?> boughtAt;
   final Value<DateTime?> lastUpdate;
   final Value<String> marketHashName;
   final Value<String> imageId;
-  final Value<double> purchaseValue;
+  final Value<double?> purchaseValue;
   final Value<double> currentValue;
   final Value<int> quantity;
   final Value<double?> wear;
@@ -1988,18 +1994,16 @@ class CounterStrikeEntriesCompanion
   });
   CounterStrikeEntriesCompanion.insert({
     this.id = const Value.absent(),
-    required DateTime boughtAt,
+    this.boughtAt = const Value.absent(),
     this.lastUpdate = const Value.absent(),
     required String marketHashName,
     required String imageId,
-    required double purchaseValue,
+    this.purchaseValue = const Value.absent(),
     required double currentValue,
     required int quantity,
     this.wear = const Value.absent(),
-  }) : boughtAt = Value(boughtAt),
-       marketHashName = Value(marketHashName),
+  }) : marketHashName = Value(marketHashName),
        imageId = Value(imageId),
-       purchaseValue = Value(purchaseValue),
        currentValue = Value(currentValue),
        quantity = Value(quantity);
   static Insertable<CounterStrikeEntry> custom({
@@ -2028,11 +2032,11 @@ class CounterStrikeEntriesCompanion
 
   CounterStrikeEntriesCompanion copyWith({
     Value<int>? id,
-    Value<DateTime>? boughtAt,
+    Value<DateTime?>? boughtAt,
     Value<DateTime?>? lastUpdate,
     Value<String>? marketHashName,
     Value<String>? imageId,
-    Value<double>? purchaseValue,
+    Value<double?>? purchaseValue,
     Value<double>? currentValue,
     Value<int>? quantity,
     Value<double?>? wear,
@@ -6798,11 +6802,11 @@ typedef $$SavingsBookEntriesTableProcessedTableManager =
 typedef $$CounterStrikeEntriesTableCreateCompanionBuilder =
     CounterStrikeEntriesCompanion Function({
       Value<int> id,
-      required DateTime boughtAt,
+      Value<DateTime?> boughtAt,
       Value<DateTime?> lastUpdate,
       required String marketHashName,
       required String imageId,
-      required double purchaseValue,
+      Value<double?> purchaseValue,
       required double currentValue,
       required int quantity,
       Value<double?> wear,
@@ -6810,11 +6814,11 @@ typedef $$CounterStrikeEntriesTableCreateCompanionBuilder =
 typedef $$CounterStrikeEntriesTableUpdateCompanionBuilder =
     CounterStrikeEntriesCompanion Function({
       Value<int> id,
-      Value<DateTime> boughtAt,
+      Value<DateTime?> boughtAt,
       Value<DateTime?> lastUpdate,
       Value<String> marketHashName,
       Value<String> imageId,
-      Value<double> purchaseValue,
+      Value<double?> purchaseValue,
       Value<double> currentValue,
       Value<int> quantity,
       Value<double?> wear,
@@ -7019,11 +7023,11 @@ class $$CounterStrikeEntriesTableTableManager
           updateCompanionCallback:
               ({
                 Value<int> id = const Value.absent(),
-                Value<DateTime> boughtAt = const Value.absent(),
+                Value<DateTime?> boughtAt = const Value.absent(),
                 Value<DateTime?> lastUpdate = const Value.absent(),
                 Value<String> marketHashName = const Value.absent(),
                 Value<String> imageId = const Value.absent(),
-                Value<double> purchaseValue = const Value.absent(),
+                Value<double?> purchaseValue = const Value.absent(),
                 Value<double> currentValue = const Value.absent(),
                 Value<int> quantity = const Value.absent(),
                 Value<double?> wear = const Value.absent(),
@@ -7041,11 +7045,11 @@ class $$CounterStrikeEntriesTableTableManager
           createCompanionCallback:
               ({
                 Value<int> id = const Value.absent(),
-                required DateTime boughtAt,
+                Value<DateTime?> boughtAt = const Value.absent(),
                 Value<DateTime?> lastUpdate = const Value.absent(),
                 required String marketHashName,
                 required String imageId,
-                required double purchaseValue,
+                Value<double?> purchaseValue = const Value.absent(),
                 required double currentValue,
                 required int quantity,
                 Value<double?> wear = const Value.absent(),

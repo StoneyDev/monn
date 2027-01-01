@@ -7,7 +7,7 @@ import 'package:monn/features/counter_strike/data/skinport_repository.dart';
 import 'package:monn/features/counter_strike/domain/counter_strike_item.dart';
 import 'package:monn/features/counter_strike/presentation/add_counter_strike_screen/add_counter_strike_screen.dart';
 import 'package:monn/features/counter_strike/presentation/add_counter_strike_screen/controllers/counter_strike_form_controller.dart';
-import 'package:monn/features/counter_strike/presentation/counter_strike_image.dart';
+import 'package:monn/features/counter_strike/presentation/counter_strike_card.dart';
 import 'package:monn/features/counter_strike/presentation/steam_import_screen/steam_import_screen.dart';
 import 'package:monn/generated/locale_keys.g.dart';
 import 'package:monn/shared/domain/savings.dart';
@@ -17,7 +17,6 @@ import 'package:monn/shared/extensions/double_ui.dart';
 import 'package:monn/shared/extensions/string_ui.dart';
 import 'package:monn/shared/local/database.dart';
 import 'package:monn/shared/widgets/monn_app_bar.dart';
-import 'package:monn/shared/widgets/monn_card.dart';
 import 'package:monn/utils/app_colors.dart';
 import 'package:monn/utils/formula.dart';
 
@@ -107,105 +106,64 @@ class _CounterStrikeItem extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final locale = context.locale.toString();
     final variant = data.variant;
-    final details = [
-      if (variant.isStatTrak) 'StatTrak™',
-      ?variant.exterior?.label,
-      if (data.wear case final wear?) '$wear',
-    ];
+    final warning = switch (data) {
+      _ when variant.isMissingExterior =>
+        LocaleKeys.counter_strike_wear_to_specify,
+      _ when data.isMissingPurchase =>
+        LocaleKeys.counter_strike_purchase_to_complete,
+      _ when data.lastUpdate == null => LocaleKeys.counter_strike_no_price,
+      _ => null,
+    };
 
-    return MonnCard(
-      child: Column(
+    return CounterStrikeCard(
+      variant: variant,
+      imageId: data.imageId,
+      quantity: data.quantity,
+      price: data.currentValue,
+      change: switch (data.purchaseValue) {
+        final purchaseValue? => _Change(
+          totalReturnRate(
+            initialValue: purchaseValue,
+            finalValue: data.currentValue,
+          ),
+        ),
+        null => null,
+      },
+      footer: Column(
+        crossAxisAlignment: .start,
+        spacing: 4,
         children: [
-          Row(
-            children: [
-              Badge.count(
-                count: int.parse('${data.quantity}'),
-                backgroundColor: Theme.of(context).colorScheme.primary,
-                child: SizedBox(
-                  width: 80,
-                  child: AspectRatio(
-                    aspectRatio: 4 / 3,
-                    child: CounterStrikeImage(data.imageId),
+          if ((data.purchaseValue, data.boughtAt) case (
+            final purchaseValue?,
+            final boughtAt?,
+          ))
+            Text(
+              context.tr(
+                LocaleKeys.counter_strike_bought,
+                args: [
+                  (purchaseValue * data.quantity).simpleCurrency(locale),
+                  boughtAt.slashFormat(locale),
+                ],
+              ),
+              style: const TextStyle(color: AppColors.lightGray),
+            ),
+          if (warning != null)
+            Row(
+              spacing: 6,
+              children: [
+                iconoir.WarningTriangle(
+                  color: Theme.of(context).colorScheme.primary,
+                  height: 18,
+                  width: 18,
+                ),
+                Flexible(
+                  child: Text(
+                    context.tr(warning),
+                    style: const TextStyle(fontWeight: .bold),
                   ),
                 ),
-              ),
-              const SizedBox(width: 24),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      variant.name,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                    if (details.isNotEmpty)
-                      Text(
-                        details.join(' · '),
-                        style: const TextStyle(color: AppColors.lightGray),
-                      ),
-                    Row(
-                      children: [
-                        Text(
-                          data.purchaseValue.simpleCurrency(locale),
-                          style: Theme.of(context).textTheme.titleLarge
-                              ?.copyWith(
-                                color: Theme.of(context).colorScheme.primary,
-                                fontWeight: FontWeight.w900,
-                              ),
-                        ),
-                        const SizedBox(width: 4),
-                        if (data.currentValue > data.purchaseValue)
-                          iconoir.ArrowUpCircleSolid(
-                            color: context.positiveColor,
-                            height: 16,
-                            width: 16,
-                          )
-                        else if (data.currentValue < data.purchaseValue)
-                          iconoir.ArrowDownCircleSolid(
-                            color: context.negativeColor,
-                            height: 16,
-                            width: 16,
-                          ),
-                        const SizedBox(width: 4),
-                        percentageValue(context),
-                      ],
-                    ),
-                    Text(
-                      context.tr(
-                        LocaleKeys.common_bought_on,
-                        args: [data.boughtAt.slashFormat(locale)],
-                      ),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(color: AppColors.lightGray),
-                    ),
-                    Text(
-                      switch (data.lastUpdate) {
-                        _ when variant.isMissingExterior => context.tr(
-                          LocaleKeys.counter_strike_wear_to_specify,
-                        ),
-                        final lastUpdate? => context.tr(
-                          LocaleKeys.common_price_and_purchase_date,
-                          args: [
-                            data.currentValue.simpleCurrency(locale),
-                            lastUpdate.slashFormat(locale),
-                          ],
-                        ),
-                        null => context.tr(LocaleKeys.counter_strike_no_price),
-                      },
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(color: AppColors.lightGray),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
+              ],
+            ),
         ],
       ),
       onTap: () async {
@@ -214,23 +172,32 @@ class _CounterStrikeItem extends ConsumerWidget {
       },
     );
   }
+}
 
-  Widget percentageValue(BuildContext context) {
-    final purchaseValue = data.purchaseValue;
-    final currentValue = data.currentValue;
-    final change = totalReturnRate(
-      initialValue: purchaseValue,
-      finalValue: currentValue,
-    );
+class _Change extends StatelessWidget {
+  const _Change(this.rate);
 
-    return Text(
-      '${change.abs().toStringAsFixed(2)}%',
-      style: TextStyle(
-        color: change.isNegative
-            ? context.negativeColor
-            : context.positiveColor,
-        fontWeight: FontWeight.bold,
-      ),
+  final double rate;
+
+  @override
+  Widget build(BuildContext context) {
+    final color = rate.isNegative
+        ? context.negativeColor
+        : context.positiveColor;
+
+    return Row(
+      mainAxisSize: .min,
+      spacing: 4,
+      children: [
+        if (rate > 0)
+          iconoir.ArrowUpCircleSolid(color: color, height: 16, width: 16)
+        else if (rate < 0)
+          iconoir.ArrowDownCircleSolid(color: color, height: 16, width: 16),
+        Text(
+          '${rate.abs().toStringAsFixed(2)}%',
+          style: TextStyle(color: color, fontWeight: .bold),
+        ),
+      ],
     );
   }
 }

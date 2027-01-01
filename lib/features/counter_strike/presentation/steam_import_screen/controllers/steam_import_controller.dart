@@ -8,24 +8,30 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 part 'steam_import_controller.g.dart';
 
+typedef SteamSettings = ({String username, int minimumValue});
+
 @riverpod
-class SteamUsernameController extends _$SteamUsernameController {
+class SteamSettingsController extends _$SteamSettingsController {
   late SharedPreferencesWithCache _prefsCache;
 
   @override
-  Future<String> build() async {
+  Future<SteamSettings> build() async {
     _prefsCache = await SharedPreferencesWithCache.create(
       cacheOptions: const SharedPreferencesWithCacheOptions(
-        allowList: <String>{'steamUsername'},
+        allowList: <String>{'steamUsername', 'steamMinimumValue'},
       ),
     );
 
-    return _prefsCache.getString('steamUsername') ?? '';
+    return (
+      username: _prefsCache.getString('steamUsername') ?? '',
+      minimumValue: _prefsCache.getInt('steamMinimumValue') ?? 10,
+    );
   }
 
-  Future<void> save(String username) async {
-    state = AsyncData(username);
-    await _prefsCache.setString('steamUsername', username);
+  Future<void> save(SteamSettings settings) async {
+    state = AsyncData(settings);
+    await _prefsCache.setString('steamUsername', settings.username);
+    await _prefsCache.setInt('steamMinimumValue', settings.minimumValue);
   }
 }
 
@@ -39,7 +45,7 @@ Future<List<SteamItem>?> getSteamItems(Ref ref) async {
   final steamRepository = ref.watch(steamRepositoryProvider);
   final skinportRepository = ref.watch(skinportRepositoryProvider);
   final (username, catalog) = await (
-    ref.watch(steamUsernameControllerProvider.future),
+    ref.watch(steamSettingsControllerProvider.selectAsync((s) => s.username)),
     ref.watch(getCounterStrikeCatalogProvider.future),
   ).wait;
   if (username.isEmpty) return null;

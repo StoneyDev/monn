@@ -7,16 +7,16 @@ import 'package:monn/features/counter_strike/data/counter_strike_repository.dart
 import 'package:monn/features/counter_strike/domain/steam_item.dart';
 import 'package:monn/features/counter_strike/presentation/add_counter_strike_screen/add_counter_strike_screen.dart';
 import 'package:monn/features/counter_strike/presentation/add_counter_strike_screen/controllers/counter_strike_form_controller.dart';
-import 'package:monn/features/counter_strike/presentation/counter_strike_image.dart';
+import 'package:monn/features/counter_strike/presentation/counter_strike_card.dart';
 import 'package:monn/features/counter_strike/presentation/steam_import_screen/controllers/steam_import_controller.dart';
+import 'package:monn/features/counter_strike/presentation/steam_import_screen/steam_sync_dialog.dart';
 import 'package:monn/generated/locale_keys.g.dart';
 import 'package:monn/shared/extensions/context_ui.dart';
-import 'package:monn/shared/extensions/double_ui.dart';
 import 'package:monn/shared/widgets/fields/monn_field_number.dart';
 import 'package:monn/shared/widgets/fields/monn_field_text.dart';
 import 'package:monn/shared/widgets/monn_app_bar.dart';
 import 'package:monn/shared/widgets/monn_button.dart';
-import 'package:monn/shared/widgets/monn_card.dart';
+import 'package:monn/shared/widgets/monn_snack_bar.dart';
 import 'package:monn/utils/app_colors.dart';
 
 class SteamImportScreen extends ConsumerStatefulWidget {
@@ -28,12 +28,69 @@ class SteamImportScreen extends ConsumerStatefulWidget {
 
 class _SteamImportScreenState extends ConsumerState<SteamImportScreen> {
   String? editedUsername;
-  double minimumValue = 10;
+  int? editedMinimumValue;
+
+  Future<void> _saveSettings() async {
+    final controller = ref.read(steamSettingsControllerProvider.notifier);
+    final settings = await ref.read(steamSettingsControllerProvider.future);
+    await controller.save((
+      username: editedUsername ?? settings.username,
+      minimumValue: editedMinimumValue ?? settings.minimumValue,
+    ));
+  }
+
+  Future<void> _search() async {
+    FocusScope.of(context).unfocus();
+    await _saveSettings();
+    if (mounted) ref.invalidate(getSteamItemsProvider);
+  }
+
+  Future<void> _import(SteamSync sync) async {
+    if (sync.isLarge) {
+      final confirmed = await showDialog<bool>(
+        context: context,
+        builder: (context) => SteamSyncDialog(sync),
+      );
+      if (!mounted || confirmed != true) return;
+    }
+
+    final repository = ref.read(counterStrikeRepositoryProvider);
+    await _saveSettings();
+    await repository.applySync(sync);
+    if (!mounted) return;
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      MonnSnackBar.success(
+        message: context.tr(
+          LocaleKeys.counter_strike_synced,
+          args: ['${sync.added.length}', '${sync.removed.length}'],
+        ),
+      ),
+    );
+    Navigator.pop(context);
+  }
 
   @override
   Widget build(BuildContext context) {
-    final savedUsername = ref.watch(steamUsernameControllerProvider).value;
+    final settings = ref.watch(steamSettingsControllerProvider).value;
     final items = ref.watch(getSteamItemsProvider);
+    final entries = ref.watch(watchCounterStrikesProvider).value;
+    final isSearched =
+        !items.isLoading &&
+        (editedUsername == null || editedUsername == settings?.username);
+    // An empty inventory never replaces the tracked items.
+    final sync = switch (items.value) {
+      final value?
+          when isSearched &&
+              value.isNotEmpty &&
+              entries != null &&
+              settings != null =>
+        value.syncWith(
+          entries,
+          minimumValue: editedMinimumValue ?? settings.minimumValue,
+        ),
+      _ => null,
+    };
 
     return Scaffold(
       appBar: MonnAppBar(
@@ -42,30 +99,34 @@ class _SteamImportScreenState extends ConsumerState<SteamImportScreen> {
       body: ListView(
         padding: const .all(16),
         children: [
-          if (savedUsername != null)
+          if (settings != null) ...[
             MonnFieldText(
               label: context.tr(LocaleKeys.counter_strike_steam_username),
-              initialValue: savedUsername,
-              onChanged: (username) => editedUsername = username,
+              initialValue: settings.username,
+              onChanged: (username) =>
+                  setState(() => editedUsername = username.trim()),
               textInputAction: .next,
             ),
-          const SizedBox(height: 16),
-          MonnFieldNumber<double>(
-            label: context.tr(LocaleKeys.counter_strike_minimum_value),
-            suffix: '€',
-            initialValue: '10',
-            onChanged: (value) =>
-                setState(() => minimumValue = double.tryParse(value) ?? 0),
-            textInputAction: .done,
-          ),
+            const SizedBox(height: 16),
+            MonnFieldNumber<int>(
+              label: context.tr(LocaleKeys.counter_strike_minimum_value),
+              suffix: '€',
+              initialValue: '${settings.minimumValue}',
+              onChanged: (value) =>
+                  setState(() => editedMinimumValue = int.tryParse(value) ?? 0),
+              textInputAction: .done,
+            ),
+          ],
           const SizedBox(height: 24),
           switch (items) {
             AsyncValue(isLoading: true) => const Center(
               child: RepaintBoundary(child: CircularProgressIndicator()),
             ),
-            AsyncData(:final value?) => _SteamItems(
-              value,
-              minimumValue: minimumValue,
+            _ when sync != null => _SteamItems(sync),
+            AsyncData(value: []) => Text(
+              context.tr(LocaleKeys.counter_strike_nothing_to_import),
+              textAlign: .center,
+              style: const TextStyle(color: AppColors.lightGray),
             ),
             AsyncError(:final error) => Text(
               context.tr(switch (error) {
@@ -87,16 +148,12 @@ class _SteamImportScreenState extends ConsumerState<SteamImportScreen> {
         child: Padding(
           padding: const .all(16),
           child: MonnButton(
-            text: context.tr(LocaleKeys.button_search),
-            onPressed: () async {
-              FocusScope.of(context).unfocus();
-              if (editedUsername case final username?) {
-                await ref
-                    .read(steamUsernameControllerProvider.notifier)
-                    .save(username.trim());
-              }
-              if (context.mounted) ref.invalidate(getSteamItemsProvider);
-            },
+            text: context.tr(
+              sync == null
+                  ? LocaleKeys.button_search
+                  : LocaleKeys.counter_strike_import_all,
+            ),
+            onPressed: () => sync == null ? _search() : _import(sync),
           ),
         ),
       ),
@@ -104,38 +161,26 @@ class _SteamImportScreenState extends ConsumerState<SteamImportScreen> {
   }
 }
 
-class _SteamItems extends ConsumerWidget {
-  const _SteamItems(this.items, {required this.minimumValue});
+class _SteamItems extends StatelessWidget {
+  const _SteamItems(this.sync);
 
-  final List<SteamItem> items;
-  final double minimumValue;
+  final SteamSync sync;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final entries = ref.watch(watchCounterStrikesProvider).value;
-    if (entries == null) return const SizedBox.shrink();
-
-    final untracked = items.withoutTracked(entries);
-    final valuable = [
-      for (final item in untracked)
-        if (item.price != null && item.value >= minimumValue) item,
-    ];
-    final unpriced = [
-      for (final item in untracked)
-        if (item.price == null) item,
-    ];
+  Widget build(BuildContext context) {
+    final (:added, :unpriced, updated: _, removed: _) = sync;
 
     return Column(
       crossAxisAlignment: .stretch,
       spacing: 16,
       children: [
-        if (valuable.isEmpty)
+        if (added.isEmpty)
           Text(
             context.tr(LocaleKeys.counter_strike_nothing_to_import),
             textAlign: .center,
             style: const TextStyle(color: AppColors.lightGray),
           ),
-        for (final item in valuable) _SteamItemCard(item),
+        for (final item in added) _SteamItemCard(item),
         if (unpriced.isNotEmpty)
           Padding(
             padding: const .only(left: 16, top: 8),
@@ -159,63 +204,15 @@ class _SteamItemCard extends ConsumerWidget {
   final SteamItem item;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final theme = Theme.of(context);
-    final locale = context.locale.toString();
-    final variant = item.variant;
-    final details = [
-      if (variant.isStatTrak) 'StatTrak™',
-      ?variant.exterior?.label,
-      if (item.price case final price? when item.quantity > 1)
-        '${item.quantity} × ${price.simpleCurrency(locale)}',
-    ];
-
-    return MonnCard(
-      onTap: () async {
-        ref.read(counterStrikeFormControllerProvider.notifier).prefill(item);
-        await context.push<void>(const AddCounterStrikeScreen());
-      },
-      child: Row(
-        spacing: 16,
-        children: [
-          SizedBox(
-            width: 72,
-            child: AspectRatio(
-              aspectRatio: 4 / 3,
-              child: CounterStrikeImage(item.imageId),
-            ),
-          ),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: .start,
-              children: [
-                Text(
-                  variant.name,
-                  maxLines: 2,
-                  overflow: .ellipsis,
-                  style: theme.textTheme.titleMedium?.copyWith(
-                    fontWeight: .bold,
-                  ),
-                ),
-                if (details.isNotEmpty)
-                  Text(
-                    details.join(' · '),
-                    style: const TextStyle(color: AppColors.lightGray),
-                  ),
-                if (item.price != null)
-                  Text(
-                    item.value.simpleCurrency(locale),
-                    style: theme.textTheme.titleLarge?.copyWith(
-                      color: theme.colorScheme.primary,
-                      fontWeight: .w900,
-                    ),
-                  ),
-              ],
-            ),
-          ),
-          iconoir.Plus(color: theme.colorScheme.primary),
-        ],
-      ),
-    );
-  }
+  Widget build(BuildContext context, WidgetRef ref) => CounterStrikeCard(
+    variant: item.variant,
+    imageId: item.imageId,
+    quantity: item.quantity,
+    price: item.price,
+    trailing: iconoir.Plus(color: Theme.of(context).colorScheme.primary),
+    onTap: () async {
+      ref.read(counterStrikeFormControllerProvider.notifier).prefill(item);
+      await context.push<void>(const AddCounterStrikeScreen());
+    },
+  );
 }

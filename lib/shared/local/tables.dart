@@ -35,11 +35,11 @@ class SavingsBookEntries extends Table {
 
 class CounterStrikeEntries extends Table {
   IntColumn get id => integer().autoIncrement()();
-  DateTimeColumn get boughtAt => dateTime()();
+  DateTimeColumn get boughtAt => dateTime().nullable()();
   DateTimeColumn get lastUpdate => dateTime().nullable()();
   TextColumn get marketHashName => text()();
   TextColumn get imageId => text()();
-  RealColumn get purchaseValue => real()();
+  RealColumn get purchaseValue => real().nullable()();
   RealColumn get currentValue => real()();
   IntColumn get quantity => integer()();
   RealColumn get wear => real().nullable()();

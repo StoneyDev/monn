@@ -16,11 +16,11 @@ void main() {
     final now = DateTime.now();
     CounterStrikeEntriesCompanion entry(String name, {DateTime? lastUpdate}) =>
         CounterStrikeEntriesCompanion.insert(
-          boughtAt: now,
+          boughtAt: Value(now),
           lastUpdate: Value(lastUpdate),
           marketHashName: name,
           imageId: '',
-          purchaseValue: 10,
+          purchaseValue: const Value(10),
           currentValue: 10,
           quantity: 1,
         );

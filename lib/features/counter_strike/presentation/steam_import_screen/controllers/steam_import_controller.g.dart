@@ -9,44 +9,44 @@ part of 'steam_import_controller.dart';
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
 
-@ProviderFor(SteamUsernameController)
-final steamUsernameControllerProvider = SteamUsernameControllerProvider._();
+@ProviderFor(SteamSettingsController)
+final steamSettingsControllerProvider = SteamSettingsControllerProvider._();
 
-final class SteamUsernameControllerProvider
-    extends $AsyncNotifierProvider<SteamUsernameController, String> {
-  SteamUsernameControllerProvider._()
+final class SteamSettingsControllerProvider
+    extends $AsyncNotifierProvider<SteamSettingsController, SteamSettings> {
+  SteamSettingsControllerProvider._()
     : super(
         from: null,
         argument: null,
         retry: null,
-        name: r'steamUsernameControllerProvider',
+        name: r'steamSettingsControllerProvider',
         isAutoDispose: true,
         dependencies: null,
         $allTransitiveDependencies: null,
       );
 
   @override
-  String debugGetCreateSourceHash() => _$steamUsernameControllerHash();
+  String debugGetCreateSourceHash() => _$steamSettingsControllerHash();
 
   @$internal
   @override
-  SteamUsernameController create() => SteamUsernameController();
+  SteamSettingsController create() => SteamSettingsController();
 }
 
-String _$steamUsernameControllerHash() =>
-    r'04e1433806582f2cbda51158c8eaeb7458e1eb54';
+String _$steamSettingsControllerHash() =>
+    r'a69fd3e4831c8143a84367a3bbd307eefc4363d9';
 
-abstract class _$SteamUsernameController extends $AsyncNotifier<String> {
-  FutureOr<String> build();
+abstract class _$SteamSettingsController extends $AsyncNotifier<SteamSettings> {
+  FutureOr<SteamSettings> build();
   @$mustCallSuper
   @override
   WhenComplete runBuild() {
-    final ref = this.ref as $Ref<AsyncValue<String>, String>;
+    final ref = this.ref as $Ref<AsyncValue<SteamSettings>, SteamSettings>;
     final element =
         ref.element
             as $ClassProviderElement<
-              AnyNotifier<AsyncValue<String>, String>,
-              AsyncValue<String>,
+              AnyNotifier<AsyncValue<SteamSettings>, SteamSettings>,
+              AsyncValue<SteamSettings>,
               Object?,
               Object?
             >;
@@ -99,4 +99,4 @@ final class GetSteamItemsProvider
   }
 }
 
-String _$getSteamItemsHash() => r'b7ff80c443511d3808e52186bdc33fffd7016443';
+String _$getSteamItemsHash() => r'831bb5577dd101e982a753e039fcf2e7c748a5e2';

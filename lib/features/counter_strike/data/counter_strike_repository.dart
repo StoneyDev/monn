@@ -1,4 +1,5 @@
 import 'package:drift/drift.dart';
+import 'package:monn/features/counter_strike/domain/steam_item.dart';
 import 'package:monn/shared/domain/payout_report_data.dart';
 import 'package:monn/shared/local/database.dart';
 import 'package:monn/shared/local/local_database.dart';
@@ -13,7 +14,10 @@ class CounterStrikeRepository {
 
   Stream<List<CounterStrikeEntry>> watchCounterStrikes() {
     final query = _db.select(_db.counterStrikeEntries)
-      ..orderBy([(t) => OrderingTerm.desc(t.purchaseValue)]);
+      ..orderBy([
+        (t) => OrderingTerm.desc(t.purchaseValue),
+        (t) => OrderingTerm.desc(t.currentValue),
+      ]);
     return query.watch();
   }
 
@@ -27,6 +31,29 @@ class CounterStrikeRepository {
     return _db
         .into(_db.counterStrikeEntries)
         .insertOnConflictUpdate(newCounterStrike);
+  }
+
+  Future<void> applySync(SteamSync sync) {
+    final entries = _db.counterStrikeEntries;
+    return _db.batch((batch) {
+      batch
+        ..deleteWhere(
+          entries,
+          (row) => row.id.isNotIn(sync.updated.map((entry) => entry.id)),
+        )
+        ..replaceAll(entries, sync.updated)
+        ..insertAll(entries, [
+          for (final item in sync.added)
+            CounterStrikeEntriesCompanion.insert(
+              marketHashName: item.marketHashName,
+              imageId: item.imageId,
+              quantity: item.quantity,
+              wear: Value(item.wear),
+              currentValue: item.price ?? 0,
+              lastUpdate: Value(item.price == null ? null : .now()),
+            ),
+        ]);
+    });
   }
 
   Future<void> updatePrices(Map<String, double> prices) {
@@ -66,7 +93,7 @@ Stream<PayoutReportData> watchPayoutReportCounterStrike(Ref ref) async* {
       (0, 0),
       (totals, e) => (
         totals.$1 + (e.currentValue * e.quantity),
-        totals.$2 + (e.purchaseValue * e.quantity),
+        totals.$2 + ((e.purchaseValue ?? e.currentValue) * e.quantity),
       ),
     );
 

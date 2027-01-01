@@ -220,6 +220,14 @@ abstract class  LocaleKeys {
   static const counter_strike_steam_private = 'counter_strike.steam_private';
   static const counter_strike_steam_rate_limit = 'counter_strike.steam_rate_limit';
   static const counter_strike_steam_not_found = 'counter_strike.steam_not_found';
+  static const counter_strike_import_all = 'counter_strike.import_all';
+  static const counter_strike_purchase_to_complete = 'counter_strike.purchase_to_complete';
+  static const counter_strike_sync_title = 'counter_strike.sync_title';
+  static const counter_strike_sync_removed = 'counter_strike.sync_removed';
+  static const counter_strike_sync_added = 'counter_strike.sync_added';
+  static const counter_strike_sync_confirmation = 'counter_strike.sync_confirmation';
+  static const counter_strike_synced = 'counter_strike.synced';
+  static const counter_strike_bought = 'counter_strike.bought';
   static const counter_strike_category_all = 'counter_strike.category.all';
   static const counter_strike_category_knives = 'counter_strike.category.knives';
   static const counter_strike_category_gloves = 'counter_strike.category.gloves';

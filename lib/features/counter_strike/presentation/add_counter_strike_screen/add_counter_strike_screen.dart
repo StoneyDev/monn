@@ -113,7 +113,7 @@ class _AddCounterStrikeScreenState
                 label: context.tr(LocaleKeys.common_purchase_price),
                 suffix: '€',
                 required: true,
-                initialValue: entry?.purchaseValue.toString(),
+                initialValue: entry?.purchaseValue?.toString(),
                 onChanged: (purchaseValue) =>
                     formNotifier.set(purchaseValue: purchaseValue),
                 textInputAction: .next,

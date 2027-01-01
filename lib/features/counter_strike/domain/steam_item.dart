@@ -1,4 +1,7 @@
+import 'dart:math';
+
 import 'package:collection/collection.dart';
+import 'package:drift/drift.dart';
 import 'package:monn/features/counter_strike/domain/counter_strike_item.dart';
 import 'package:monn/shared/local/database.dart';
 
@@ -32,22 +35,90 @@ class SteamItem {
   );
 }
 
-extension SteamItems on Iterable<SteamItem> {
-  List<SteamItem> withoutTracked(List<CounterStrikeEntry> entries) => [
-    for (final item in this)
-      if (item.quantity - _trackedQuantity(item, entries) case final quantity
-          when quantity > 0)
-        item.copyWith(quantity: quantity),
-  ];
+typedef SteamSync = ({
+  List<SteamItem> added,
+  List<CounterStrikeEntry> updated,
+  List<CounterStrikeEntry> removed,
+  List<SteamItem> unpriced,
+});
 
-  int _trackedQuantity(SteamItem item, List<CounterStrikeEntry> entries) =>
-      entries
-          .where(
-            (entry) =>
-                entry.marketHashName == item.marketHashName ||
-                entry.variant.isMissingExterior &&
-                    entry.variant.name == item.variant.name,
-          )
-          .map((entry) => entry.quantity)
-          .sum;
+extension SteamSyncX on SteamSync {
+  static const _largeChange = 100;
+
+  /// Worth a confirmation, in euros added and removed. Items without a market
+  /// price count for their purchase price.
+  bool get isLarge =>
+      added.map((item) => item.value).sum +
+          removed
+              .map(
+                (entry) =>
+                    max(entry.currentValue, entry.purchaseValue ?? 0) *
+                    entry.quantity,
+              )
+              .sum >=
+      _largeChange;
+}
+
+extension SteamItems on Iterable<SteamItem> {
+  /// What makes [entries] match the inventory. Purchases already filled in are
+  /// kept, and new items are added from a total of [minimumValue].
+  SteamSync syncWith(
+    List<CounterStrikeEntry> entries, {
+    required int minimumValue,
+  }) {
+    final added = <SteamItem>[];
+    final updated = <CounterStrikeEntry>[];
+    final removed = <CounterStrikeEntry>[];
+    final untracked = [...entries];
+    final unpriced = <SteamItem>[];
+
+    for (final item in this) {
+      final tracked = [
+        ...untracked.where((e) => e.marketHashName == item.marketHashName),
+        ...untracked.where(
+          (e) =>
+              e.variant.isMissingExterior &&
+              e.variant.name == item.variant.name,
+        ),
+      ];
+      var missing = item.quantity;
+
+      for (final entry in tracked) {
+        if (missing == 0) break;
+        final quantity = min(entry.quantity, missing);
+        missing -= quantity;
+        untracked.remove(entry);
+        if (quantity < entry.quantity) {
+          removed.add(entry.copyWith(quantity: entry.quantity - quantity));
+        }
+        updated.add(
+          entry.copyWith(
+            marketHashName: item.marketHashName,
+            quantity: quantity,
+            wear: Value(item.wear ?? entry.wear),
+            currentValue: item.price,
+            lastUpdate: Value(item.price == null ? entry.lastUpdate : .now()),
+          ),
+        );
+      }
+
+      if (missing == 0) continue;
+      final rest = item.copyWith(
+        quantity: missing,
+        price: item.price ?? tracked.firstOrNull?.currentValue,
+      );
+      if (rest.price == null) {
+        unpriced.add(rest);
+      } else if (tracked.isNotEmpty || item.value >= minimumValue) {
+        added.add(rest);
+      }
+    }
+
+    return (
+      added: added,
+      updated: updated,
+      removed: removed + untracked,
+      unpriced: unpriced,
+    );
+  }
 }
