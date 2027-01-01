@@ -29,7 +29,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase(super.e);
 
   @override
-  int get schemaVersion => 9;
+  int get schemaVersion => 6;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -75,6 +75,13 @@ class AppDatabase extends _$AppDatabase {
             columnTransformer: {
               entries.marketHashName: const CustomExpression('image_id'),
             },
+            newColumns: [
+              entries.weekSales,
+              entries.monthSales,
+              entries.monthPrice,
+              entries.listings,
+              entries.listingsUpdate,
+            ],
           ),
         );
         for (final MapEntry(key: legacyId, value: item)
@@ -96,20 +103,6 @@ class AppDatabase extends _$AppDatabase {
             [item.name, item.imageId, legacyId],
           );
         }
-      },
-      from6To7: (m, schema) async {
-        await m.alterTable(TableMigration(schema.counterStrikeEntries));
-      },
-      from7To8: (m, schema) async {
-        final entries = schema.counterStrikeEntries;
-        await m.addColumn(entries, entries.weekSales);
-        await m.addColumn(entries, entries.monthSales);
-        await m.addColumn(entries, entries.monthPrice);
-      },
-      from8To9: (m, schema) async {
-        final entries = schema.counterStrikeEntries;
-        await m.addColumn(entries, entries.listings);
-        await m.addColumn(entries, entries.listingsUpdate);
       },
     ),
     beforeOpen: (_) async {

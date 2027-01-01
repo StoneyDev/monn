@@ -334,7 +334,7 @@
             "name": "bought_at",
             "getter_name": "boughtAt",
             "moor_type": "dateTime",
-            "nullable": false,
+            "nullable": true,
             "customConstraints": null,
             "default_dart": null,
             "default_client_dart": null,
@@ -374,7 +374,7 @@
             "name": "purchase_value",
             "getter_name": "purchaseValue",
             "moor_type": "double",
-            "nullable": false,
+            "nullable": true,
             "customConstraints": null,
             "default_dart": null,
             "default_client_dart": null,
@@ -404,6 +404,56 @@
             "name": "wear",
             "getter_name": "wear",
             "moor_type": "double",
+            "nullable": true,
+            "customConstraints": null,
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          },
+          {
+            "name": "week_sales",
+            "getter_name": "weekSales",
+            "moor_type": "int",
+            "nullable": true,
+            "customConstraints": null,
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          },
+          {
+            "name": "month_sales",
+            "getter_name": "monthSales",
+            "moor_type": "int",
+            "nullable": true,
+            "customConstraints": null,
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          },
+          {
+            "name": "month_price",
+            "getter_name": "monthPrice",
+            "moor_type": "double",
+            "nullable": true,
+            "customConstraints": null,
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          },
+          {
+            "name": "listings",
+            "getter_name": "listings",
+            "moor_type": "int",
+            "nullable": true,
+            "customConstraints": null,
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          },
+          {
+            "name": "listings_update",
+            "getter_name": "listingsUpdate",
+            "moor_type": "dateTime",
             "nullable": true,
             "customConstraints": null,
             "default_dart": null,
@@ -1268,7 +1318,7 @@
       "sql": [
         {
           "dialect": "sqlite",
-          "sql": "CREATE TABLE IF NOT EXISTS \"counter_strike_entries\" (\"id\" INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT, \"bought_at\" INTEGER NOT NULL, \"last_update\" INTEGER NULL, \"market_hash_name\" TEXT NOT NULL, \"image_id\" TEXT NOT NULL, \"purchase_value\" REAL NOT NULL, \"current_value\" REAL NOT NULL, \"quantity\" INTEGER NOT NULL, \"wear\" REAL NULL);"
+          "sql": "CREATE TABLE IF NOT EXISTS \"counter_strike_entries\" (\"id\" INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT, \"bought_at\" INTEGER NULL, \"last_update\" INTEGER NULL, \"market_hash_name\" TEXT NOT NULL, \"image_id\" TEXT NOT NULL, \"purchase_value\" REAL NULL, \"current_value\" REAL NOT NULL, \"quantity\" INTEGER NOT NULL, \"wear\" REAL NULL, \"week_sales\" INTEGER NULL, \"month_sales\" INTEGER NULL, \"month_price\" REAL NULL, \"listings\" INTEGER NULL, \"listings_update\" INTEGER NULL);"
         }
       ]
     },
