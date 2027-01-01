@@ -57,6 +57,22 @@ class CounterStrikeRepository {
     });
   }
 
+  Future<void> updateListings(Map<String, int> listings) {
+    return _db.batch((batch) {
+      for (final MapEntry(key: marketHashName, value: count)
+          in listings.entries) {
+        batch.update(
+          _db.counterStrikeEntries,
+          CounterStrikeEntriesCompanion(
+            listings: Value(count),
+            listingsUpdate: Value(.now()),
+          ),
+          where: (row) => row.marketHashName.equals(marketHashName),
+        );
+      }
+    });
+  }
+
   Future<void> updateSales(Map<String, SkinportSales> sales) {
     return _db.batch((batch) {
       for (final MapEntry(key: marketHashName, value: sale) in sales.entries) {

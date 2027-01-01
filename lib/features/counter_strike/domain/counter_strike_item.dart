@@ -66,6 +66,8 @@ class CounterStrikeItem {
       text.toLowerCase().replaceAll(RegExp('[^a-z0-9]'), '');
 }
 
+enum CounterStrikeDemand { rare, high, medium, low }
+
 /// An item as sold on the Steam market, identified by its `market_hash_name`.
 class CounterStrikeVariant {
   const CounterStrikeVariant({
@@ -153,6 +155,26 @@ extension CounterStrikeEntryX on CounterStrikeEntry {
     ),
     _ => null,
   };
+
+  /// Days it would take to sell every copy at the pace of the last 30 days.
+  double? get stockDays => switch ((listings, monthSales)) {
+    (_?, 0) => double.infinity,
+    (final listings?, final sales?) => listings * 30 / sales,
+    _ => null,
+  };
+
+  CounterStrikeDemand? get demand {
+    final days = stockDays;
+    if (days == null) return null;
+
+    return switch (days) {
+      // Few sales say nothing about an item that is hardly ever for sale.
+      _ when listings! <= 10 => .rare,
+      <= 30 => .high,
+      <= 90 => .medium,
+      _ => .low,
+    };
+  }
 
   /// A couple of sales says nothing about a trend.
   bool get _hasEnoughSales => (weekSales ?? 0) >= 5;

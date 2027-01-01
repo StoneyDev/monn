@@ -10,6 +10,7 @@ import 'package:monn/features/counter_strike/presentation/add_counter_strike_scr
 import 'package:monn/features/counter_strike/presentation/add_counter_strike_screen/controllers/counter_strike_form_controller.dart';
 import 'package:monn/features/counter_strike/presentation/counter_strike_card.dart';
 import 'package:monn/features/counter_strike/presentation/counter_strike_change.dart';
+import 'package:monn/features/counter_strike/presentation/counter_strike_demand_ui.dart';
 import 'package:monn/features/counter_strike/presentation/counter_strike_screen/controllers/compact_view_controller.dart';
 import 'package:monn/features/counter_strike/presentation/counter_strike_tile.dart';
 import 'package:monn/features/counter_strike/presentation/steam_import_screen/steam_import_screen.dart';
@@ -175,9 +176,9 @@ class _ItemsState extends ConsumerState<_Items> {
                         quantity: entry.quantity,
                         price: entry.currentValue,
                         detail: _Detail(entry, sort: sort),
-                        footer: entry.weekSales == null
+                        footer: entry.demand == null
                             ? null
-                            : _Trends(entry, sort: sort),
+                            : _Market(entry, sort: sort),
                         onTap: () => _edit(entry),
                       ),
                   ]),
@@ -187,11 +188,7 @@ class _ItemsState extends ConsumerState<_Items> {
                   separatorBuilder: (_, _) => const SizedBox(height: 16),
                   itemBuilder: (_, index) => CounterStrikeCard(
                     entry: entries[index],
-                    detail: _Detail(
-                      entries[index],
-                      // The card already shows the sales.
-                      sort: sort == .demand ? .currentValue : sort,
-                    ),
+                    detail: _Detail(entries[index], sort: sort),
                     onTap: () => _edit(entries[index]),
                   ),
                 ),
@@ -236,7 +233,7 @@ class _SortChips extends StatelessWidget {
                 .priceTrend => context.tr(
                   LocaleKeys.counter_strike_price_trend,
                 ),
-                .demand => context.tr(LocaleKeys.counter_strike_week_demand),
+                .demand => context.tr(LocaleKeys.counter_strike_sort_demand),
                 .boughtAt => context.tr(
                   LocaleKeys.counter_strike_sort_bought_at,
                 ),
@@ -263,8 +260,13 @@ class _Detail extends StatelessWidget {
     const style = TextStyle(color: AppColors.lightGray);
 
     return switch (entry) {
-      CounterStrikeEntry(:final weekSales?) when sort == .demand => Text(
-        context.plural(LocaleKeys.counter_strike_sales, weekSales),
+      CounterStrikeEntry(:final stockDays?) when sort == .demand => Text(
+        stockDays.isFinite
+            ? context.tr(
+                LocaleKeys.counter_strike_stock_days,
+                args: ['${stockDays.ceil()}'],
+              )
+            : context.plural(LocaleKeys.counter_strike_sales, 0),
         style: style,
       ),
       CounterStrikeEntry(isIncomplete: true) => const _Warning(
@@ -289,14 +291,15 @@ class _Detail extends StatelessWidget {
   }
 }
 
-class _Trends extends StatelessWidget {
-  const _Trends(this.entry, {required this.sort});
+class _Market extends StatelessWidget {
+  const _Market(this.entry, {required this.sort});
 
   final CounterStrikeEntry entry;
   final CounterStrikeSort sort;
 
   @override
   Widget build(BuildContext context) {
+    final numberFormat = NumberFormat.decimalPattern(context.locale.toString());
     final style = Theme.of(
       context,
     ).textTheme.bodySmall?.copyWith(color: AppColors.lightGray);
@@ -304,22 +307,39 @@ class _Trends extends StatelessWidget {
     return Wrap(
       spacing: 16,
       children: [
-        for (final (label, trend) in [
-          if (sort == .priceTrend)
-            (LocaleKeys.counter_strike_price, entry.priceTrend),
-          (LocaleKeys.counter_strike_demand, entry.demandTrend),
-        ])
+        if (sort == .priceTrend)
           Row(
             mainAxisSize: .min,
             spacing: 4,
             children: [
-              Text(context.tr(label), style: style),
-              if (trend == null)
-                Text('–', style: style)
+              Text(context.tr(LocaleKeys.counter_strike_price), style: style),
+              if (entry.priceTrend case final trend?)
+                CounterStrikeChange(trend, isSmall: true)
               else
+                Text('–', style: style),
+            ],
+          ),
+        if (entry case CounterStrikeEntry(
+          :final demand?,
+          :final listings?,
+        )) ...[
+          Row(
+            mainAxisSize: .min,
+            spacing: 4,
+            children: [
+              Text(context.tr(demand.localeKey), style: style),
+              if (entry.demandTrend case final trend?)
                 CounterStrikeChange(trend, isSmall: true),
             ],
           ),
+          Text(
+            context.tr(
+              LocaleKeys.counter_strike_listings,
+              args: [numberFormat.format(listings)],
+            ),
+            style: style,
+          ),
+        ],
       ],
     );
   }

@@ -2,6 +2,7 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:monn/features/counter_strike/domain/counter_strike_item.dart';
 import 'package:monn/features/counter_strike/presentation/counter_strike_change.dart';
+import 'package:monn/features/counter_strike/presentation/counter_strike_demand_ui.dart';
 import 'package:monn/features/counter_strike/presentation/counter_strike_image.dart';
 import 'package:monn/generated/locale_keys.g.dart';
 import 'package:monn/shared/extensions/double_ui.dart';
@@ -24,6 +25,7 @@ class CounterStrikeCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final locale = context.locale.toString();
+    final numberFormat = NumberFormat.decimalPattern(locale);
     final variant = entry.variant;
     final titleStyle = Theme.of(
       context,
@@ -94,19 +96,39 @@ class CounterStrikeCard extends StatelessWidget {
               spacing: 12,
               children: [
                 Expanded(
-                  child: _Trend(
+                  child: _Figure(
                     label: context.tr(LocaleKeys.counter_strike_price_trend),
+                    value: entry.priceTrend == null
+                        ? context.tr(LocaleKeys.counter_strike_few_sales)
+                        : null,
                     trend: entry.priceTrend,
                   ),
                 ),
                 Expanded(
-                  child: _Trend(
-                    label: context.tr(LocaleKeys.counter_strike_week_demand),
-                    value: context.plural(
-                      LocaleKeys.counter_strike_sales,
-                      weekSales,
-                    ),
+                  child: _Figure(
+                    label: context.tr(LocaleKeys.counter_strike_market),
+                    value: switch (entry.demand) {
+                      final demand? => context.tr(demand.localeKey),
+                      null => null,
+                    },
                     trend: entry.demandTrend,
+                    details: [
+                      context.tr(
+                        LocaleKeys.counter_strike_in_a_week,
+                        args: [
+                          context.plural(
+                            LocaleKeys.counter_strike_sales,
+                            weekSales,
+                            format: numberFormat,
+                          ),
+                        ],
+                      ),
+                      if (entry.listings case final listings?)
+                        context.tr(
+                          LocaleKeys.counter_strike_listings,
+                          args: [numberFormat.format(listings)],
+                        ),
+                    ],
                   ),
                 ),
               ],
@@ -118,33 +140,42 @@ class CounterStrikeCard extends StatelessWidget {
   }
 }
 
-class _Trend extends StatelessWidget {
-  const _Trend({required this.label, required this.trend, this.value});
+class _Figure extends StatelessWidget {
+  const _Figure({
+    required this.label,
+    this.value,
+    this.trend,
+    this.details = const [],
+  });
 
   final String label;
   final String? value;
   final double? trend;
+  final List<String> details;
 
   @override
-  Widget build(BuildContext context) => Column(
-    crossAxisAlignment: .start,
-    spacing: 2,
-    children: [
-      Text(label, style: const TextStyle(color: AppColors.lightGray)),
-      Wrap(
-        spacing: 8,
-        children: [
-          if (value case final value?)
-            Text(value, style: const TextStyle(fontWeight: .bold)),
-          if (trend case final trend?)
-            CounterStrikeChange(trend)
-          else if (value == null)
-            Text(
-              context.tr(LocaleKeys.counter_strike_few_sales),
-              style: const TextStyle(fontWeight: .bold),
-            ),
-        ],
-      ),
-    ],
-  );
+  Widget build(BuildContext context) {
+    final style = Theme.of(
+      context,
+    ).textTheme.bodySmall?.copyWith(color: AppColors.lightGray);
+
+    return Column(
+      crossAxisAlignment: .start,
+      spacing: 2,
+      children: [
+        Text(label, style: const TextStyle(color: AppColors.lightGray)),
+        Wrap(
+          spacing: 4,
+          crossAxisAlignment: .center,
+          children: [
+            if (value case final value?)
+              Text(value, style: const TextStyle(fontWeight: .bold)),
+            if (trend case final trend?)
+              CounterStrikeChange(trend, isSmall: value != null),
+          ],
+        ),
+        for (final detail in details) Text(detail, style: style),
+      ],
+    );
+  }
 }

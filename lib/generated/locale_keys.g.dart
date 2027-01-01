@@ -230,11 +230,18 @@ abstract class  LocaleKeys {
   static const counter_strike_compact_view = 'counter_strike.compact_view';
   static const counter_strike_large_view = 'counter_strike.large_view';
   static const counter_strike_price_trend = 'counter_strike.price_trend';
-  static const counter_strike_demand = 'counter_strike.demand';
   static const counter_strike_few_sales = 'counter_strike.few_sales';
   static const counter_strike_sales = 'counter_strike.sales';
   static const counter_strike_price = 'counter_strike.price';
-  static const counter_strike_week_demand = 'counter_strike.week_demand';
+  static const counter_strike_market = 'counter_strike.market';
+  static const counter_strike_listings = 'counter_strike.listings';
+  static const counter_strike_in_a_week = 'counter_strike.in_a_week';
+  static const counter_strike_stock_days = 'counter_strike.stock_days';
+  static const counter_strike_demand_rare = 'counter_strike.demand.rare';
+  static const counter_strike_demand_high = 'counter_strike.demand.high';
+  static const counter_strike_demand_medium = 'counter_strike.demand.medium';
+  static const counter_strike_demand_low = 'counter_strike.demand.low';
+  static const counter_strike_demand = 'counter_strike.demand';
   static const counter_strike_category_all = 'counter_strike.category.all';
   static const counter_strike_category_knives = 'counter_strike.category.knives';
   static const counter_strike_category_gloves = 'counter_strike.category.gloves';
@@ -250,6 +257,7 @@ abstract class  LocaleKeys {
   static const counter_strike_sort_purchase_value = 'counter_strike.sort.purchase_value';
   static const counter_strike_sort_gain = 'counter_strike.sort.gain';
   static const counter_strike_sort_bought_at = 'counter_strike.sort.bought_at';
+  static const counter_strike_sort_demand = 'counter_strike.sort.demand';
   static const counter_strike_sort = 'counter_strike.sort';
   static const counter_strike = 'counter_strike';
 

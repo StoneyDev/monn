@@ -240,7 +240,6 @@
     "compact_view": "Compact view",
     "large_view": "Large images",
     "price_trend": "Price trend",
-    "demand": "Demand",
     "few_sales": "Few sales",
     "sales": {
       "zero": "0 sales",
@@ -248,7 +247,16 @@
       "other": "{} sales"
     },
     "price": "Price",
-    "week_demand": "Demand 7 d",
+    "market": "Market",
+    "listings": "{} for sale",
+    "in_a_week": "{} in 7 d",
+    "stock_days": "Sold in {} d",
+    "demand": {
+      "rare": "Rare",
+      "high": "High demand",
+      "medium": "Medium demand",
+      "low": "Low demand"
+    },
     "category": {
       "all": "All",
       "knives": "Knives",
@@ -265,7 +273,8 @@
       "current_value": "Current price",
       "purchase_value": "Purchase price",
       "gain": "Gain %",
-      "bought_at": "Recent purchase"
+      "bought_at": "Recent purchase",
+      "demand": "Demand"
     }
   }
 }

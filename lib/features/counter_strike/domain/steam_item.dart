@@ -95,6 +95,13 @@ extension SteamItems on Iterable<SteamItem> {
           entry.copyWith(
             marketHashName: item.marketHashName,
             quantity: quantity,
+            // Counted for another name.
+            listingsUpdate: item.marketHashName == entry.marketHashName
+                ? const .absent()
+                : const Value(null),
+            listings: item.marketHashName == entry.marketHashName
+                ? const .absent()
+                : const Value(null),
             wear: Value(item.wear ?? entry.wear),
             currentValue: item.price,
             lastUpdate: Value(item.price == null ? entry.lastUpdate : .now()),

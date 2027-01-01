@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -55,6 +57,7 @@ void main() {
     expect(api.requested, 'Sold this week,Sold last month,Doppler');
     expect(entries.map((entry) => entry.currentValue), [10, 36, 30, 10]);
     expect(entries.map((entry) => entry.weekSales), [0, 14, 0, null]);
+    expect(entries.map((entry) => entry.listings), [0, 12, 0, 7]);
     expect(entries.map((entry) => entry.priceTrend?.round()), [
       null,
       20,
@@ -90,6 +93,13 @@ class _FakeSkinportApi implements SkinportApi {
 
   final List<SkinportSales> sales;
   String? requested;
+
+  /// 12 "Sold this week", and a "Doppler" in two phases of 3 and 4 copies.
+  @override
+  Future<List<int>> getItems() async => base64Decode(
+    'G98AyI3UYM2YY0G0zdQvf1EtfqoioigYxMnGwhgmkVSVTg5AUnqA2dcCiShpi7AFHOTFyoqW'
+    'dxLCRw2PP1Myj/IMaqKcFVgYdAwE2jNq7BH/uPae/UYo2lF665fsctLPp5qQeHuxzt4Mw0k=',
+  );
 
   @override
   Future<List<SkinportSales>> getSalesHistory(String marketHashNames) async {

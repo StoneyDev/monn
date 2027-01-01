@@ -131,6 +131,8 @@ class CounterStrikeFormController extends _$CounterStrikeFormController {
     final purchaseValue = double.parse(state.purchaseValue);
     final currentValue = double.tryParse(state.currentValue) ?? purchaseValue;
 
+    final isSameItem = entry?.marketHashName == marketHashName;
+
     return CounterStrikeEntriesCompanion(
       id: .absentIfNull(entry?.id),
       marketHashName: Value(marketHashName),
@@ -142,12 +144,14 @@ class CounterStrikeFormController extends _$CounterStrikeFormController {
       boughtAt: Value(state.boughtAt),
       // Without a date, the price of the new item is fetched right away.
       lastUpdate: Value(
-        entry?.marketHashName != marketHashName
+        !isSameItem
             ? null
             : entry?.currentValue != currentValue
             ? .now()
             : entry?.lastUpdate,
       ),
+      listings: isSameItem ? const .absent() : const Value(null),
+      listingsUpdate: isSameItem ? const .absent() : const Value(null),
     );
   }
 

@@ -256,7 +256,6 @@ class CodegenLoader extends AssetLoader{
     "compact_view": "Vue compacte",
     "large_view": "Grandes images",
     "price_trend": "Tendance prix",
-    "demand": "Demande",
     "few_sales": "Peu de ventes",
     "sales": {
       "zero": "0 vente",
@@ -264,7 +263,16 @@ class CodegenLoader extends AssetLoader{
       "other": "{} ventes"
     },
     "price": "Prix",
-    "week_demand": "Demande 7 j",
+    "market": "Marché",
+    "listings": "{} en vente",
+    "in_a_week": "{} en 7 j",
+    "stock_days": "Écoulé en {} j",
+    "demand": {
+      "rare": "Rare",
+      "high": "Demande forte",
+      "medium": "Demande moyenne",
+      "low": "Demande faible"
+    },
     "category": {
       "all": "Tous",
       "knives": "Couteaux",
@@ -281,7 +289,8 @@ class CodegenLoader extends AssetLoader{
       "current_value": "Prix actuel",
       "purchase_value": "Prix d'achat",
       "gain": "Gain %",
-      "bought_at": "Achat récent"
+      "bought_at": "Achat récent",
+      "demand": "Demande"
     }
   }
 };
@@ -527,7 +536,6 @@ static const Map<String,dynamic> _en = {
     "compact_view": "Compact view",
     "large_view": "Large images",
     "price_trend": "Price trend",
-    "demand": "Demand",
     "few_sales": "Few sales",
     "sales": {
       "zero": "0 sales",
@@ -535,7 +543,16 @@ static const Map<String,dynamic> _en = {
       "other": "{} sales"
     },
     "price": "Price",
-    "week_demand": "Demand 7 d",
+    "market": "Market",
+    "listings": "{} for sale",
+    "in_a_week": "{} in 7 d",
+    "stock_days": "Sold in {} d",
+    "demand": {
+      "rare": "Rare",
+      "high": "High demand",
+      "medium": "Medium demand",
+      "low": "Low demand"
+    },
     "category": {
       "all": "All",
       "knives": "Knives",
@@ -552,7 +569,8 @@ static const Map<String,dynamic> _en = {
       "current_value": "Current price",
       "purchase_value": "Purchase price",
       "gain": "Gain %",
-      "bought_at": "Recent purchase"
+      "bought_at": "Recent purchase",
+      "demand": "Demand"
     }
   }
 };

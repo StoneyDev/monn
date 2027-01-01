@@ -1,5 +1,8 @@
+import 'dart:convert';
+
 import 'package:brotli/brotli.dart';
 import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart';
 import 'package:monn/features/counter_strike/data/counter_strike_repository.dart';
 import 'package:monn/features/counter_strike/data/skinport_api.dart';
 import 'package:monn/features/counter_strike/domain/skinport_sales.dart';
@@ -25,6 +28,26 @@ class SkinportRepository {
           sale.marketHashName: sale,
     };
   }
+
+  /// Number of copies for sale by `market_hash_name`.
+  Future<Map<String, int>> getListings(Set<String> marketHashNames) async =>
+      await compute(_countListings, (await _api.getItems(), marketHashNames));
+}
+
+Map<String, int> _countListings((List<int>, Set<String>) message) {
+  final (bytes, marketHashNames) = message;
+  final listings = {for (final name in marketHashNames) name: 0};
+
+  for (final item in jsonDecode(brotli.decodeToString(bytes)) as List) {
+    if (item case {
+      'market_hash_name': final String name,
+      'quantity': final int quantity,
+    } when listings.containsKey(name)) {
+      // Dopplers come once per phase.
+      listings.update(name, (count) => count + quantity);
+    }
+  }
+  return listings;
 }
 
 @Riverpod(keepAlive: true)
@@ -51,14 +74,28 @@ Future<void> refreshCounterStrikePrices(Ref ref) async {
   final skinportRepository = ref.watch(skinportRepositoryProvider);
   final now = DateTime.now();
 
+  final entries = await repository.getCounterStrikes();
   final staleNames = {
-    for (final entry in await repository.getCounterStrikes())
+    for (final entry in entries)
       if (entry.lastUpdate == null ||
           entry.weekSales == null ||
           now.isAfter(entry.lastUpdate!.add(const Duration(minutes: 30))))
         entry.marketHashName,
   };
-  if (staleNames.isEmpty) return;
+  if (staleNames.isNotEmpty) {
+    await repository.updateSales(await skinportRepository.getSales(staleNames));
+  }
 
-  await repository.updateSales(await skinportRepository.getSales(staleNames));
+  final hasStaleListings = entries.any(
+    (entry) =>
+        entry.listingsUpdate == null ||
+        now.isAfter(entry.listingsUpdate!.add(const Duration(days: 1))),
+  );
+  if (!hasStaleListings) return;
+
+  await repository.updateListings(
+    await skinportRepository.getListings({
+      for (final entry in entries) entry.marketHashName,
+    }),
+  );
 }

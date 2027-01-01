@@ -240,7 +240,6 @@
     "compact_view": "Vue compacte",
     "large_view": "Grandes images",
     "price_trend": "Tendance prix",
-    "demand": "Demande",
     "few_sales": "Peu de ventes",
     "sales": {
       "zero": "0 vente",
@@ -248,7 +247,16 @@
       "other": "{} ventes"
     },
     "price": "Prix",
-    "week_demand": "Demande 7 j",
+    "market": "Marché",
+    "listings": "{} en vente",
+    "in_a_week": "{} en 7 j",
+    "stock_days": "Écoulé en {} j",
+    "demand": {
+      "rare": "Rare",
+      "high": "Demande forte",
+      "medium": "Demande moyenne",
+      "low": "Demande faible"
+    },
     "category": {
       "all": "Tous",
       "knives": "Couteaux",
@@ -265,7 +273,8 @@
       "current_value": "Prix actuel",
       "purchase_value": "Prix d'achat",
       "gain": "Gain %",
-      "bought_at": "Achat récent"
+      "bought_at": "Achat récent",
+      "demand": "Demande"
     }
   }
 }

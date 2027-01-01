@@ -12,4 +12,9 @@ abstract class SkinportApi {
   Future<List<SkinportSales>> getSalesHistory(
     @Query('market_hash_name') String marketHashNames,
   );
+
+  /// Every item of the market, in Brotli: 1.6 MB, and 16 MB once decoded.
+  @GET('/v1/items?app_id=730&currency=EUR')
+  @DioResponseType(ResponseType.bytes)
+  Future<List<int>> getItems();
 }

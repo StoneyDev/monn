@@ -22,7 +22,10 @@ enum CounterStrikeSort {
                   purchaseValue => entry.totalPurchase,
                   gain => entry.gainRate,
                   priceTrend => entry.priceTrend,
-                  demand => entry.weekSales,
+                  demand => switch (entry.stockDays) {
+                    final days? => -days,
+                    null => null,
+                  },
                   boughtAt => entry.boughtAt?.millisecondsSinceEpoch,
                 } ??
                 double.negativeInfinity),
