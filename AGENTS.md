@@ -196,7 +196,8 @@ lib/features/<feature_name>/
 - `crowdfunding/` - Crowdfunding investments
 - `cash/` - Cash holdings
 - `counter_strike/` - Counter-Strike items, with the ByMykel/CSGO-API catalog
-  (cached 30 days on disk) and Skinport median sale prices (Brotli responses)
+  (cached 30 days on disk) and Skinport median sale prices (Brotli responses),
+  plus an import from the public Steam inventory (strict rate limit: never retry)
 - `savings_book/` - Traditional savings accounts
 
 **Core Features:**

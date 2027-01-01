@@ -43,7 +43,7 @@ final class CounterStrikeFormControllerProvider
 }
 
 String _$counterStrikeFormControllerHash() =>
-    r'f6d830aec96c140dfcb0a8217ae2ea162bef2c56';
+    r'280ba81cc07127a29b061125ccb408616c4eb021';
 
 abstract class _$CounterStrikeFormController
     extends $Notifier<CounterStrikeForm> {

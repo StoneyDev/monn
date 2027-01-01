@@ -137,7 +137,9 @@ class _AddCounterStrikeScreenState
               MonnFieldNumber<int>(
                 label: context.tr(LocaleKeys.common_quantity),
                 required: true,
-                initialValue: '${entry?.quantity ?? 1}',
+                initialValue: ref
+                    .read(counterStrikeFormControllerProvider)
+                    .quantity,
                 onChanged: (quantity) => formNotifier.set(quantity: quantity),
                 textInputAction: .done,
               ),

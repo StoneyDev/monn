@@ -98,7 +98,8 @@
     "ok": "OK",
     "validate": "Valider",
     "save": "Sauvegarder",
-    "update_data": "Mettre à jour les données"
+    "update_data": "Mettre à jour les données",
+    "search": "Rechercher"
   },
   "input": {
     "error": {
@@ -221,6 +222,14 @@
     "wear_required": "Saisissez une usure valide pour cet item",
     "wear_to_specify": "Usure à préciser",
     "no_price": "Prix du marché indisponible",
+    "steam_import": "Importer depuis Steam",
+    "steam_profile": "Lien du profil Steam",
+    "minimum_value": "Valeur minimum",
+    "nothing_to_import": "Rien de nouveau au-dessus de ce montant",
+    "unknown_price": "Prix inconnu",
+    "steam_private": "Inventaire privé : rendez-le public dans les réglages de confidentialité Steam",
+    "steam_rate_limit": "Trop de requêtes, réessayez plus tard",
+    "steam_not_found": "Profil Steam introuvable",
     "category": {
       "all": "Tous",
       "knives": "Couteaux",

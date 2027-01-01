@@ -2,6 +2,7 @@ import 'package:collection/collection.dart';
 import 'package:drift/drift.dart';
 import 'package:monn/features/counter_strike/data/counter_strike_repository.dart';
 import 'package:monn/features/counter_strike/domain/counter_strike_item.dart';
+import 'package:monn/features/counter_strike/domain/steam_item.dart';
 import 'package:monn/shared/local/database.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -49,6 +50,22 @@ class CounterStrikeFormController extends _$CounterStrikeFormController {
       currentValue: entry.currentValue.toString(),
       boughtAt: entry.boughtAt,
       quantity: entry.quantity.toString(),
+    );
+  }
+
+  void prefill(SteamItem item) {
+    final variant = item.variant;
+    state = (
+      entry: null,
+      name: variant.name,
+      imageId: item.imageId,
+      exterior: variant.exterior,
+      isStatTrak: variant.isStatTrak,
+      wear: item.wear?.toString() ?? '',
+      purchaseValue: '',
+      currentValue: '',
+      boughtAt: DateTime.now(),
+      quantity: item.quantity.toString(),
     );
   }
 

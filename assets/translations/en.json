@@ -98,7 +98,8 @@
     "ok": "OK",
     "validate": "Validate",
     "save": "Save",
-    "update_data": "Update data"
+    "update_data": "Update data",
+    "search": "Search"
   },
   "input": {
     "error": {
@@ -221,6 +222,14 @@
     "wear_required": "Enter a valid wear for this item",
     "wear_to_specify": "Wear to specify",
     "no_price": "Market price unavailable",
+    "steam_import": "Import from Steam",
+    "steam_profile": "Steam profile link",
+    "minimum_value": "Minimum value",
+    "nothing_to_import": "Nothing new above this amount",
+    "unknown_price": "Unknown price",
+    "steam_private": "Private inventory: make it public in the Steam privacy settings",
+    "steam_rate_limit": "Too many requests, try again later",
+    "steam_not_found": "Steam profile not found",
     "category": {
       "all": "All",
       "knives": "Knives",

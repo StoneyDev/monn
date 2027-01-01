@@ -3,10 +3,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:iconoir_flutter/iconoir_flutter.dart' as iconoir;
 import 'package:monn/features/counter_strike/data/counter_strike_repository.dart';
+import 'package:monn/features/counter_strike/data/skinport_repository.dart';
 import 'package:monn/features/counter_strike/domain/counter_strike_item.dart';
 import 'package:monn/features/counter_strike/presentation/add_counter_strike_screen/add_counter_strike_screen.dart';
 import 'package:monn/features/counter_strike/presentation/add_counter_strike_screen/controllers/counter_strike_form_controller.dart';
 import 'package:monn/features/counter_strike/presentation/counter_strike_image.dart';
+import 'package:monn/features/counter_strike/presentation/steam_import_screen/steam_import_screen.dart';
 import 'package:monn/generated/locale_keys.g.dart';
 import 'package:monn/shared/domain/savings.dart';
 import 'package:monn/shared/extensions/context_ui.dart';
@@ -24,6 +26,8 @@ class CounterStrikeScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    // Prices the items that were just added when coming back to this screen.
+    ref.watch(refreshCounterStrikePricesProvider);
     final locale = context.locale.toString();
     final counterStrikes = ref.watch(watchCounterStrikesProvider);
     final report = ref.watch(
@@ -33,6 +37,15 @@ class CounterStrikeScreen extends ConsumerWidget {
     return Scaffold(
       appBar: MonnAppBar(
         title: context.tr('savings.${SavingsType.csKnives.name.toSnakeCase()}'),
+        actions: [
+          IconButton(
+            tooltip: context.tr(LocaleKeys.counter_strike_steam_import),
+            icon: iconoir.Download(
+              color: Theme.of(context).colorScheme.primary,
+            ),
+            onPressed: () => context.push<void>(const SteamImportScreen()),
+          ),
+        ],
       ),
       floatingActionButton: IconButton.filled(
         icon: iconoir.Plus(color: Theme.of(context).colorScheme.onPrimary),

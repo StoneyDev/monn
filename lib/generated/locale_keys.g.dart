@@ -100,6 +100,7 @@ abstract class  LocaleKeys {
   static const button_validate = 'button.validate';
   static const button_save = 'button.save';
   static const button_update_data = 'button.update_data';
+  static const button_search = 'button.search';
   static const button = 'button';
   static const input_error_empty = 'input.error.empty';
   static const input_error_superior = 'input.error.superior';
@@ -211,6 +212,14 @@ abstract class  LocaleKeys {
   static const counter_strike_wear_required = 'counter_strike.wear_required';
   static const counter_strike_wear_to_specify = 'counter_strike.wear_to_specify';
   static const counter_strike_no_price = 'counter_strike.no_price';
+  static const counter_strike_steam_import = 'counter_strike.steam_import';
+  static const counter_strike_steam_profile = 'counter_strike.steam_profile';
+  static const counter_strike_minimum_value = 'counter_strike.minimum_value';
+  static const counter_strike_nothing_to_import = 'counter_strike.nothing_to_import';
+  static const counter_strike_unknown_price = 'counter_strike.unknown_price';
+  static const counter_strike_steam_private = 'counter_strike.steam_private';
+  static const counter_strike_steam_rate_limit = 'counter_strike.steam_rate_limit';
+  static const counter_strike_steam_not_found = 'counter_strike.steam_not_found';
   static const counter_strike_category_all = 'counter_strike.category.all';
   static const counter_strike_category_knives = 'counter_strike.category.knives';
   static const counter_strike_category_gloves = 'counter_strike.category.gloves';

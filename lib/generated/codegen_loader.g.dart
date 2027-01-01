@@ -114,7 +114,8 @@ class CodegenLoader extends AssetLoader{
     "ok": "OK",
     "validate": "Valider",
     "save": "Sauvegarder",
-    "update_data": "Mettre à jour les données"
+    "update_data": "Mettre à jour les données",
+    "search": "Rechercher"
   },
   "input": {
     "error": {
@@ -237,6 +238,14 @@ class CodegenLoader extends AssetLoader{
     "wear_required": "Saisissez une usure valide pour cet item",
     "wear_to_specify": "Usure à préciser",
     "no_price": "Prix du marché indisponible",
+    "steam_import": "Importer depuis Steam",
+    "steam_profile": "Lien du profil Steam",
+    "minimum_value": "Valeur minimum",
+    "nothing_to_import": "Rien de nouveau au-dessus de ce montant",
+    "unknown_price": "Prix inconnu",
+    "steam_private": "Inventaire privé : rendez-le public dans les réglages de confidentialité Steam",
+    "steam_rate_limit": "Trop de requêtes, réessayez plus tard",
+    "steam_not_found": "Profil Steam introuvable",
     "category": {
       "all": "Tous",
       "knives": "Couteaux",
@@ -351,7 +360,8 @@ static const Map<String,dynamic> _en = {
     "ok": "OK",
     "validate": "Validate",
     "save": "Save",
-    "update_data": "Update data"
+    "update_data": "Update data",
+    "search": "Search"
   },
   "input": {
     "error": {
@@ -474,6 +484,14 @@ static const Map<String,dynamic> _en = {
     "wear_required": "Enter a valid wear for this item",
     "wear_to_specify": "Wear to specify",
     "no_price": "Market price unavailable",
+    "steam_import": "Import from Steam",
+    "steam_profile": "Steam profile link",
+    "minimum_value": "Minimum value",
+    "nothing_to_import": "Nothing new above this amount",
+    "unknown_price": "Unknown price",
+    "steam_private": "Private inventory: make it public in the Steam privacy settings",
+    "steam_rate_limit": "Too many requests, try again later",
+    "steam_not_found": "Steam profile not found",
     "category": {
       "all": "All",
       "knives": "Knives",
