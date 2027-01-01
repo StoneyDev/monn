@@ -233,6 +233,8 @@ abstract class  LocaleKeys {
   static const counter_strike_demand = 'counter_strike.demand';
   static const counter_strike_few_sales = 'counter_strike.few_sales';
   static const counter_strike_sales = 'counter_strike.sales';
+  static const counter_strike_price = 'counter_strike.price';
+  static const counter_strike_week_demand = 'counter_strike.week_demand';
   static const counter_strike_category_all = 'counter_strike.category.all';
   static const counter_strike_category_knives = 'counter_strike.category.knives';
   static const counter_strike_category_gloves = 'counter_strike.category.gloves';

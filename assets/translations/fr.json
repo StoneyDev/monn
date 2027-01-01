@@ -240,13 +240,15 @@
     "compact_view": "Vue compacte",
     "large_view": "Grandes images",
     "price_trend": "Tendance prix",
-    "demand": "Demande 7 j",
+    "demand": "Demande",
     "few_sales": "Peu de ventes",
     "sales": {
       "zero": "0 vente",
       "one": "{} vente",
       "other": "{} ventes"
     },
+    "price": "Prix",
+    "week_demand": "Demande 7 j",
     "category": {
       "all": "Tous",
       "knives": "Couteaux",

@@ -175,6 +175,7 @@ class _ItemsState extends ConsumerState<_Items> {
                         quantity: entry.quantity,
                         price: entry.currentValue,
                         detail: _Detail(entry, sort: sort),
+                        footer: entry.weekSales == null ? null : _Trends(entry),
                         onTap: () => _edit(entry),
                       ),
                   ]),
@@ -184,7 +185,11 @@ class _ItemsState extends ConsumerState<_Items> {
                   separatorBuilder: (_, _) => const SizedBox(height: 16),
                   itemBuilder: (_, index) => CounterStrikeCard(
                     entry: entries[index],
-                    detail: _Detail(entries[index], sort: sort),
+                    detail: _Detail(
+                      entries[index],
+                      // The card already shows the sales.
+                      sort: sort == .demand ? .currentValue : sort,
+                    ),
                     onTap: () => _edit(entries[index]),
                   ),
                 ),
@@ -229,7 +234,7 @@ class _SortChips extends StatelessWidget {
                 .priceTrend => context.tr(
                   LocaleKeys.counter_strike_price_trend,
                 ),
-                .demand => context.tr(LocaleKeys.counter_strike_demand),
+                .demand => context.tr(LocaleKeys.counter_strike_week_demand),
                 .boughtAt => context.tr(
                   LocaleKeys.counter_strike_sort_bought_at,
                 ),
@@ -256,6 +261,10 @@ class _Detail extends StatelessWidget {
     const style = TextStyle(color: AppColors.lightGray);
 
     return switch (entry) {
+      CounterStrikeEntry(:final weekSales?) when sort == .demand => Text(
+        context.plural(LocaleKeys.counter_strike_sales, weekSales),
+        style: style,
+      ),
       CounterStrikeEntry(isIncomplete: true) => const _Warning(
         LocaleKeys.counter_strike_to_complete,
       ),
@@ -275,6 +284,40 @@ class _Detail extends StatelessWidget {
         CounterStrikeChange(gainRate),
       _ => const _Warning(LocaleKeys.counter_strike_no_price),
     };
+  }
+}
+
+class _Trends extends StatelessWidget {
+  const _Trends(this.entry);
+
+  final CounterStrikeEntry entry;
+
+  @override
+  Widget build(BuildContext context) {
+    final style = Theme.of(
+      context,
+    ).textTheme.bodySmall?.copyWith(color: AppColors.lightGray);
+
+    return Wrap(
+      spacing: 16,
+      children: [
+        for (final (label, trend) in [
+          (LocaleKeys.counter_strike_price, entry.priceTrend),
+          (LocaleKeys.counter_strike_demand, entry.demandTrend),
+        ])
+          Row(
+            mainAxisSize: .min,
+            spacing: 4,
+            children: [
+              Text(context.tr(label), style: style),
+              if (trend == null)
+                Text('–', style: style)
+              else
+                CounterStrikeChange(trend, isSmall: true),
+            ],
+          ),
+      ],
+    );
   }
 }
 

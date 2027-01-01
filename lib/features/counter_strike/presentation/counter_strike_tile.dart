@@ -35,6 +35,7 @@ class CounterStrikeTile extends StatelessWidget {
     required this.price,
     required this.onTap,
     this.detail,
+    this.footer,
     this.trailing,
     super.key,
   });
@@ -45,6 +46,7 @@ class CounterStrikeTile extends StatelessWidget {
   final double? price;
   final VoidCallback onTap;
   final Widget? detail;
+  final Widget? footer;
   final Widget? trailing;
 
   @override
@@ -73,36 +75,52 @@ class CounterStrikeTile extends StatelessWidget {
             ),
             Expanded(
               child: Column(
-                crossAxisAlignment: .start,
-                spacing: 2,
+                crossAxisAlignment: .stretch,
+                spacing: 8,
                 children: [
-                  Text(
-                    variant.title,
-                    maxLines: 2,
-                    overflow: .ellipsis,
-                    style: titleMedium?.copyWith(fontWeight: .bold),
+                  Row(
+                    spacing: 12,
+                    children: [
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: .start,
+                          spacing: 2,
+                          children: [
+                            Text(
+                              variant.title,
+                              maxLines: 2,
+                              overflow: .ellipsis,
+                              style: titleMedium?.copyWith(fontWeight: .bold),
+                            ),
+                            if (description.isNotEmpty)
+                              Text(
+                                description,
+                                maxLines: 1,
+                                overflow: .ellipsis,
+                                style: const TextStyle(
+                                  color: AppColors.lightGray,
+                                ),
+                              ),
+                          ],
+                        ),
+                      ),
+                      Column(
+                        crossAxisAlignment: .end,
+                        spacing: 2,
+                        children: [
+                          if (price case final price?)
+                            Text(
+                              (price * quantity).simpleCurrency(locale),
+                              style: titleMedium?.copyWith(fontWeight: .w900),
+                            ),
+                          ?detail,
+                        ],
+                      ),
+                    ],
                   ),
-                  if (description.isNotEmpty)
-                    Text(
-                      description,
-                      maxLines: 1,
-                      overflow: .ellipsis,
-                      style: const TextStyle(color: AppColors.lightGray),
-                    ),
+                  ?footer,
                 ],
               ),
-            ),
-            Column(
-              crossAxisAlignment: .end,
-              spacing: 2,
-              children: [
-                if (price case final price?)
-                  Text(
-                    (price * quantity).simpleCurrency(locale),
-                    style: titleMedium?.copyWith(fontWeight: .w900),
-                  ),
-                ?detail,
-              ],
             ),
             ?trailing,
           ],

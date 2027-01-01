@@ -101,7 +101,7 @@ class CounterStrikeCard extends StatelessWidget {
                 ),
                 Expanded(
                   child: _Trend(
-                    label: context.tr(LocaleKeys.counter_strike_demand),
+                    label: context.tr(LocaleKeys.counter_strike_week_demand),
                     value: context.plural(
                       LocaleKeys.counter_strike_sales,
                       weekSales,

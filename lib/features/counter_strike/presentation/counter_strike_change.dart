@@ -3,27 +3,41 @@ import 'package:iconoir_flutter/iconoir_flutter.dart' as iconoir;
 import 'package:monn/shared/extensions/context_ui.dart';
 
 class CounterStrikeChange extends StatelessWidget {
-  const CounterStrikeChange(this.rate, {super.key});
+  const CounterStrikeChange(this.rate, {this.isSmall = false, super.key});
 
   final double rate;
+  final bool isSmall;
 
   @override
   Widget build(BuildContext context) {
     final color = rate.isNegative
         ? context.negativeColor
         : context.positiveColor;
+    final iconSize = isSmall ? 12.0 : 16.0;
 
     return Row(
       mainAxisSize: .min,
       spacing: 4,
       children: [
         if (rate > 0)
-          iconoir.ArrowUpCircleSolid(color: color, height: 16, width: 16)
+          iconoir.ArrowUpCircleSolid(
+            color: color,
+            height: iconSize,
+            width: iconSize,
+          )
         else if (rate < 0)
-          iconoir.ArrowDownCircleSolid(color: color, height: 16, width: 16),
+          iconoir.ArrowDownCircleSolid(
+            color: color,
+            height: iconSize,
+            width: iconSize,
+          ),
         Text(
-          '${rate.abs().toStringAsFixed(2)}%',
-          style: TextStyle(color: color, fontWeight: .bold),
+          '${rate.abs().toStringAsFixed(isSmall ? 0 : 2)}%',
+          style: TextStyle(
+            color: color,
+            fontWeight: .bold,
+            fontSize: isSmall ? 12 : null,
+          ),
         ),
       ],
     );

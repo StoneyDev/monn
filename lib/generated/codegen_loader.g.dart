@@ -256,13 +256,15 @@ class CodegenLoader extends AssetLoader{
     "compact_view": "Vue compacte",
     "large_view": "Grandes images",
     "price_trend": "Tendance prix",
-    "demand": "Demande 7 j",
+    "demand": "Demande",
     "few_sales": "Peu de ventes",
     "sales": {
       "zero": "0 vente",
       "one": "{} vente",
       "other": "{} ventes"
     },
+    "price": "Prix",
+    "week_demand": "Demande 7 j",
     "category": {
       "all": "Tous",
       "knives": "Couteaux",
@@ -525,13 +527,15 @@ static const Map<String,dynamic> _en = {
     "compact_view": "Compact view",
     "large_view": "Large images",
     "price_trend": "Price trend",
-    "demand": "Demand 7 d",
+    "demand": "Demand",
     "few_sales": "Few sales",
     "sales": {
       "zero": "0 sales",
       "one": "{} sale",
       "other": "{} sales"
     },
+    "price": "Price",
+    "week_demand": "Demand 7 d",
     "category": {
       "all": "All",
       "knives": "Knives",
