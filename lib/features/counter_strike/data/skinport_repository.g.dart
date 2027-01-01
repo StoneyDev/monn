@@ -68,7 +68,7 @@ final class RefreshCounterStrikePricesProvider
     : super(
         from: null,
         argument: null,
-        retry: null,
+        retry: neverRetry,
         name: r'refreshCounterStrikePricesProvider',
         isAutoDispose: true,
         dependencies: null,
@@ -90,4 +90,4 @@ final class RefreshCounterStrikePricesProvider
 }
 
 String _$refreshCounterStrikePricesHash() =>
-    r'177bd9a8823f24fc62c5d9574cf9c37d33d5f86d';
+    r'ab7f218faaa5f1db1f239d645343b26aa6724649';

@@ -1,3 +1,4 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:iconoir_flutter/iconoir_flutter.dart' as iconoir;
 import 'package:monn/shared/extensions/context_ui.dart';
@@ -32,7 +33,10 @@ class CounterStrikeChange extends StatelessWidget {
             width: iconSize,
           ),
         Text(
-          '${rate.abs().toStringAsFixed(isSmall ? 0 : 2)}%',
+          NumberFormat.decimalPercentPattern(
+            locale: context.locale.toString(),
+            decimalDigits: isSmall ? 0 : 2,
+          ).format(rate.abs() / 100),
           style: TextStyle(
             color: color,
             fontWeight: .bold,

@@ -38,7 +38,9 @@ class _CounterStrikeScreenState extends ConsumerState<CounterStrikeScreen> {
     super.initState();
     // The dashboard keeps the last refresh alive.
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) ref.invalidate(refreshCounterStrikePricesProvider);
+      if (!mounted) return;
+      if (ref.read(refreshCounterStrikePricesProvider).isLoading) return;
+      ref.invalidate(refreshCounterStrikePricesProvider);
     });
   }
 

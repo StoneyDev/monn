@@ -77,7 +77,7 @@ final class GetSteamItemsProvider
     : super(
         from: null,
         argument: null,
-        retry: _neverRetry,
+        retry: neverRetry,
         name: r'getSteamItemsProvider',
         isAutoDispose: true,
         dependencies: null,
@@ -99,4 +99,4 @@ final class GetSteamItemsProvider
   }
 }
 
-String _$getSteamItemsHash() => r'580dff456bc62c42336da35d4f738c4d53575aab';
+String _$getSteamItemsHash() => r'a5266696e062dcbc99f327490e416c64b68d8532';

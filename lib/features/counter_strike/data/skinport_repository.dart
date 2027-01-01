@@ -1,17 +1,22 @@
 import 'dart:convert';
 
 import 'package:brotli/brotli.dart';
+import 'package:collection/collection.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:monn/features/counter_strike/data/counter_strike_repository.dart';
 import 'package:monn/features/counter_strike/data/skinport_api.dart';
 import 'package:monn/features/counter_strike/domain/skinport_sales.dart';
+import 'package:monn/utils/never_retry.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'skinport_repository.g.dart';
 
 class SkinportRepository {
   const SkinportRepository(this._api);
+
+  /// Skinport refuses longer requests.
+  static const _maxNames = 100;
 
   final SkinportApi _api;
 
@@ -20,10 +25,13 @@ class SkinportRepository {
   Future<Map<String, SkinportSales>> getSales(
     Set<String> marketHashNames,
   ) async {
-    final sales = await _api.getSalesHistory(marketHashNames.join(','));
+    final sales = await Future.wait([
+      for (final names in marketHashNames.slices(_maxNames))
+        _api.getSalesHistory(names.join(',')),
+    ]);
 
     return {
-      for (final sale in sales)
+      for (final sale in sales.flattened)
         if (sale.price != null && sale.version == null)
           sale.marketHashName: sale,
     };
@@ -68,7 +76,7 @@ SkinportRepository skinportRepository(Ref ref) {
   );
 }
 
-@riverpod
+@Riverpod(retry: neverRetry)
 Future<void> refreshCounterStrikePrices(Ref ref) async {
   final repository = ref.watch(counterStrikeRepositoryProvider);
   final skinportRepository = ref.watch(skinportRepositoryProvider);

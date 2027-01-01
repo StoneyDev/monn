@@ -3,6 +3,7 @@ import 'package:monn/features/counter_strike/data/counter_strike_catalog_reposit
 import 'package:monn/features/counter_strike/data/skinport_repository.dart';
 import 'package:monn/features/counter_strike/data/steam_repository.dart';
 import 'package:monn/features/counter_strike/domain/steam_item.dart';
+import 'package:monn/utils/never_retry.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -35,12 +36,9 @@ class SteamSettingsController extends _$SteamSettingsController {
   }
 }
 
-/// Retrying on its own would only extend the blocks of Steam.
-Duration? _neverRetry(int _, Object _) => null;
-
 /// The items of the inventory that Monn can track, from the most valuable, or
 /// null without a username.
-@Riverpod(retry: _neverRetry)
+@Riverpod(retry: neverRetry)
 Future<List<SteamItem>?> getSteamItems(Ref ref) async {
   final steamRepository = ref.watch(steamRepositoryProvider);
   final skinportRepository = ref.watch(skinportRepositoryProvider);

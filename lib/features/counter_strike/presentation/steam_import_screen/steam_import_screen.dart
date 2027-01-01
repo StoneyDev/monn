@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:iconoir_flutter/iconoir_flutter.dart' as iconoir;
 import 'package:monn/features/counter_strike/data/counter_strike_repository.dart';
 import 'package:monn/features/counter_strike/data/skinport_repository.dart';
+import 'package:monn/features/counter_strike/data/steam_repository.dart';
 import 'package:monn/features/counter_strike/domain/steam_item.dart';
 import 'package:monn/features/counter_strike/presentation/add_counter_strike_screen/add_counter_strike_screen.dart';
 import 'package:monn/features/counter_strike/presentation/add_counter_strike_screen/controllers/counter_strike_form_controller.dart';
@@ -81,9 +82,10 @@ class _SteamImportScreenState extends ConsumerState<SteamImportScreen> {
     final isSearched =
         !items.isLoading &&
         (editedUsername == null || editedUsername == settings?.username);
-    // An empty inventory never replaces the tracked items.
-    final sync = switch (items.value) {
-      final value?
+    // An empty inventory never replaces the tracked items, nor does the
+    // previous one, which a failed search still holds.
+    final sync = switch (items) {
+      AsyncData(:final value?)
           when isSearched &&
               value.isNotEmpty &&
               entries != null &&
@@ -138,6 +140,8 @@ class _SteamImportScreenState extends ConsumerState<SteamImportScreen> {
                 DioException(response: Response(statusCode: 429)) =>
                   LocaleKeys.counter_strike_steam_rate_limit,
                 FormatException() => LocaleKeys.counter_strike_steam_not_found,
+                SteamInventoryTooLarge() =>
+                  LocaleKeys.counter_strike_steam_too_large,
                 _ => LocaleKeys.common_api_error,
               }),
               textAlign: .center,

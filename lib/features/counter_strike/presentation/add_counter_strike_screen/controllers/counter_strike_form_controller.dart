@@ -132,6 +132,10 @@ class CounterStrikeFormController extends _$CounterStrikeFormController {
     final currentValue = double.tryParse(state.currentValue) ?? purchaseValue;
 
     final isSameItem = entry?.marketHashName == marketHashName;
+    // The market of the previous item says nothing about the new one.
+    final market = isSameItem
+        ? const Value<Never?>.absent()
+        : const Value<Never?>(null);
 
     return CounterStrikeEntriesCompanion(
       id: .absentIfNull(entry?.id),
@@ -150,8 +154,11 @@ class CounterStrikeFormController extends _$CounterStrikeFormController {
             ? .now()
             : entry?.lastUpdate,
       ),
-      listings: isSameItem ? const .absent() : const Value(null),
-      listingsUpdate: isSameItem ? const .absent() : const Value(null),
+      weekSales: market,
+      monthSales: market,
+      monthPrice: market,
+      listings: market,
+      listingsUpdate: market,
     );
   }
 

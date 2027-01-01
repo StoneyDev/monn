@@ -219,6 +219,7 @@ abstract class  LocaleKeys {
   static const counter_strike_steam_private = 'counter_strike.steam_private';
   static const counter_strike_steam_rate_limit = 'counter_strike.steam_rate_limit';
   static const counter_strike_steam_not_found = 'counter_strike.steam_not_found';
+  static const counter_strike_steam_too_large = 'counter_strike.steam_too_large';
   static const counter_strike_import_all = 'counter_strike.import_all';
   static const counter_strike_sync_title = 'counter_strike.sync_title';
   static const counter_strike_sync_removed = 'counter_strike.sync_removed';

@@ -10,6 +10,8 @@ part 'steam_repository.g.dart';
 
 typedef _Json = Map<String, dynamic>;
 
+class SteamInventoryTooLarge implements Exception {}
+
 class SteamRepository {
   const SteamRepository(this._api);
 
@@ -21,6 +23,8 @@ class SteamRepository {
   Future<List<SteamItem>> getInventory(String username) async {
     final response = await _api.getInventory(await _steamId(username));
     final inventory = jsonDecode(response) as _Json;
+    // The items left out would look sold.
+    if (inventory.containsKey('more_items')) throw SteamInventoryTooLarge();
     final descriptions = {
       for (final description in _list(inventory, 'descriptions'))
         _descriptionKey(description): description,

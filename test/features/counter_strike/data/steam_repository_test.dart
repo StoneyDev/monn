@@ -24,6 +24,14 @@ void main() {
     );
   });
 
+  test('should_refuseInventory_when_itemsAreLeftOut', () async {
+    const repository = SteamRepository(_FakeSteamApi(isTruncated: true));
+
+    final inventory = repository.getInventory('someone');
+
+    await expectLater(inventory, throwsA(isA<SteamInventoryTooLarge>()));
+  });
+
   test('should_replaceItemsButKeepPurchases_when_importing', () async {
     final db = AppDatabase(NativeDatabase.memory());
     addTearDown(db.close);
@@ -107,7 +115,9 @@ CounterStrikeEntriesCompanion _entry(String name, {int quantity = 1}) =>
     );
 
 class _FakeSteamApi implements SteamApi {
-  const _FakeSteamApi();
+  const _FakeSteamApi({this.isTruncated = false});
+
+  final bool isTruncated;
 
   static const _steamId = '76561190000000000';
 
@@ -119,6 +129,7 @@ class _FakeSteamApi implements SteamApi {
   Future<String> getInventory(String steamId) async {
     expect(steamId, _steamId);
     return jsonEncode({
+      if (isTruncated) 'more_items': 1,
       'assets': [
         for (final (assetId, classId) in [
           ('1', 'case'),
