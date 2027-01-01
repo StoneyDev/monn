@@ -236,8 +236,7 @@ class CodegenLoader extends AssetLoader{
     "catalog_error": "Impossible de charger les items",
     "item_required": "Choisissez un item",
     "wear_required": "Saisissez une usure valide pour cet item",
-    "wear_to_specify": "Usure à préciser",
-    "no_price": "Prix du marché indisponible",
+    "no_price": "Sans prix",
     "steam_import": "Importer depuis Steam",
     "steam_username": "Pseudo Steam",
     "minimum_value": "Valeur minimum",
@@ -247,13 +246,15 @@ class CodegenLoader extends AssetLoader{
     "steam_rate_limit": "Trop de requêtes, réessayez plus tard",
     "steam_not_found": "Profil Steam introuvable",
     "import_all": "Tout importer",
-    "purchase_to_complete": "Achat à compléter",
     "sync_title": "Mettre à jour vos items ?",
     "sync_removed": "À supprimer, absents de Steam :\n{}",
     "sync_added": "À ajouter :\n{}",
     "sync_confirmation": "Les prix et dates d'achat déjà saisis sont conservés pour les autres items.",
     "synced": "Inventaire Steam synchronisé : {} ajout(s), {} retrait(s)",
-    "bought": "Acheté {} le {}",
+    "bought": "Acheté {}",
+    "to_complete": "À compléter",
+    "compact_view": "Vue compacte",
+    "large_view": "Grandes images",
     "category": {
       "all": "Tous",
       "knives": "Couteaux",
@@ -265,6 +266,12 @@ class CodegenLoader extends AssetLoader{
       "equipment": "Équipement",
       "cases": "Caisses",
       "capsules": "Capsules et souvenirs"
+    },
+    "sort": {
+      "current_value": "Prix actuel",
+      "purchase_value": "Prix d'achat",
+      "gain": "Gain %",
+      "bought_at": "Achat récent"
     }
   }
 };
@@ -490,8 +497,7 @@ static const Map<String,dynamic> _en = {
     "catalog_error": "Unable to load the items",
     "item_required": "Choose an item",
     "wear_required": "Enter a valid wear for this item",
-    "wear_to_specify": "Wear to specify",
-    "no_price": "Market price unavailable",
+    "no_price": "No price",
     "steam_import": "Import from Steam",
     "steam_username": "Steam username",
     "minimum_value": "Minimum value",
@@ -501,13 +507,15 @@ static const Map<String,dynamic> _en = {
     "steam_rate_limit": "Too many requests, try again later",
     "steam_not_found": "Steam profile not found",
     "import_all": "Import all",
-    "purchase_to_complete": "Purchase to complete",
     "sync_title": "Update your items?",
     "sync_removed": "To delete, missing from Steam:\n{}",
     "sync_added": "To add:\n{}",
     "sync_confirmation": "Purchase prices and dates already filled in are kept for the other items.",
     "synced": "Steam inventory synced: {} added, {} removed",
-    "bought": "Bought for {} on {}",
+    "bought": "Bought for {}",
+    "to_complete": "To complete",
+    "compact_view": "Compact view",
+    "large_view": "Large images",
     "category": {
       "all": "All",
       "knives": "Knives",
@@ -519,6 +527,12 @@ static const Map<String,dynamic> _en = {
       "equipment": "Equipment",
       "cases": "Cases",
       "capsules": "Capsules and souvenirs"
+    },
+    "sort": {
+      "current_value": "Current price",
+      "purchase_value": "Purchase price",
+      "gain": "Gain %",
+      "bought_at": "Recent purchase"
     }
   }
 };

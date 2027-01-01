@@ -1,6 +1,7 @@
 import 'package:collection/collection.dart';
 import 'package:json_annotation/json_annotation.dart';
 import 'package:monn/shared/local/database.dart';
+import 'package:monn/utils/formula.dart';
 
 part 'counter_strike_item.g.dart';
 
@@ -100,6 +101,15 @@ class CounterStrikeVariant {
         '${name.substring(star.length)}$suffix';
   }
 
+  /// "Redline" for "StatTrak™ AK-47 | Redline".
+  String get title => name.split(' | ').last;
+
+  /// "StatTrak™ AK-47" for "StatTrak™ AK-47 | Redline".
+  String get weapon {
+    final [...weapon, _] = name.split(' | ');
+    return [if (isStatTrak) _statTrak.trim(), ...weapon].join(' ');
+  }
+
   /// Skins saved before v6 without a float have no exterior, hence no price.
   bool get isMissingExterior =>
       exterior == null &&
@@ -111,6 +121,22 @@ extension CounterStrikeEntryX on CounterStrikeEntry {
   CounterStrikeVariant get variant =>
       CounterStrikeVariant.parse(marketHashName);
 
+  double get totalValue => currentValue * quantity;
+
+  double? get totalPurchase => switch (purchaseValue) {
+    final value? => value * quantity,
+    null => null,
+  };
+
+  double? get gainRate => switch (purchaseValue) {
+    final value? => totalReturnRate(
+      initialValue: value,
+      finalValue: currentValue,
+    ),
+    null => null,
+  };
+
   /// Items imported from Steam come without their purchase.
-  bool get isMissingPurchase => purchaseValue == null || boughtAt == null;
+  bool get isIncomplete =>
+      purchaseValue == null || boughtAt == null || variant.isMissingExterior;
 }

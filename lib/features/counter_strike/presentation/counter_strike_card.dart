@@ -3,97 +3,88 @@ import 'package:flutter/material.dart';
 import 'package:monn/features/counter_strike/domain/counter_strike_item.dart';
 import 'package:monn/features/counter_strike/presentation/counter_strike_image.dart';
 import 'package:monn/shared/extensions/double_ui.dart';
+import 'package:monn/shared/local/database.dart';
 import 'package:monn/shared/widgets/monn_card.dart';
 import 'package:monn/utils/app_colors.dart';
 
 class CounterStrikeCard extends StatelessWidget {
   const CounterStrikeCard({
-    required this.variant,
-    required this.imageId,
-    required this.quantity,
-    required this.price,
+    required this.entry,
+    required this.detail,
     required this.onTap,
-    this.change,
-    this.footer,
-    this.trailing,
     super.key,
   });
 
-  final CounterStrikeVariant variant;
-  final String imageId;
-  final int quantity;
-  final double? price;
+  final CounterStrikeEntry entry;
+  final Widget detail;
   final VoidCallback onTap;
-  final Widget? change;
-  final Widget? footer;
-  final Widget? trailing;
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     final locale = context.locale.toString();
-    final details = [
-      if (variant.isStatTrak) 'StatTrak™',
+    final variant = entry.variant;
+    final titleStyle = Theme.of(
+      context,
+    ).textTheme.titleLarge?.copyWith(fontWeight: .w900);
+    final description = [
+      if (variant.weapon.isNotEmpty) variant.weapon,
       ?variant.exterior?.label,
-      if (price case final price? when quantity > 1)
-        '$quantity × ${price.simpleCurrency(locale)}',
+      if (entry.quantity > 1)
+        '${entry.quantity} × ${entry.currentValue.simpleCurrency(locale)}',
     ];
 
     return MonnCard(
+      padding: const .all(20),
       onTap: onTap,
-      child: Row(
+      child: Column(
         spacing: 16,
         children: [
-          SizedBox(
-            width: 96,
+          FractionallySizedBox(
+            widthFactor: .62,
             child: AspectRatio(
-              aspectRatio: 4 / 3,
-              child: CounterStrikeImage(imageId),
+              aspectRatio: 16 / 10,
+              child: CounterStrikeImage(entry.imageId),
             ),
           ),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: .start,
-              spacing: 8,
-              children: [
-                Column(
+          Row(
+            crossAxisAlignment: .start,
+            spacing: 12,
+            children: [
+              Expanded(
+                child: Column(
                   crossAxisAlignment: .start,
+                  spacing: 2,
                   children: [
                     Text(
-                      variant.name,
+                      variant.title,
                       maxLines: 2,
                       overflow: .ellipsis,
-                      style: theme.textTheme.titleMedium?.copyWith(
-                        fontWeight: .bold,
-                      ),
+                      style: titleStyle,
                     ),
-                    if (details.isNotEmpty)
+                    if (description.isNotEmpty)
                       Text(
-                        details.join(' · '),
+                        // Lines only break between two parts.
+                        description
+                            .map((part) => part.replaceAll(' ', '\u00A0'))
+                            .join(' · '),
                         style: const TextStyle(color: AppColors.lightGray),
                       ),
                   ],
                 ),
-                if (price case final price?)
-                  Wrap(
-                    spacing: 8,
-                    crossAxisAlignment: .center,
-                    children: [
-                      Text(
-                        (price * quantity).simpleCurrency(locale),
-                        style: theme.textTheme.titleLarge?.copyWith(
-                          color: theme.colorScheme.primary,
-                          fontWeight: .w900,
-                        ),
-                      ),
-                      ?change,
-                    ],
+              ),
+              Column(
+                crossAxisAlignment: .end,
+                spacing: 2,
+                children: [
+                  Text(
+                    entry.totalValue.simpleCurrency(locale),
+                    style: titleStyle,
                   ),
-                ?footer,
-              ],
-            ),
+                  detail,
+                ],
+              ),
+            ],
           ),
-          ?trailing,
         ],
       ),
     );

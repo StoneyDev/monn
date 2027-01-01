@@ -7,7 +7,7 @@ import 'package:monn/features/counter_strike/data/counter_strike_repository.dart
 import 'package:monn/features/counter_strike/domain/steam_item.dart';
 import 'package:monn/features/counter_strike/presentation/add_counter_strike_screen/add_counter_strike_screen.dart';
 import 'package:monn/features/counter_strike/presentation/add_counter_strike_screen/controllers/counter_strike_form_controller.dart';
-import 'package:monn/features/counter_strike/presentation/counter_strike_card.dart';
+import 'package:monn/features/counter_strike/presentation/counter_strike_tile.dart';
 import 'package:monn/features/counter_strike/presentation/steam_import_screen/controllers/steam_import_controller.dart';
 import 'package:monn/features/counter_strike/presentation/steam_import_screen/steam_sync_dialog.dart';
 import 'package:monn/generated/locale_keys.g.dart';
@@ -161,14 +161,26 @@ class _SteamImportScreenState extends ConsumerState<SteamImportScreen> {
   }
 }
 
-class _SteamItems extends StatelessWidget {
+class _SteamItems extends ConsumerWidget {
   const _SteamItems(this.sync);
 
   final SteamSync sync;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final (:added, :unpriced, updated: _, removed: _) = sync;
+
+    CounterStrikeTile tile(SteamItem item) => CounterStrikeTile(
+      variant: item.variant,
+      imageId: item.imageId,
+      quantity: item.quantity,
+      price: item.price,
+      trailing: iconoir.Plus(color: Theme.of(context).colorScheme.primary),
+      onTap: () async {
+        ref.read(counterStrikeFormControllerProvider.notifier).prefill(item);
+        await context.push<void>(const AddCounterStrikeScreen());
+      },
+    );
 
     return Column(
       crossAxisAlignment: .stretch,
@@ -179,9 +191,10 @@ class _SteamItems extends StatelessWidget {
             context.tr(LocaleKeys.counter_strike_nothing_to_import),
             textAlign: .center,
             style: const TextStyle(color: AppColors.lightGray),
-          ),
-        for (final item in added) _SteamItemCard(item),
-        if (unpriced.isNotEmpty)
+          )
+        else
+          CounterStrikeTileGroup([...added.map(tile)]),
+        if (unpriced.isNotEmpty) ...[
           Padding(
             padding: const .only(left: 16, top: 8),
             child: Text(
@@ -192,27 +205,9 @@ class _SteamItems extends StatelessWidget {
               ),
             ),
           ),
-        for (final item in unpriced) _SteamItemCard(item),
+          CounterStrikeTileGroup([...unpriced.map(tile)]),
+        ],
       ],
     );
   }
-}
-
-class _SteamItemCard extends ConsumerWidget {
-  const _SteamItemCard(this.item);
-
-  final SteamItem item;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) => CounterStrikeCard(
-    variant: item.variant,
-    imageId: item.imageId,
-    quantity: item.quantity,
-    price: item.price,
-    trailing: iconoir.Plus(color: Theme.of(context).colorScheme.primary),
-    onTap: () async {
-      ref.read(counterStrikeFormControllerProvider.notifier).prefill(item);
-      await context.push<void>(const AddCounterStrikeScreen());
-    },
-  );
 }

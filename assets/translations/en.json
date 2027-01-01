@@ -220,8 +220,7 @@
     "catalog_error": "Unable to load the items",
     "item_required": "Choose an item",
     "wear_required": "Enter a valid wear for this item",
-    "wear_to_specify": "Wear to specify",
-    "no_price": "Market price unavailable",
+    "no_price": "No price",
     "steam_import": "Import from Steam",
     "steam_username": "Steam username",
     "minimum_value": "Minimum value",
@@ -231,13 +230,15 @@
     "steam_rate_limit": "Too many requests, try again later",
     "steam_not_found": "Steam profile not found",
     "import_all": "Import all",
-    "purchase_to_complete": "Purchase to complete",
     "sync_title": "Update your items?",
     "sync_removed": "To delete, missing from Steam:\n{}",
     "sync_added": "To add:\n{}",
     "sync_confirmation": "Purchase prices and dates already filled in are kept for the other items.",
     "synced": "Steam inventory synced: {} added, {} removed",
-    "bought": "Bought for {} on {}",
+    "bought": "Bought for {}",
+    "to_complete": "To complete",
+    "compact_view": "Compact view",
+    "large_view": "Large images",
     "category": {
       "all": "All",
       "knives": "Knives",
@@ -249,6 +250,12 @@
       "equipment": "Equipment",
       "cases": "Cases",
       "capsules": "Capsules and souvenirs"
+    },
+    "sort": {
+      "current_value": "Current price",
+      "purchase_value": "Purchase price",
+      "gain": "Gain %",
+      "bought_at": "Recent purchase"
     }
   }
 }

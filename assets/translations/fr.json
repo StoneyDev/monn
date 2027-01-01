@@ -220,8 +220,7 @@
     "catalog_error": "Impossible de charger les items",
     "item_required": "Choisissez un item",
     "wear_required": "Saisissez une usure valide pour cet item",
-    "wear_to_specify": "Usure à préciser",
-    "no_price": "Prix du marché indisponible",
+    "no_price": "Sans prix",
     "steam_import": "Importer depuis Steam",
     "steam_username": "Pseudo Steam",
     "minimum_value": "Valeur minimum",
@@ -231,13 +230,15 @@
     "steam_rate_limit": "Trop de requêtes, réessayez plus tard",
     "steam_not_found": "Profil Steam introuvable",
     "import_all": "Tout importer",
-    "purchase_to_complete": "Achat à compléter",
     "sync_title": "Mettre à jour vos items ?",
     "sync_removed": "À supprimer, absents de Steam :\n{}",
     "sync_added": "À ajouter :\n{}",
     "sync_confirmation": "Les prix et dates d'achat déjà saisis sont conservés pour les autres items.",
     "synced": "Inventaire Steam synchronisé : {} ajout(s), {} retrait(s)",
-    "bought": "Acheté {} le {}",
+    "bought": "Acheté {}",
+    "to_complete": "À compléter",
+    "compact_view": "Vue compacte",
+    "large_view": "Grandes images",
     "category": {
       "all": "Tous",
       "knives": "Couteaux",
@@ -249,6 +250,12 @@
       "equipment": "Équipement",
       "cases": "Caisses",
       "capsules": "Capsules et souvenirs"
+    },
+    "sort": {
+      "current_value": "Prix actuel",
+      "purchase_value": "Prix d'achat",
+      "gain": "Gain %",
+      "bought_at": "Achat récent"
     }
   }
 }

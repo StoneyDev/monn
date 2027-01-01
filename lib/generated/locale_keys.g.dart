@@ -210,7 +210,6 @@ abstract class  LocaleKeys {
   static const counter_strike_catalog_error = 'counter_strike.catalog_error';
   static const counter_strike_item_required = 'counter_strike.item_required';
   static const counter_strike_wear_required = 'counter_strike.wear_required';
-  static const counter_strike_wear_to_specify = 'counter_strike.wear_to_specify';
   static const counter_strike_no_price = 'counter_strike.no_price';
   static const counter_strike_steam_import = 'counter_strike.steam_import';
   static const counter_strike_steam_username = 'counter_strike.steam_username';
@@ -221,13 +220,15 @@ abstract class  LocaleKeys {
   static const counter_strike_steam_rate_limit = 'counter_strike.steam_rate_limit';
   static const counter_strike_steam_not_found = 'counter_strike.steam_not_found';
   static const counter_strike_import_all = 'counter_strike.import_all';
-  static const counter_strike_purchase_to_complete = 'counter_strike.purchase_to_complete';
   static const counter_strike_sync_title = 'counter_strike.sync_title';
   static const counter_strike_sync_removed = 'counter_strike.sync_removed';
   static const counter_strike_sync_added = 'counter_strike.sync_added';
   static const counter_strike_sync_confirmation = 'counter_strike.sync_confirmation';
   static const counter_strike_synced = 'counter_strike.synced';
   static const counter_strike_bought = 'counter_strike.bought';
+  static const counter_strike_to_complete = 'counter_strike.to_complete';
+  static const counter_strike_compact_view = 'counter_strike.compact_view';
+  static const counter_strike_large_view = 'counter_strike.large_view';
   static const counter_strike_category_all = 'counter_strike.category.all';
   static const counter_strike_category_knives = 'counter_strike.category.knives';
   static const counter_strike_category_gloves = 'counter_strike.category.gloves';
@@ -239,6 +240,11 @@ abstract class  LocaleKeys {
   static const counter_strike_category_cases = 'counter_strike.category.cases';
   static const counter_strike_category_capsules = 'counter_strike.category.capsules';
   static const counter_strike_category = 'counter_strike.category';
+  static const counter_strike_sort_current_value = 'counter_strike.sort.current_value';
+  static const counter_strike_sort_purchase_value = 'counter_strike.sort.purchase_value';
+  static const counter_strike_sort_gain = 'counter_strike.sort.gain';
+  static const counter_strike_sort_bought_at = 'counter_strike.sort.bought_at';
+  static const counter_strike_sort = 'counter_strike.sort';
   static const counter_strike = 'counter_strike';
 
 }
